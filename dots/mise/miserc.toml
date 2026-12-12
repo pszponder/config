@@ -1,0 +1,5 @@
+{% if "/etc/NIXOS" is exists %}
+env = ["nixos"]
+{% elif "/usr/share/keyrings/ubuntu-archive-keyring.gpg" is file %}
+env = ["ubuntu"]
+{% endif %}

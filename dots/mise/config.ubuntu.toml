@@ -1,0 +1,5 @@
+[bootstrap.packages]
+# Declare Ubuntu system packages as "apt:package" = "latest".
+
+[tools]
+# Declare Ubuntu mise tools here, for example node = "22".

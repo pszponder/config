@@ -1,0 +1,225 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# @description Print the available key-generation options.
+usage() {
+    cat <<EOF
+Usage: $0 [-t ed25519|rsa] [-d key_dir] [-n key_name] [-c comment] [-a|-A] [-q]
+
+Options:
+  -t  Key type (ed25519 or rsa) [default: ed25519]
+  -d  Key directory [default: ~/.ssh]
+  -n  Key filename [default: id_<type>]
+  -c  Key comment
+  -a  Add key to the current ssh-agent (may prompt for a passphrase)
+  -A  Skip adding the key to ssh-agent
+  -q  Skip clipboard copy (public key remains in the .pub file)
+  -h  Show this help message
+EOF
+}
+
+# @description Set the default key options and mark all interactive fields as unspecified.
+initialize_defaults() {
+  KEY_TYPE="ed25519"
+  KEY_DIR="$HOME/.ssh"
+  KEY_NAME=""
+  KEY_COMMENT=""
+  ADD_AGENT="ask"
+  COPY_CLIPBOARD=true
+
+  DIR_PROVIDED=false
+  NAME_PROVIDED=false
+  COMMENT_PROVIDED=false
+}
+
+# @description Read key, agent, and clipboard options into the script settings.
+# @arg $@ string Command-line arguments passed to sshkeygen.
+parse_arguments() {
+  local opt OPTARG OPTIND=1
+  while getopts ":t:d:n:c:aAqh" opt; do
+      case ${opt} in
+          t) KEY_TYPE="$(printf '%s' "$OPTARG" | tr '[:upper:]' '[:lower:]')" ;; # tr for bash 3.2 compat
+          d)
+              KEY_DIR="${OPTARG/#\~/$HOME}"
+              DIR_PROVIDED=true
+              ;;
+          n)
+              KEY_NAME="${OPTARG%.pub}"
+              NAME_PROVIDED=true
+              ;;
+          c)
+              KEY_COMMENT="$OPTARG"
+              COMMENT_PROVIDED=true
+              ;;
+          a) ADD_AGENT="yes" ;;
+          A) ADD_AGENT="no" ;;
+          q) COPY_CLIPBOARD=false ;;
+          h) usage; exit 0 ;;
+          *) usage; exit 1 ;;
+      esac
+  done
+  shift "$((OPTIND - 1))"
+  if [[ $# -ne 0 ]]; then
+      usage >&2
+      exit 1
+  fi
+
+  command -v ssh-keygen >/dev/null || { log_error "ssh-keygen is required"; exit 1; }
+}
+
+# @description Reject a key type other than Ed25519 or RSA.
+validate_key_type() {
+  if [[ "$KEY_TYPE" != "ed25519" && "$KEY_TYPE" != "rsa" ]]; then
+      log_error "Unsupported key type: $KEY_TYPE"
+      log_info "Only 'ed25519' and 'rsa' are supported."
+      exit 1
+  fi
+}
+
+# @description Prompt for missing key details and set KEY_PATH to the validated destination.
+prompt_for_key() {
+  local input_dir
+  if [[ "$DIR_PROVIDED" == false ]]; then
+      read -rp "Enter SSH key directory [default: $KEY_DIR]: " input_dir
+      [[ -n "$input_dir" ]] && KEY_DIR="${input_dir/#\~/$HOME}"
+  fi
+
+  if [[ "$NAME_PROVIDED" == false ]]; then
+      read -rp "Enter SSH key filename [default: id_${KEY_TYPE}]: " KEY_NAME
+      KEY_NAME=${KEY_NAME:-id_${KEY_TYPE}}
+  fi
+
+  if [[ "$COMMENT_PROVIDED" == false ]]; then
+      read -rp "Enter SSH key comment (e.g., email or purpose): " KEY_COMMENT
+  fi
+
+  if [[ -z "$KEY_NAME" || "$KEY_NAME" == */* || "$KEY_NAME" == "." || "$KEY_NAME" == ".." ]]; then
+      log_error "Key filename must be a single non-empty filename"
+      exit 1
+  fi
+  KEY_PATH="${KEY_DIR}/${KEY_NAME}"
+}
+
+# @description Create KEY_DIR if needed and restrict its permissions to the current user.
+prepare_directory() {
+  if [[ ! -d "$KEY_DIR" ]]; then
+      log_info "Creating directory: $KEY_DIR"
+      mkdir -p "$KEY_DIR"
+  fi
+
+  chmod 700 "$KEY_DIR"
+}
+
+# @description Reject an existing private or public key path, including dangling symlinks.
+check_existing_key() {
+  if [[ -e "$KEY_PATH" || -L "$KEY_PATH" || -e "$KEY_PATH.pub" || -L "$KEY_PATH.pub" ]]; then
+      log_error "Refusing to overwrite an existing private or public key: $KEY_PATH"
+      exit 1
+  fi
+}
+
+# @description Generate both key files at KEY_PATH under an exclusive lock on KEY_DIR.
+generate_key() (
+  flock -x 9
+  check_existing_key
+
+  log_info "Generating $KEY_TYPE key..."
+
+  if [[ "$KEY_TYPE" == "rsa" ]]; then
+      ssh-keygen -t rsa -b 4096 -f "$KEY_PATH" -C "$KEY_COMMENT" </dev/tty
+  else
+      ssh-keygen -t ed25519 -f "$KEY_PATH" -C "$KEY_COMMENT" </dev/tty
+  fi
+
+  chmod 600 "$KEY_PATH"
+  chmod 644 "${KEY_PATH}.pub"
+
+  log_success "SSH key generated"
+  log_info "Private: $KEY_PATH"
+  log_info "Public:  ${KEY_PATH}.pub"
+) 9<"$KEY_DIR"
+
+# @description Add the private key to the current ssh-agent when requested.
+add_to_agent() {
+  local add_agent_input
+  if [[ "$ADD_AGENT" == "ask" ]]; then
+      read -rp "Add this key to ssh-agent? [Y/n]: " add_agent_input
+      add_agent_input="$(printf '%s' "$add_agent_input" | tr '[:upper:]' '[:lower:]')"
+      add_agent_input=${add_agent_input:-y}
+  elif [[ "$ADD_AGENT" == "yes" ]]; then
+      add_agent_input="y"
+  else
+      add_agent_input="n"
+  fi
+
+  if [[ "$add_agent_input" == "y" ]]; then
+      log_info "Adding key to ssh-agent..."
+
+      if [[ -z "${SSH_AUTH_SOCK:-}" ]]; then
+          log_error 'Start an agent in your calling shell with eval "$(ssh-agent -s)", then run ssh-add on this key'
+          exit 1
+      fi
+
+      if [[ "$OSTYPE" == "darwin"* ]] && ssh-add -h 2>&1 | grep -q -- '-apple-use-keychain'; then
+          ssh-add --apple-use-keychain "$KEY_PATH"
+          log_success "Added with macOS Keychain support"
+      else
+          ssh-add "$KEY_PATH"
+          log_success "Key added"
+      fi
+  fi
+}
+
+# @description Copy the public key to the clipboard when enabled, or print it if no clipboard utility exists.
+copy_public_key() {
+  if [[ "$COPY_CLIPBOARD" == false ]]; then
+      return 0
+  fi
+  log_info "Attempting to copy public key to clipboard..."
+
+  if command -v cb &>/dev/null; then
+      cb copy < "${KEY_PATH}.pub"
+      log_success "Copied to clipboard (cb)"
+  elif command -v pbcopy &>/dev/null; then
+      pbcopy < "${KEY_PATH}.pub"
+      log_success "Copied to clipboard (macOS)"
+  elif command -v xclip &>/dev/null; then
+      xclip -selection clipboard < "${KEY_PATH}.pub"
+      log_success "Copied to clipboard (xclip)"
+  elif command -v xsel &>/dev/null; then
+      xsel --clipboard < "${KEY_PATH}.pub"
+      log_success "Copied to clipboard (xsel)"
+  elif command -v wl-copy &>/dev/null; then
+      wl-copy < "${KEY_PATH}.pub"
+      log_success "Copied to clipboard (Wayland)"
+  elif command -v clip.exe &>/dev/null; then
+      clip.exe < "${KEY_PATH}.pub"
+      log_success "Copied to clipboard (Windows/WSL)"
+  else
+      log_warn "Clipboard utility not found."
+      log_info "Public key:"
+      echo "----------------------------------------"
+      cat "${KEY_PATH}.pub"
+      echo "----------------------------------------"
+  fi
+}
+
+# @description Resolve the logging library, then generate and optionally register a new key.
+# @arg $@ string Command-line arguments passed to sshkeygen.
+main() {
+  local script_dir
+  script_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+  source "$script_dir/../lib/logging.sh"
+
+  initialize_defaults
+  parse_arguments "$@"
+  validate_key_type
+  prompt_for_key
+  umask 077
+  prepare_directory
+  generate_key
+  add_to_agent
+  copy_public_key
+}
+
+main "$@"
