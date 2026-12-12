@@ -1,0 +1,48 @@
+[bootstrap.packages]
+# Debian and Ubuntu
+"apt:bubblewrap" = "latest"
+"apt:curl" = "latest"
+"apt:fontconfig" = "latest"
+"apt:gawk" = "latest"
+"apt:gcc" = "latest"
+"apt:vim" = "latest"
+"apt:xz-utils" = "latest"
+
+# Fedora. Use the host's curl or curl-minimal for HTTPS downloads.
+"dnf:bubblewrap" = "latest"
+"dnf:fontconfig" = "latest"
+"dnf:gawk" = "latest"
+"dnf:gcc" = "latest"
+"dnf:vim-enhanced" = "latest"
+"dnf:xz" = "latest"
+
+[tools]
+bat = "latest"
+claude = "latest"
+codex = "latest"
+delta = "latest"
+direnv = "latest"
+eza = "latest"
+fd = "latest"
+fzf = "latest"
+gh = "latest"
+herdr = "latest"
+jj = "latest"
+jq = "latest"
+just = "latest"
+neovim = "latest"
+opencode = "latest"
+pi = "latest"
+ripgrep = "latest"
+starship = "latest"
+tmux = "latest"
+tree-sitter = "latest"
+zoxide = "latest"
+
+[bootstrap.hooks.post-tools]
+description = "Build the Bat theme cache after installing Linux tools"
+run = '''
+if [ -f "${BAT_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/bat}/themes/Catppuccin Mocha.tmTheme" ]; then
+    bat_bin=$(mise which bat) && "$bat_bin" cache --build
+fi
+'''

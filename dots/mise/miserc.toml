@@ -1,5 +1,8 @@
+# Select the platform here so NixOS does not also load config.linux.toml.
+auto_env = false
+
 {% if "/etc/NIXOS" is exists %}
 env = ["nixos"]
-{% elif "/usr/share/keyrings/ubuntu-archive-keyring.gpg" is file %}
-env = ["ubuntu"]
+{% elif os() == "linux" %}
+env = ["linux"]
 {% endif %}

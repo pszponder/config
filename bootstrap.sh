@@ -33,7 +33,7 @@ backup_mise_config() {
     if [[ -L $config_dir ]]; then
         conflicts+=("$config_dir")
     else
-        for file in config.toml config.ubuntu.toml config.nixos.toml miserc.toml; do
+        for file in config.toml config.linux.toml config.nixos.toml miserc.toml; do
             path="$config_dir/$file"
             if [[ -e $path || -L $path ]] && ! [[ -L $path && $path -ef "$source_dir/$file" ]]; then
                 conflicts+=("$path")
