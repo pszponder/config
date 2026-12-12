@@ -1,0 +1,13 @@
+[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh" ] && . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
+case $- in *i*) ;; *) return ;; esac
+
+bindkey -v
+autoload -Uz compinit && compinit
+
+if command -v mise >/dev/null; then eval "$(mise activate zsh)"; fi
+. "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases"
+if command -v eza >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-eza"; fi
+. "${XDG_CONFIG_HOME:-$HOME/.config}/shell/functions.sh"
+if command -v starship >/dev/null; then eval "$(starship init zsh)"; fi
+if command -v atuin >/dev/null; then eval "$(atuin init zsh)"; fi
+if command -v zoxide >/dev/null; then eval "$(zoxide init zsh)"; fi

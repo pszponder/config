@@ -1,0 +1,31 @@
+set -l config_home "$HOME/.config"
+test -n "$XDG_CONFIG_HOME"; and set config_home "$XDG_CONFIG_HOME"
+set -gx STARSHIP_CONFIG "$config_home/starship/starship.toml"
+set -gx NVIM_APPNAME nvim-lazyvim
+set -gx EDITOR nvim
+set -gx VISUAL nvim
+set -gx SUDO_EDITOR nvim
+set -gx PAGER less
+contains -- "$HOME/.local/bin" $PATH; or set -gx PATH "$HOME/.local/bin" $PATH
+
+status is-interactive; or return
+fish_vi_key_bindings
+
+if type -q mise
+    mise activate fish | source
+end
+
+source "$config_home/shell/aliases"
+if type -q eza
+    source "$config_home/shell/aliases-eza"
+end
+
+if type -q starship
+    starship init fish | source
+end
+if type -q atuin
+    atuin init fish | source
+end
+if type -q zoxide
+    zoxide init fish | source
+end

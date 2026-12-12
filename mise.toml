@@ -14,7 +14,23 @@ variants = [{ default = true, target = "{{ xdg_config_home }}/mise/config.nixos.
 source = "dots/mise/miserc.toml"
 variants = [{ default = true, target = "{{ xdg_config_home }}/mise/miserc.toml" }]
 
+[tasks.bootstrap]
+description = "Set up SSH keys after the machine configuration is applied"
+depends = ["bootstrap-ssh"]
+
 [tasks.bootstrap-ssh]
 description = "Generate the default and personal GitHub SSH keys"
 raw = true
 run = "./scripts/bootstrap-ssh.sh"
+
+[tasks.bootstrap-dirs]
+description = "Create the home directory layout"
+run = 'MISE_CONFIG_DIR="$PWD/dots/mise" mise bootstrap files apply'
+
+[tasks.remote-ssh]
+description = "Switch this checkout's GitHub origin from HTTPS to SSH"
+run = "bash scripts/remote-ssh.sh"
+
+[tasks.bootstrap-codex-preferences]
+description = "Seed the local Codex status line"
+run = "bash scripts/bootstrap-codex-preferences.sh"

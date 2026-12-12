@@ -1,73 +1,107 @@
 # Dotfiles
 
-## Installation
+Keep this checkout wherever you want your dotfiles to live. Most installed files are symlinks into `dots/`, so editing a file here also changes the config your app reads.
 
-Clone this repository and run bootstrap from the checkout.
+## Deploy on a machine
+
+Back up any custom `~/.bashrc`, `~/.zshrc`, or Fish `config.fish` first. If migrating from Stow, unstow the old links and remove any obsolete `ZDOTDIR` override in `~/.zshenv`.
+
+### From the Git URL
+
+With mise installed, run these commands from your home directory. The first clones the repo and links its mise profiles. The second loads those profiles and applies your dotfiles, packages, and tools.
 
 ```sh
-repo_url=https://github.com/pszponder/dotfiles-mise.git
-git clone "$repo_url"
+cd ~
+mise bootstrap --from https://github.com/pszponder/dotfiles-mise.git
+mise bootstrap
+```
+
+To update the same checkout later and apply its changes, run both commands from your home directory.
+
+```sh
+mise bootstrap --from https://github.com/pszponder/dotfiles-mise.git --update
+mise bootstrap
+```
+
+### From a checkout
+
+```sh
+git clone https://github.com/pszponder/dotfiles-mise.git
 cd dotfiles-mise
+if command -v mise >/dev/null; then mise trust; fi
+./bootstrap.sh --dry-run
 ./bootstrap.sh
 ```
 
-If mise is missing, the script asks before installing it with the official installer and trusting the checkout. The installer needs `curl` and defaults to `~/.local/bin/mise`. On NixOS, you can provide mise through your system configuration. [Mise installation docs](https://mise.jdx.dev/installing-mise.html)
+Run setup in a terminal. Bootstrap creates `~/repos/github`, `~/resources`, and `~/scratch`, then prompts for passphrases for any missing SSH keys. Use `./bootstrap.sh --skip task` for unattended setup without key generation.
 
-If mise is already installed, run `mise trust` from the checkout before the first setup. The script runs `mise dot apply` to link the files declared in the root `mise.toml` into `$XDG_CONFIG_HOME/mise` (normally `~/.config/mise`). It then runs `mise bootstrap`, which reads the linked OS profile before installing packages and tools. Preview the setup with `./bootstrap.sh --dry-run`.
+If mise is missing, the script asks to install it with `curl` (normally at `~/.local/bin/mise`), even for a preview. On NixOS you can install mise through your system configuration. The script offers to move conflicting mise configs, including an old directory symlink, to a sibling `mise.backup.*` directory.
 
-To run the same mise steps directly from a trusted checkout, use `mise dot apply` followed by `mise bootstrap`. Rerun `mise dot apply` from the checkout if a global mise config link needs repair.
-
-Before setup, the script offers to back up conflicting config files or a previous whole-directory symlink. If you accept, it moves those paths into a sibling `mise.backup.*` directory and prints its location. Keep machine-specific settings in `config.local.toml` or `miserc.local.toml` in the global config directory. If the previous directory was a symlink, its target remains available through the backed-up link.
-
-## Configuration
-
-- [dots/mise/config.toml](dots/mise/config.toml) declares shared dotfiles, including Git settings, the global ignore file, the personal GitHub profile, the Delta theme, and `sshkeygen`.
-- [dots/mise/miserc.toml](dots/mise/miserc.toml) selects `nixos` when `/etc/NIXOS` exists and `ubuntu` when the Ubuntu archive keyring is present. `miserc.local.toml`, `MISE_ENV`, or `mise -E <profile>` can override the automatic selection. [Mise config environments](https://mise.jdx.dev/configuration/environments.html)
-- [dots/mise/config.ubuntu.toml](dots/mise/config.ubuntu.toml) is where you add Ubuntu system packages under `[bootstrap.packages]` and mise-managed runtimes and tools under `[tools]`. Package entries use a manager-qualified key such as `"apt:curl" = "latest"`. [Mise package declarations](https://mise.jdx.dev/bootstrap/packages/#declare-packages)
-- [dots/mise/config.nixos.toml](dots/mise/config.nixos.toml) is available for NixOS-specific dotfiles. Manage NixOS packages and runtimes in your system configuration.
-
-After the initial setup, run `mise bootstrap` from any directory to apply dotfiles and install missing packages and tools. Run `mise bootstrap --upgrade` to also upgrade installed packages and tools within the configured version constraints. [Mise bootstrap reference](https://mise.jdx.dev/cli/bootstrap.html)
-
-For narrower changes, use `mise dot apply` to apply dotfiles or `mise up` to upgrade mise-managed tools. Use `mise dot status` to check dotfile status and `mise config ls` to see which config files loaded. [Mise dotfiles](https://mise.jdx.dev/dotfiles.html#with-mise-bootstrap) · [Mise upgrade](https://mise.jdx.dev/cli/upgrade.html)
-
-## Git and SSH setup
-
-If you're migrating from Stow, back up custom settings and unstow the old links before applying. Git reads `~/.gitconfig` after the managed XDG configuration, so any settings there can override the defaults. Delta is optional for interactive staging, and fuzzy-picker aliases use `fzf`.
-
-From a terminal, run `./scripts/bootstrap-ssh.sh` (or `mise run bootstrap-ssh`) to generate `~/.ssh/default` and `~/.ssh/github/pszponder/personal` with OpenSSH. Choose a passphrase when prompted. The script skips any path with an existing private or public key file. Both key helpers use Bash and `flock`.
-
-Use `ssh -i ~/.ssh/default user@host` or set `IdentityFile ~/.ssh/default` in a host block to select the default key for a server connection.
-
-Register `~/.ssh/github/pszponder/personal.pub` as a GitHub authentication key. Repositories under `~/repos/github/pszponder/` automatically use the personal key for SSH remotes. To verify the selected key locally and test the registered key with GitHub, run:
+To repair the global profile links and apply the linked configuration, run these commands from the trusted checkout.
 
 ```sh
-git -C ~/repos/github/pszponder/dotfiles-mise config --show-origin --get core.sshCommand
-ssh -T -i ~/.ssh/github/pszponder/personal -o IdentitiesOnly=yes git@github.com
+mise dot apply
+mise bootstrap
 ```
 
-See [SSH client setup](docs/ssh-setup.md) and [Git authentication with multiple SSH keys](docs/git-ssh-setup.md) for account registration, first clones, and additional identities.
+## Change your dotfiles
 
-## OS-aware dotfile templates (`zsh/zshrc.tera`)
+- **Edit an existing config.** Change its file under `dots/`, such as [Starship’s config](dots/starship/starship.toml). The installed link already points there. Reload the app if needed, then review the change with `git diff`.
+- **Add a file to a managed app.** Put it in the app’s directory under `dots/` and run `mise dot apply`. Entries using `symlink-each` link the included files individually, so other local files can coexist.
+- **Add a new app.** For example, put its settings in `dots/myapp/config.toml`, then add the following line under `[dotfiles]` in [the shared profile](dots/mise/config.toml) and run `mise dot apply`. This installs the file at `$XDG_CONFIG_HOME/myapp/config.toml` (normally `~/.config/myapp/config.toml`).
 
-Use `mise_env` inside Tera templates (`mode = "template"`) to conditionally include shell hooks or OS-specific aliases.
+  ```toml
+  "myapp" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/myapp" }] }
+  ```
+
+- **Remove a file or app.** Delete its source under `dots/`. Remove its profile entry if you’re retiring the whole app or an explicitly mapped file. On each machine, inspect the old installed path with `ls -l` and use `unlink` on any leftover symlink pointing to the retired source. To keep a local copy, copy the contents before deleting the source, then replace the link with that copy.
+- **Share changes.** Commit the changed files and profile entries, then push. On another machine, run the following from its checkout to deploy and check the result.
+
+  ```sh
+  git pull --ff-only
+  ./bootstrap.sh
+  mise dot status
+  ```
+
+**Codex is a one-time template.** Edit `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`) for the current machine. Edit [the template](dots/codex/config.toml.tera) to change defaults for new installations.
+
+## Manage packages and profiles
+
+| Task | Where or how |
+| --- | --- |
+| Apply dotfiles and install missing packages and tools | `mise bootstrap` |
+| Also upgrade within configured version constraints | `mise bootstrap --upgrade` |
+| Upgrade only mise-managed tools | `mise up` |
+| Change NixOS settings | Put OS-specific dotfiles in [the NixOS profile](dots/mise/config.nixos.toml). Manage packages and runtimes in your NixOS system configuration. |
+| Override settings on one machine | Use `config.local.toml` or `miserc.local.toml` under `$XDG_CONFIG_HOME/mise` (normally `~/.config/mise`). |
+| Check which profile loaded | Run `mise config ls`. [Profile selection](dots/mise/miserc.toml) is automatic on Ubuntu and NixOS. To select one explicitly, use `MISE_ENV` or run a command such as `mise -E ubuntu config ls`. |
+
+In the [Ubuntu profile](dots/mise/config.ubuntu.toml), add mise-managed tools under `[tools]` and system packages under `[bootstrap.packages]`. For example, to install curl on the next `mise bootstrap`, use this TOML entry.
+
+```toml
+[bootstrap.packages]
+"apt:curl" = "latest"
+```
+
+For a shell config whose contents vary by OS, set its dotfile entry to `mode = "template"` and check the active profile in the Tera source.
 
 ```jinja
-# ~/.zshrc (generated by mise dot apply)
-
-export EDITOR="nvim"
-export VISUAL="nvim"
-
-alias gs="git status"
-alias ll="ls -lah"
-
 {% if mise_env is defined and "ubuntu" in mise_env %}
-# Activate mise shims/PATH hooks only on Ubuntu
-eval "$(mise activate zsh)"
-alias update="sudo apt update && sudo apt upgrade -y && mise up"
-{% endif %}
-
-{% if mise_env is defined and "nixos" in mise_env %}
-# NixOS-specific helpers (mise only manages dotfiles here)
-alias nrs="sudo nixos-rebuild switch"
+alias update="sudo apt update && sudo apt upgrade"
 {% endif %}
 ```
+
+## Optional setup
+
+- **Home directories.** Bootstrap creates `~/repos/github`, `~/resources`, and `~/scratch`. To recreate just those directories, run `mise run bootstrap-dirs` from the checkout.
+- **Git and SSH.** To generate missing keys separately, run `mise run bootstrap-ssh` from the checkout. Register `~/.ssh/github/pszponder/personal.pub` with GitHub, then run `mise run remote-ssh` to switch this checkout’s origin to SSH. The personal key applies to repos under `~/repos/github/pszponder/`. Existing `~/.gitconfig` settings can override the managed Git config. [SSH client setup](docs/ssh-setup.md) · [Git with multiple SSH keys](docs/git-ssh-setup.md)
+
+  The helper skips existing keys. For a server connection, select the default key with `ssh -i ~/.ssh/default user@host`. To verify GitHub setup from a repo under `~/repos/github/pszponder/`, use these checks.
+
+  ```sh
+  git config --show-origin --get core.sshCommand
+  ssh -T -i ~/.ssh/github/pszponder/personal -o IdentitiesOnly=yes git@github.com
+  ```
+
+- **Shell and editor.** Open a new Bash, Zsh, or Fish session for vi bindings and the installed mise, Starship, Atuin, and zoxide integrations. The shell sets `NVIM_APPNAME=nvim-lazyvim`. LazyVim downloads plugins on first launch. After changing the bat theme, run `bat cache --build`.
+- **Contributor tools.** Run `devenv shell` to load pinned tools and install Git hooks. It provides Taplo for `mise run bootstrap-codex-preferences`, which adds the status line to an existing Codex config if missing.

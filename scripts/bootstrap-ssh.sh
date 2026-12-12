@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Create missing default and personal GitHub SSH key pairs.
+
 set -euo pipefail
 
 # @description Create an Ed25519 key pair while holding the directory lock. Skip any existing key path.

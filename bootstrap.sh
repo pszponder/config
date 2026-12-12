@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Set up mise and apply this checkout's dotfiles and machine configuration.
+
 set -euo pipefail
 
 # @description Download and run the official mise installer, then remove the temporary file.
