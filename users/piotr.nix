@@ -1,5 +1,5 @@
 {
-  # The installer sets the login password interactively after installation.
+  # The installer uses the LUKS passphrase as the initial account password.
   users.users.piotr = {
     isNormalUser = true;
     description = "Piotr";

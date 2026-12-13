@@ -53,7 +53,7 @@ main() {
 	if [[ ! -d /sys/firmware/efi ]] || ! mountpoint -q /iso; then
 		die "Boot the NixOS ISO in UEFI mode."
 	fi
-	for tool in git nix nixos-install nixos-enter nixos-generate-config curl lsblk jq udevadm findmnt cryptsetup; do
+	for tool in git nix nixos-install nixos-enter nixos-generate-config curl lsblk jq udevadm findmnt cryptsetup mkpasswd; do
 		command -v "$tool" >/dev/null || die "Missing $tool"
 	done
 	export NIX_CONFIG="${NIX_CONFIG:-}
@@ -122,8 +122,31 @@ extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc
 	echo "WARNING: All data on this disk will be erased."
 	read -r -p "Type ERASE ${disk##*/} to continue: " confirmation
 	[[ $confirmation == "ERASE ${disk##*/}" ]] || die "Cancelled. No disk changes."
+	# Keep secrets out of command arguments, exported variables and trace output.
+	set +x
+	unset passphrase repeated account_hash IN_DISKO_TEST
+	local passphrase repeated account_hash
+	echo "Choose a strong passphrase for LUKS, screen unlock and sudo."
+	while true; do
+		IFS= read -rs -p "Passphrase: " passphrase
+		echo
+		# Disko uses echo, which treats values such as -n as options.
+		if [[ -z $passphrase || $passphrase =~ ^-[neE]+$ ]]; then
+			echo "Empty or unsupported passphrase. Try again."
+			continue
+		fi
+		IFS= read -rs -p "Confirm passphrase: " repeated
+		echo
+		[[ $passphrase == "$repeated" ]] && break
+		echo "Passphrases did not match. Try again."
+	done
+	unset repeated
+	account_hash=$(printf '%s\n' "$passphrase" | mkpasswd --method=yescrypt --stdin)
+	[[ $account_hash == \$y\$* ]] || die "Could not hash account password."
 	check_target
-	"$script"
+	# Disko reads the passphrase twice from stdin for a fresh LUKS volume.
+	printf '%s\n' "$passphrase" "$passphrase" | "$script"
+	unset passphrase
 
 	# Do not install into the live root or an unrelated mount.
 	mapping="/dev/mapper/$host-crypt"
@@ -132,14 +155,15 @@ extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc
 	[[ $(lsblk -dnpo PKNAME "$boot") == "$device" ]] || die "Wrong EFI mount."
 	lsblk -snrpo NAME "$mapping" | grep -Fx "$device" >/dev/null || die "Wrong encrypted disk."
 	nixos-install --no-root-passwd --system "$system"
-	nixos-enter --root /mnt --command 'passwd piotr'
+	printf 'piotr:%s\n' "$account_hash" | nixos-enter --root /mnt --command 'chpasswd -e'
+	unset account_hash
 	destination=/mnt/home/piotr/repos/github/pszponder/nixconfig
 	[[ ! -e $destination && ! -L $destination ]] || die "Refusing to replace $destination."
 	mkdir -p "$(dirname "$destination")"
 	cp -aT "$work/repo" "$destination"
 	nixos-enter --root /mnt --command 'chown -R piotr:users /home/piotr'
 	sync
-	echo "Installed $host. Power off, remove the ISO, then boot and log in as piotr."
+	echo "Installed $host. Power off, remove the ISO, then boot and enter your disk passphrase."
 }
 
 # Parse the whole script before taking interactive input from the terminal.

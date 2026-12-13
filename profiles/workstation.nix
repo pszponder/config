@@ -2,6 +2,7 @@
   # Both hosts share these features. Each host chooses its own desktop.
   imports = [
     ../modules/disk.nix
+    ../modules/encrypted-login.nix
     ../modules/base.nix
     ../modules/packages.nix
     ../modules/maintenance.nix
