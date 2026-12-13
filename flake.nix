@@ -34,6 +34,9 @@
     in
     {
       checks.x86_64-linux.disk = import ./tests/disk.nix { inherit inputs; };
+      checks.x86_64-linux.podman = import ./tests/podman.nix {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
       nixosConfigurations = nixpkgs.lib.genAttrs (builtins.filter ready (builtins.attrNames (builtins.readDir ./hosts))) mkHost;
     };
 }

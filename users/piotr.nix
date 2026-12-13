@@ -5,7 +5,6 @@
     description = "Piotr";
     extraGroups = [
       "wheel"
-      "docker"
       "networkmanager"
     ];
   };

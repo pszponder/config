@@ -8,7 +8,7 @@
     ../modules/maintenance.nix
     ../modules/desktop-packages.nix
     ../modules/webapps
-    ../modules/docker.nix
+    ../modules/podman.nix
     ../modules/printing
     ../users/piotr.nix
   ];
