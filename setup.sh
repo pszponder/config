@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Clone the dotfiles checkout and start machine setup.
+set -euo pipefail
+
+# @description Clone the dotfiles repository into the standard checkout directory.
+# @arg $1 string Path to the new checkout.
+clone_dotfiles() {
+	local checkout=$1
+
+	mkdir -p -- "$(dirname -- "$checkout")"
+	git clone https://github.com/pszponder/dotfiles.git "$checkout"
+}
+
+# @description Restore terminal input for piped installs, then clone, trust, and bootstrap.
+# @arg $@ string Arguments forwarded to bootstrap.sh.
+main() {
+	local checkout="$HOME/repos/github/pszponder/dotfiles"
+
+	# A piped script reads its source from stdin. Setup prompts need the terminal.
+	if [[ -z ${BASH_SOURCE[1]:-} ]] && ! { exec </dev/tty; } 2>/dev/null; then
+		printf 'Run piped setup from an interactive terminal.\n' >&2
+		return 1
+	fi
+
+	clone_dotfiles "$checkout"
+	cd -- "$checkout"
+	if command -v mise >/dev/null; then
+		mise trust
+	fi
+	exec ./bootstrap.sh "$@"
+}
+
+main "$@"

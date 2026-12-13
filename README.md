@@ -2,35 +2,45 @@
 
 ## Deploy on a machine
 
-### From the Git URL
-
-With mise installed, start from your home directory. The first bootstrap clones the repo and deploys its mise profiles and dotfiles. Trust the checkout, then finish setup from inside it so mise can load the linked profiles and run the repo's SSH task.
+Download and run the setup script in a terminal:
 
 ```sh
-mise bootstrap --from https://github.com/pszponder/dotfiles.git --skip task,final-hook
-cd "${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/bootstrap-repo"
-mise trust
-mise bootstrap
+curl -fsSL https://raw.githubusercontent.com/pszponder/dotfiles/main/setup.sh | bash
 ```
 
-For later updates, follow [Share changes](#share-changes) from the same checkout.
+The script clones the repo into `~/repos/github/pszponder/dotfiles` and runs `bootstrap.sh` there. If you already have a checkout, run `./bootstrap.sh` from it.
 
-### From a checkout
-
-```sh
-mkdir -p "$HOME/repos/github/pszponder"
-git clone https://github.com/pszponder/dotfiles.git "$HOME/repos/github/pszponder/dotfiles"
-cd "$HOME/repos/github/pszponder/dotfiles"
-if command -v mise >/dev/null; then mise trust; fi
-./bootstrap.sh --dry-run
-./bootstrap.sh
-```
-
-Run setup in a terminal. Bootstrap creates `~/repos/github`, `~/resources`, and `~/scratch`, installs the active profile’s packages and tools, then prompts for passphrases for any missing SSH keys. The final hook installs Nerd Fonts on non-NixOS Linux. To skip key generation, use `./bootstrap.sh --skip task`. For URL setup, add `--skip task` to the final `mise bootstrap` as well.
+Bootstrap creates `~/repos/github`, `~/resources`, and `~/scratch`, installs the active profile’s packages and tools, then prompts for passphrases for any missing SSH keys. The final hook installs Nerd Fonts on non-NixOS Linux.
 
 If mise is missing, the script asks to install it with `curl` (normally at `~/.local/bin/mise`), even for a preview. On NixOS you can install mise through your system configuration. The script offers to move conflicting mise configs, including an old directory symlink, to a sibling `mise.backup.*` directory.
 
 To restore missing global profile links and apply dotfiles, run `mise dot apply` from the trusted checkout.
+
+## Repository configuration
+
+### Betterleaks Git hooks
+
+To enable staged-change scans before commits and history scans before pushes in this checkout, run:
+
+```sh
+mise run setup-git-hooks
+```
+
+If you’re setting up the hooks before installing the rest of the Linux profile’s tools, use:
+
+```sh
+mise run --skip-tools setup-git-hooks
+```
+
+The task uses Betterleaks from your shell when available, or installs it through mise. It stops if either hook already exists or Git uses a custom `core.hooksPath`. To disable the standalone hooks, remove the `pre-commit` and `pre-push` symlinks created by the task from the directory reported at setup.
+
+If you use [devenv](#running-on-nix), entering the shell installs the Git hooks and provides Betterleaks through Nix.
+
+The Linux profile also installs Betterleaks for manual scans. To scan the history of a Git checkout, run this from its root:
+
+```sh
+betterleaks git --redact .
+```
 
 ## Change your dotfiles
 
@@ -95,6 +105,12 @@ To install the fonts separately from a checkout, run `mise run --skip-tools boot
 
 ## Optional setup
 
+- **Bootstrap preview.** From a checkout, run:
+
+  ```sh
+  ./bootstrap.sh --dry-run
+  ```
+
 - **Home directories.** Bootstrap creates `~/repos/github`, `~/resources`, and `~/scratch`. To recreate just those directories, run `mise run bootstrap-dirs` from the checkout.
 - **Git and SSH.** To generate missing keys separately, run `mise run bootstrap-ssh` from the checkout. Register `~/.ssh/github/pszponder/personal.pub` with GitHub. The managed Git config automatically selects that key for repos under `~/repos/github/pszponder/`. Run `mise run remote-ssh` to switch this checkout’s origin to SSH once SSH authentication is configured for it. Existing `~/.gitconfig` settings can override the managed Git config. [SSH client setup](docs/ssh-setup.md) · [Git with multiple SSH keys](docs/git-ssh-setup.md)
 
@@ -107,12 +123,6 @@ To install the fonts separately from a checkout, run `mise run --skip-tools boot
 
 - **Shell and editor.** Open a new Bash, Zsh, or Fish session to load vi bindings and integrations for mise, Starship, Atuin, and zoxide when those commands are available. The shell sets `NVIM_APPNAME=nvim-lazyvim`. LazyVim downloads plugins on first launch.
 - **Bat.** The Linux profile installs Bat through mise. Bootstrap builds the theme cache after installation. On any profile, `mise dot apply` rebuilds the cache when the theme is present and `bat` or `batcat` is available. Run it after editing the theme.
-
-## Betterleaks Git hooks
-
-The Linux profile installs Betterleaks for manual scans. Run `betterleaks git --redact .` from a Git checkout to scan its history.
-
-To enable automatic scans for this checkout without devenv, run `mise run setup-git-hooks`. If other mise tools are still missing, use `mise run --skip-tools setup-git-hooks` to install only Betterleaks. The task uses Betterleaks from your shell when available, or installs it through mise. It registers Git hooks that scan staged changes before a commit and history reachable from pushed refs before a push. It stops if either hook already exists or Git uses a custom `core.hooksPath`. To disable the standalone hooks, remove the `pre-commit` and `pre-push` symlinks created by the task from the directory reported at setup.
 
 ## Running on Nix
 
