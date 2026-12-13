@@ -1,8 +1,5 @@
 {
   imports = [
-    # The installer generates hardware settings and the target disk ID.
-    ./hardware-configuration.nix
-    ./disk.nix
     ../../profiles/workstation.nix
     ../../modules/cosmic.nix
     ../../modules/kanata

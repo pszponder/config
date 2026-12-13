@@ -13,12 +13,16 @@
   outputs =
     inputs@{ nixpkgs, ... }:
     let
+      hosts = builtins.filter (name: builtins.pathExists (./hosts + "/${name}/default.nix")) (
+        builtins.attrNames (builtins.readDir ./hosts)
+      );
       mkHost =
-        name:
+        name: hardware:
         nixpkgs.lib.nixosSystem {
           # Modules can request inputs to access Disko and llm-agents.
           specialArgs = { inherit inputs; };
           modules = [
+            hardware
             ./hosts/${name}
             { networking.hostName = name; }
           ];
@@ -27,16 +31,39 @@
       ready =
         name:
         builtins.all (file: builtins.pathExists (./hosts + "/${name}/${file}")) [
-          "default.nix"
           "hardware-configuration.nix"
           "disk.nix"
         ];
     in
     {
-      checks.x86_64-linux.disk = import ./tests/disk.nix { inherit inputs; };
-      checks.x86_64-linux.podman = import ./tests/podman.nix {
-        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      checks.x86_64-linux = {
+        disk = import ./tests/disk.nix { inherit inputs; };
+        podman = import ./tests/podman.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        };
+        # Evaluate the real host modules even before the first installation.
+        security = import ./tests/security.nix {
+          inherit nixpkgs;
+          configurations = nixpkgs.lib.genAttrs hosts (
+            name:
+            if ready name then
+              inputs.self.nixosConfigurations.${name}
+            else
+              mkHost name {
+                nixpkgs.hostPlatform = "x86_64-linux";
+                disko.devices.disk.main.device = "/dev/test";
+              }
+          );
+        };
       };
-      nixosConfigurations = nixpkgs.lib.genAttrs (builtins.filter ready (builtins.attrNames (builtins.readDir ./hosts))) mkHost;
+      nixosConfigurations = nixpkgs.lib.genAttrs (builtins.filter ready hosts) (
+        name:
+        mkHost name {
+          imports = [
+            ./hosts/${name}/hardware-configuration.nix
+            ./hosts/${name}/disk.nix
+          ];
+        }
+      );
     };
 }
