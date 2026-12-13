@@ -82,7 +82,7 @@ backup_conflicts() {
 # @description Find or install mise, then bootstrap from the current checkout.
 # @arg $@ string Arguments forwarded to mise bootstrap.
 main() {
-    local repo_dir mise_bin arg preview=false
+    local repo_dir mise_bin mise_dir arg preview=false
     repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
     for arg in "$@"; do
@@ -95,7 +95,9 @@ main() {
         backup_mise_config "$repo_dir/dots/mise"
     fi
 
-    mise_bin=$(command -v mise || printf '%s\n' "${MISE_INSTALL_PATH:-"$HOME/.local/bin/mise"}")
+    if ! mise_bin=$(command -v mise); then
+        mise_bin=${MISE_INSTALL_PATH:-"$HOME/.local/bin/mise"}
+    fi
     if [[ ! -x $mise_bin ]]; then
         confirm_install
         install_mise "$mise_bin"
@@ -104,6 +106,12 @@ main() {
             return 1
         fi
         "$mise_bin" -C "$repo_dir" trust
+    fi
+
+    # Bootstrap hooks and tasks also invoke mise by name.
+    if ! command -v mise >/dev/null; then
+        mise_dir=$(cd -- "$(dirname -- "$mise_bin")" && pwd)
+        export PATH="$mise_dir:$PATH"
     fi
 
     if [[ $preview == true ]]; then
