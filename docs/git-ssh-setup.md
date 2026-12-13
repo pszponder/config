@@ -4,9 +4,7 @@ This guide configures separate personal and work Git identities and SSH keys, se
 
 For key generation, passphrases, agents, permissions, and remote server access, see [SSH client setup](ssh-setup.md). This guide assumes Git and the OpenSSH client are installed.
 
-This repo already deploys the personal `pszponder` profile under Git's XDG
-directory. Follow the [repo bootstrap](../README.md#git-and-ssh-setup) to create
-and register the personal key. Use the examples below to add other accounts.
+This repo already deploys the personal `pszponder` profile under Git's XDG directory. Follow the [repo bootstrap](../README.md#git-and-ssh-setup) to create and register the personal key. Use the examples below to add other accounts.
 
 Two settings serve different purposes:
 
@@ -33,11 +31,11 @@ Use a passphrase for each key and choose filenames that do not overwrite existin
 
 Display each `.pub` file and register it in the corresponding account's **SSH authentication key** settings, following the provider's instructions:
 
-| Account         | Public key                               | Provider instructions                                                                                              |
-| --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Personal GitHub | `~/.ssh/github/pszponder/personal.pub`   | [GitHub SSH setup](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)                        |
-| Work GitHub     | `~/.ssh/github/work-account/work.pub`    | [GitHub SSH setup](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)                        |
-| Work Bitbucket  | `~/.ssh/bitbucket/work-account/work.pub` | [Bitbucket SSH setup](https://support.atlassian.com/bitbucket-cloud/docs/configure-ssh-and-two-step-verification/) |
+| Account | Public key | Provider instructions |
+| --- | --- | --- |
+| Personal GitHub | `~/.ssh/github/pszponder/personal.pub` | [GitHub SSH setup](https://docs.github.com/en/authentication/connecting-to-github-with-ssh) |
+| Work GitHub | `~/.ssh/github/work-account/work.pub` | [GitHub SSH setup](https://docs.github.com/en/authentication/connecting-to-github-with-ssh) |
+| Work Bitbucket | `~/.ssh/bitbucket/work-account/work.pub` | [Bitbucket SSH setup](https://support.atlassian.com/bitbucket-cloud/docs/configure-ssh-and-two-step-verification/) |
 
 For example, run `cat ~/.ssh/github/pszponder/personal.pub` and copy the entire line. Never upload the private key. For GitLab, see its [SSH key instructions](https://docs.gitlab.com/user/ssh/).
 

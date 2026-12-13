@@ -4,23 +4,57 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
 
 [dotfiles]
 # Link files within each app directory so local files can coexist.
-"Code/User" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/Code/User" }] }
-"atuin" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/atuin" }] }
-"bat" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/bat" }] }
-"btop" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/btop" }] }
-"delta" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/delta" }] }
-"fish" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/fish" }] }
-"ghostty" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/ghostty" }] }
-"git" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/git" }] }
-"herdr" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/herdr" }] }
-"nvim-lazyvim" = { mode = "symlink-each", exclude = ["LICENSE"], variants = [{ default = true, target = "{{ xdg_config_home }}/nvim-lazyvim" }] }
-"starship" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/starship" }] }
-"tmux" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/tmux" }] }
+"Code/User" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/Code/User" },
+] }
+"atuin" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/atuin" },
+] }
+"bat" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/bat" },
+] }
+"btop" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/btop" },
+] }
+"delta" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/delta" },
+] }
+"fish" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/fish" },
+] }
+"ghostty" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/ghostty" },
+] }
+"git" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/git" },
+] }
+"herdr" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/herdr" },
+] }
+"nvim-lazyvim" = { mode = "symlink-each", exclude = [
+  "LICENSE",
+], variants = [
+  { default = true, target = "{{ xdg_config_home }}/nvim-lazyvim" },
+] }
+"starship" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/starship" },
+] }
+"tmux" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/tmux" },
+] }
 
+"bin/dsh" = { variants = [{ default = true, target = "~/.local/bin/dsh" }] }
+"vim/vimrc" = { variants = [{ default = true, target = "~/.vimrc" }] }
 "bin/sshkeygen" = { variants = [{ default = true, target = "~/.local/bin/sshkeygen" }] }
-"shell/aliases" = { variants = [{ default = true, target = "{{ xdg_config_home }}/shell/aliases" }] }
-"shell/aliases-eza" = { variants = [{ default = true, target = "{{ xdg_config_home }}/shell/aliases-eza" }] }
-"shell/functions.sh" = { variants = [{ default = true, target = "{{ xdg_config_home }}/shell/functions.sh" }] }
+"shell/aliases" = { variants = [
+  { default = true, target = "{{ xdg_config_home }}/shell/aliases" },
+] }
+"shell/aliases-eza" = { variants = [
+  { default = true, target = "{{ xdg_config_home }}/shell/aliases-eza" },
+] }
+"shell/functions.sh" = { variants = [
+  { default = true, target = "{{ xdg_config_home }}/shell/functions.sh" },
+] }
 "bash/bashrc" = { variants = [{ default = true, target = "~/.bashrc" }] }
 "shell/env.sh" = { variants = [{ default = true, target = "{{ xdg_config_home }}/shell/env.sh" }] }
 "zsh/zshrc" = { variants = [{ default = true, target = "~/.zshrc" }] }
@@ -29,7 +63,9 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
 mode = "template"
 create_if_missing = true
 permissions = "0600"
-variants = [{ default = true, target = "{{ get_env(name='CODEX_HOME', default=env.HOME ~ '/.codex') }}/config.toml" }]
+variants = [
+  { default = true, target = "{{ get_env(name='CODEX_HOME', default=env.HOME ~ '/.codex') }}/config.toml" },
+]
 
 [bootstrap.directories]
 "~/repos/github" = {}

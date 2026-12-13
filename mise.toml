@@ -31,17 +31,16 @@ run = 'MISE_CONFIG_DIR="$PWD/dots/mise" mise bootstrap files apply'
 description = "Switch this checkout's GitHub origin from HTTPS to SSH"
 run = "bash scripts/remote-ssh.sh"
 
-[tasks.bootstrap-codex-preferences]
-description = "Seed the local Codex status line"
-run = "bash scripts/bootstrap-codex-preferences.sh"
-
 [tasks.bootstrap-fonts]
 description = "Install Nerd Fonts for the current user on non-NixOS Linux"
 run = "bash scripts/bootstrap-fonts.sh"
 
 [tasks.setup-git-hooks]
 description = "Install Betterleaks and enable its Git hooks for this checkout"
-run = ["command -v betterleaks >/dev/null || mise install betterleaks", "bash scripts/setup-git-hooks.sh"]
+run = [
+  "command -v betterleaks >/dev/null || mise install betterleaks",
+  "bash scripts/setup-git-hooks.sh",
+]
 
 [bootstrap.hooks.final]
 description = "Install Nerd Fonts for the current user on non-NixOS Linux"

@@ -1,0 +1,13 @@
+" Plugin-free defaults for Vim on machines without Neovim.
+set nocompatible
+filetype plugin indent on
+syntax enable
+
+set number ruler showcmd
+set wildmenu
+set backspace=indent,eol,start
+set expandtab shiftwidth=4 softtabstop=4
+set ignorecase smartcase incsearch hlsearch
+set scrolloff=4
+set splitbelow splitright
+nnoremap <silent> <Esc><Esc> :nohlsearch<CR>

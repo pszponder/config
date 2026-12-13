@@ -78,18 +78,18 @@ mise dot status
 
 On Linux, apply newly declared system packages and tools together with `mise bootstrap --only packages,tools`. The tools phase also builds Bat’s theme cache.
 
-**Codex is a one-time template.** Edit `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`) for the current machine. Edit [the template](dots/codex/config.toml.tera) to change defaults for new installations.
+**Codex is a one-time template.** Mise creates the file only if it is missing. Existing configurations stay unchanged, even if they lack a status line. Edit `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`) for the current machine. Edit [the template](dots/codex/config.toml.tera) to change defaults for new installations.
 
 ## Manage packages and profiles
 
-| Task                                                             | Where or how                                                                                                                                                                                                                                   |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Install newly configured tools or required versions              | `mise install`                                                                                                                                                                                                                                 |
-| Upgrade mise-managed tools within configured version constraints | `mise up`                                                                                                                                                                                                                                      |
-| Apply system package declarations                                | `mise bootstrap packages apply`                                                                                                                                                                                                                |
-| Change NixOS settings                                            | Put OS-specific dotfiles in [the NixOS profile](dots/mise/config.nixos.toml). Manage packages and runtimes in your NixOS system configuration.                                                                                                 |
-| Override settings on one machine                                 | Use `config.local.toml` or `miserc.local.toml` under `$XDG_CONFIG_HOME/mise` (normally `~/.config/mise`).                                                                                                                                      |
-| Check which profile loaded                                       | Run `mise config ls`. [Profile selection](dots/mise/miserc.toml) automatically selects `nixos` on NixOS and `linux` on other Linux distributions. To select one explicitly, use `MISE_ENV` or run a command such as `mise -E linux config ls`. |
+| Task | Where or how |
+| --- | --- |
+| Install newly configured tools or required versions | `mise install` |
+| Upgrade mise-managed tools within configured version constraints | `mise up` |
+| Apply system package declarations | `mise bootstrap packages apply` |
+| Change NixOS settings | Put OS-specific dotfiles in [the NixOS profile](dots/mise/config.nixos.toml). Manage packages and runtimes in your NixOS system configuration. |
+| Override settings on one machine | Use `config.local.toml` or `miserc.local.toml` under `$XDG_CONFIG_HOME/mise` (normally `~/.config/mise`). |
+| Check which profile loaded | Run `mise config ls`. [Profile selection](dots/mise/miserc.toml) automatically selects `nixos` on NixOS and `linux` on other Linux distributions. To select one explicitly, use `MISE_ENV` or run a command such as `mise -E linux config ls`. |
 
 In the [Linux profile](dots/mise/config.linux.toml), add mise-managed tools under `[tools]` and system packages under `[bootstrap.packages]`. The profile declares `apt:` packages for Debian and Ubuntu and `dnf:` packages for Fedora. Mise skips entries whose package manager is unavailable. For example, declare Vim as follows and run `mise bootstrap packages apply`.
 
@@ -123,7 +123,7 @@ To install the fonts separately from a checkout, run `mise run --skip-tools boot
   ./bootstrap.sh --dry-run
   ```
 
-- **Home directories.** Bootstrap creates `~/repos/github`, `~/resources`, and `~/scratch`. To recreate just those directories, run `mise run bootstrap-dirs` from the checkout.
+- **[Home directories](docs/home-directory-structure.md).** Bootstrap creates `~/repos/github`, `~/resources`, and `~/scratch`. To recreate just those directories, run `mise run bootstrap-dirs` from the checkout.
 - **Git and SSH.** To generate missing keys separately, run `mise run bootstrap-ssh` from the checkout. Register `~/.ssh/github/pszponder/personal.pub` with GitHub. The managed Git config automatically selects that key for repos under `~/repos/github/pszponder/`. Run `mise run remote-ssh` to switch this checkout’s origin to SSH once SSH authentication is configured for it. Existing `~/.gitconfig` settings can override the managed Git config. [SSH client setup](docs/ssh-setup.md) · [Git with multiple SSH keys](docs/git-ssh-setup.md)
 
   The helper skips existing keys. For a server connection, select the default key with `ssh -i ~/.ssh/default user@host`. To verify GitHub setup from a repo under `~/repos/github/pszponder/`, use these checks.
@@ -134,6 +134,9 @@ To install the fonts separately from a checkout, run `mise run --skip-tools boot
   ```
 
 - **Shell and editor.** Open a new Bash, Zsh, or Fish session to load vi bindings and integrations for mise, Starship, Atuin, and zoxide when those commands are available. The shell sets `NVIM_APPNAME=nvim-lazyvim`. LazyVim downloads plugins on first launch.
+- **Vim.** The [basic Vim config](dots/vim/vimrc) links to `~/.vimrc`. It sets four-space indentation, smart-case search, and line numbers. Press Esc twice to clear search highlighting. LazyVim stays the default editor.
+- **Tmux and Herdr.** See the [keybinding guide](docs/multiplexer-bindings.md) for pane, window, and session shortcuts.
+- **Container shells.** Run `dsh` to pick a running Podman or Docker container with fzf. Canceling or finding no containers opens a new local shell. Run `exit` to return to the previous shell.
 - **Bat.** The Linux profile installs Bat through mise. Bootstrap builds the theme cache after installation. On any profile, `mise dot apply` rebuilds the cache when the theme is present and `bat` or `batcat` is available. Run it after editing the theme.
 
 ## Running on Nix
@@ -144,7 +147,7 @@ With Nix and devenv installed, run this from the checkout:
 devenv shell
 ```
 
-The shell loads the tools declared in [`devenv.nix`](devenv.nix) using the inputs pinned in [`devenv.lock`](devenv.lock) and installs the repo’s Git hooks, including both Betterleaks checks. Those checks use the Betterleaks binary supplied by Nix. It includes Taplo, which `mise run bootstrap-codex-preferences` uses to add a missing status line to an existing Codex config.
+The shell loads the tools declared in [`devenv.nix`](devenv.nix) using the inputs pinned in [`devenv.lock`](devenv.lock) and installs the repo’s Git hooks, including both Betterleaks checks. Those checks use the Betterleaks binary supplied by Nix.
 
 Install mise on the host to run setup tasks from this shell. Use `mise tasks ls` to list them, `mise bootstrap` to set up the machine, and `mise dot apply` to refresh dotfile links. On NixOS, the [NixOS profile](dots/mise/config.nixos.toml) loads automatically and system packages stay managed by your NixOS configuration.
 

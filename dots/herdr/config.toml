@@ -36,12 +36,7 @@ focus_pane_right = ["ctrl+alt+right", "prefix+right"]
 
 # Omarchy resize mode mirrors tmux's prefix+Ctrl-arrow bindings; direct
 # Ctrl+Alt+Shift arrows match Omarchy tmux's root-table resize bindings.
-resize_mode = [
-  "prefix+ctrl+left",
-  "prefix+ctrl+down",
-  "prefix+ctrl+up",
-  "prefix+ctrl+right",
-]
+resize_mode = ["prefix+ctrl+left", "prefix+ctrl+down", "prefix+ctrl+up", "prefix+ctrl+right"]
 resize_pane_left = "ctrl+alt+shift+left"
 resize_pane_down = "ctrl+alt+shift+down"
 resize_pane_up = "ctrl+alt+shift+up"
