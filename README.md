@@ -107,9 +107,17 @@ For a shell config whose contents vary by OS, set its dotfile entry to `mode = "
 
 ```jinja
 {% if mise_env is defined and "linux" in mise_env %}
-alias update="mise up"
+alias update-tools="mise up"
 {% endif %}
 ```
+
+## Update from any directory
+
+Run `update` or its shell alias `up`. On NixOS, the command refreshes `flake.lock` in `~/repos/github/pszponder/nixconfig` and then asks before rebuilding and activating the configuration named after the local hostname. If you decline, the lock file stays updated.
+
+On other systems, `update` runs [Topgrade](https://github.com/topgrade-rs/topgrade) and forwards any arguments. The mise Linux profile installs Topgrade. On other platforms, install Topgrade and put it on your `PATH`. Run `update --dry-run` to preview the upgrades Topgrade would run.
+
+To deploy a new command, add it as an executable under `dots/bin/` and run `mise dot apply`. Mise links each file into `~/.local/bin/`.
 
 ## Nerd Fonts
 

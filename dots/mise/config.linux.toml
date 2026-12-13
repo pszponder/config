@@ -37,6 +37,7 @@ pi = "latest"
 ripgrep = "latest"
 starship = "latest"
 tmux = "latest"
+topgrade = "latest"
 tree-sitter = "latest"
 zoxide = "latest"
 

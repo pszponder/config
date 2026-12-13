@@ -41,3 +41,4 @@
   - [x] JetBrains Mono
   - [x] Symbols Only
 - [x] Review the old Stow justfile and document how to run setup tasks from devenv
+- [ ] Should we make variables such as nixos_config_dir and github username and password as variables which are asked at runtime by mise during initial bootstrap?

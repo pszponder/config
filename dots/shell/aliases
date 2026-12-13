@@ -1,4 +1,6 @@
 # Shared by Bash, Zsh, and Fish. Keep this file to alias declarations.
+alias up='update'
+
 # Directory navigation
 alias ..='cd ..'
 alias ...='cd ../..'
