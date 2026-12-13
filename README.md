@@ -115,6 +115,12 @@ Build and activation recipes default to the local hostname. Pass a name to selec
 
 Without Just, use `sudo nixos-rebuild test --flake .` to try a configuration temporarily.
 
+### Keyboard remapping
+
+Only `tpx1` imports [Kanata](modules/kanata/default.nix). To enable it on another host, add `../../modules/kanata` to that host’s imports and rebuild. Kanata auto-detects keyboards, so external keyboards can receive the same mappings. The [keymap](modules/kanata/kanata.kbd) assumes a US QWERTY layout.
+
+Tap Caps Lock for Escape or hold it for Ctrl. Hold Space and press H, J, K or L to move left, down, up or right. With Kanata installed, check edits before rebuilding with `kanata --cfg modules/kanata/kanata.kbd --check`.
+
 ### Containers
 
 Run `podman` and `podman compose` as your regular user. The system Podman socket is disabled. Check rootless mode with `podman info --format '{{.Host.Security.Rootless}}'` and expect `true`.
