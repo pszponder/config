@@ -5,24 +5,36 @@
 }:
 
 let
-  bashFiles = "\\.sh$|^dots/(bash/bashrc|bin/sshkeygen|shell/aliases)$";
+  # Treat all files directly under dots/bin as Bash scripts.
+  bashFiles = "\\.(sh|bash)$|^dots/(bash/bashrc|bin/[^/]+|shell/aliases(-eza)?)$";
 in
 {
   # https://devenv.sh/packages/
-  packages = [
-    pkgs.betterleaks
-    pkgs.deadnix
-    pkgs.git
-    pkgs.nixfmt
-    pkgs.prettier
-    pkgs.shellcheck
-    pkgs.shfmt
-    pkgs.statix
-    pkgs.zsh
-    pkgs.taplo
+  packages = with pkgs; [
+    betterleaks
+    deadnix
+    fish
+    git
+    nixfmt
+    oxfmt
+    shellcheck
+    shfmt
+    statix
+    zsh
   ];
 
   git-hooks.hooks = {
+    fish-syntax = {
+      enable = true;
+      name = "Fish syntax";
+      entry = "${pkgs.writeShellScript "check-fish-syntax" ''
+        for file in "$@"; do
+          ${lib.getExe pkgs.fish} --no-execute "$file" || exit 1
+        done
+      ''}";
+      files = "\\.fish$";
+      types = lib.mkForce [ "file" ];
+    };
     zsh-syntax = {
       enable = true;
       name = "Zsh syntax";
@@ -33,11 +45,13 @@ in
     nixfmt.enable = true;
     statix.enable = true;
     deadnix.enable = true;
-    prettier = {
+    oxfmt = {
       enable = true;
-      files = "\\.(md|json|ya?ml)$";
+      name = "Oxfmt";
+      entry = "${lib.getExe pkgs.oxfmt} --write";
+      types = [ "file" ];
+      files = "\\.(md|json|ya?ml|toml)$";
     };
-    taplo.enable = true;
     shfmt = {
       enable = true;
       files = bashFiles;
