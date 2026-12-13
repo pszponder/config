@@ -5,7 +5,7 @@
 Download and run the setup script in a terminal:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/pszponder/dotfiles/main/setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/pszponder/dotfiles/main/install.sh | bash
 ```
 
 The script clones the repo into `~/repos/github/pszponder/dotfiles` and runs `bootstrap.sh` there. If you already have a checkout, run `./bootstrap.sh` from it.
