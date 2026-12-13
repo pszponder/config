@@ -1,4 +1,5 @@
 {
+  # Weekly cleanup leaves flake updates under manual control.
   nix.gc = {
     automatic = true;
     dates = "weekly";

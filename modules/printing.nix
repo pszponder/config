@@ -5,6 +5,7 @@
       enable = true;
       browsed.enable = false;
     };
+    # Resolve the printer’s .local hostname on the LAN.
     avahi = {
       enable = true;
       nssmdns4 = true;

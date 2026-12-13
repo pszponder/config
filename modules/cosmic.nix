@@ -1,4 +1,5 @@
 { pkgs, ... }: {
+  # Ghostty is installed by the shared desktop package list.
   environment.cosmic.excludePackages = [ pkgs.cosmic-term ];
 
   services = {

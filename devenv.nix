@@ -21,6 +21,7 @@ in
     statix
   ];
 
+  # Leave the output of nixos-generate-config untouched.
   git-hooks.excludes = [ "^hosts/[^/]+/hardware-configuration\\.nix$" ];
   git-hooks.hooks = {
     nixfmt.enable = true;

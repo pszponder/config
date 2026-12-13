@@ -1,6 +1,7 @@
 { inputs, pkgs, ... }:
 let
   system = pkgs.stdenv.hostPlatform.system;
+  # Select the agent packages built for this host’s architecture.
   llmAgents = inputs.llm-agents.packages.${system};
 in
 {

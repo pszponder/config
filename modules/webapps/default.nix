@@ -1,6 +1,6 @@
 { lib, pkgs, ... }:
 let
-  # Dashboard Icons is also recommended by Omarchy. Pin the revision for reproducibility.
+  # Pin the icon set so upstream edits cannot change the launchers.
   iconBaseUrl = "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/d4b500dc40a8e1043b1581cabb7208892cf35472/png";
   # Add or remove web apps here; each icon is fetched and hash-checked by Nix.
   webapps = [

@@ -1,5 +1,6 @@
 { lib, pkgs, ... }:
 let
+  # Super+number selects a workspace. Add Shift to move the window there.
   workspaceNumbers = map toString (lib.range 1 9);
   emptyBindings = lib.gvariant.mkEmptyArray lib.gvariant.type.string;
 in

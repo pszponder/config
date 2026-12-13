@@ -5,6 +5,7 @@
     llm-agents.url = "github:numtide/llm-agents.nix";
     disko = {
       url = "github:nix-community/disko";
+      # Use the same nixpkgs revision for Disko and the host.
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -15,12 +16,14 @@
       mkHost =
         name:
         nixpkgs.lib.nixosSystem {
+          # Modules can request inputs to access Disko and llm-agents.
           specialArgs = { inherit inputs; };
           modules = [
             ./hosts/${name}
             { networking.hostName = name; }
           ];
         };
+      # The installer lists templates. Only complete hosts can be rebuilt.
       ready =
         name:
         builtins.all (file: builtins.pathExists (./hosts + "/${name}/${file}")) [

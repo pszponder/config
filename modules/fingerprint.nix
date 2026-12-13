@@ -1,8 +1,7 @@
 {
   services.fprintd = {
     enable = true;
-    # Desktop and locker modules select their own fingerprint authentication.
-    # GDM supplies its fingerprint PAM stack when fprintd is enabled.
+    # Leave fingerprint login policy to the desktop and screen locker.
     enablePam = false;
   };
 }

@@ -1,25 +1,35 @@
 # nixconfig
 
-The flake tracks nixos-unstable. Both UEFI hosts use systemd-boot, a 1 GiB FAT32 EFI partition at `/boot`, LUKS2 with ext4 at `/`, and zram swap. Hibernation is not configured.
+nixconfig manages two NixOS workstations using a single flake. Both share a common set of applications, services and encrypted storage settings. Each host selects its own desktop and hardware features through standard NixOS modules.
+
+## Install from a minimal NixOS USB
+
+**The installer erases the entire selected disk.** Back up your data first. If NixOS is already installed, skip to [Updating an installed system](#updating-an-installed-system).
+
+Both hosts use **LUKS2 encryption** for the root filesystem, including your home directory. The EFI partition stays unencrypted.
 
 | Host     | Desktop | Extras                        |
 | -------- | ------- | ----------------------------- |
 | kamigawa | GNOME   |                               |
 | tpx1     | COSMIC  | Kanata and fingerprint reader |
 
-## Test storage first
+### 1. Boot the USB
 
-Run `devenv shell`, then `just test-disk` on x86_64 Linux with KVM. Disko installs a minimal system on a disposable virtual disk, boots it via UEFI, enters a VM-only passphrase, checks the mounts and zram, and switches generations. It uses the shared disk module and a shared Nix store. The test works before any host has generated files.
+Boot the x86_64 minimal NixOS ISO in UEFI mode. Connect to the internet with Ethernet or use `nmtui` for Wi-Fi. Identify your target disk before starting the installer.
 
-## Install from a minimal NixOS USB
+```sh
+lsblk -o NAME,MODEL,SERIAL,SIZE,FSTYPE,MOUNTPOINTS
+```
 
-**For a fresh installation only. The installer erases the entire selected disk.** Back up the machine first. Boot the x86_64 minimal NixOS ISO in UEFI mode. Connect to the internet (use `nmtui` for Wi-Fi) and run the following in the live environment.
+### 2. Start the installer
+
+Run this in the live terminal to execute [install.sh](install.sh) as root and clone the current `main` branch.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/pszponder/nixconfig/main/install.sh | sudo bash
 ```
 
-The one-liner runs the current installer as root and clones the public main branch. Prompts read from the terminal. To review the code first or install a specific revision, use a clean checkout instead.
+To review the code first, use this alternative. The tested ISO includes Git. Neither method requires a Nix shell, devenv or Just.
 
 ```sh
 sudo -i
@@ -29,36 +39,112 @@ less install.sh
 bash install.sh
 ```
 
-The tested minimal ISO includes Git. Neither method requires a Nix shell, devenv or Just.
+### 3. Choose the host and confirm the disk
 
-1. Select the host and target disk. Match the model, size and serial number against `lsblk`. The installer lists writable, idle whole disks with stable IDs. For virtual disks, assign distinct serial numbers.
-2. Wait for the host and Disko script to build. This uses the live Nix store, which is usually RAM-backed. If space runs out, the installer stops before formatting. A desktop build can need considerably more space than a minimal VM.
-3. Check the summary. Type `ERASE` followed by a space and the exact ID shown. Anything else cancels. **After confirmation, changes cannot be rolled back.** If installation fails after formatting, inspect the error and mounts before retrying.
-4. Enter and confirm a LUKS passphrase. Keep a secure recovery copy elsewhere. Set the separate login password for `piotr` when prompted. The installer leaves the root password unset. Use sudo for administration.
-5. After the success message, run `poweroff`, remove the USB, then boot, unlock and sign in.
+1. **Select a host and disk.** Match the model, size and serial number with the `lsblk` output. The menu lists idle, writable disks with stable IDs.
+2. **Wait for the build.** The installer builds the system and Disko script before formatting. The live Nix store usually runs in RAM. If it runs out of space, installation stops before erasing the disk.
+3. **Review the summary.** Type `ERASE` followed by a space and the exact disk ID shown. Anything else cancels. After confirmation, formatting is irreversible. If a later step fails, inspect the error and mounts before retrying.
+4. **Set two passwords.** Choose a LUKS passphrase, then set the login password for `piotr`. Keep a recovery copy of the passphrase somewhere accessible without this machine. The root password stays unset. Use `sudo` for administration.
+5. **Power off** after the success message with `sudo poweroff`. Remove the USB and start the machine.
 
-### After first boot
+## First boot
 
-The installer uses a temporary clone to regenerate hardware and disk settings. It copies the selected branch and staged changes to `~/repos/github/pszponder/nixconfig`. The standard HTTPS GitHub origin is retained. Other remote URLs and local credentials are omitted. Review the generated files before committing.
+Enter the **disk passphrase** when prompted during startup. Then sign in to GNOME or COSMIC with the **login password** for `piotr`. Changing the login password leaves the disk passphrase unchanged. Fingerprint login, a hardware key or a TPM cannot unlock the disk with this configuration.
+
+### Verify encryption
+
+Run these read-only checks on the installed machine.
+
+```sh
+lsblk -o NAME,TYPE,FSTYPE,MOUNTPOINTS
+findmnt -no SOURCE,FSTYPE /
+sudo cryptsetup status "$(hostname)-crypt"
+swapon --show
+```
+
+Look for a `crypto_LUKS` partition containing `kamigawa-crypt` or `tpx1-crypt`. The mapping should be mounted at `/`, and `cryptsetup status` should report an active mapping of type `LUKS2`. If your mapping has a different name, use the name from `lsblk` in the status command.
+
+The shared [Disko layout](modules/disk.nix) uses two GPT partitions.
+
+| Location           | Storage                                              | Encrypted?                  |
+| ------------------ | ---------------------------------------------------- | --------------------------- |
+| `/boot`            | 1 GiB FAT32 EFI partition for systemd-boot           | No                          |
+| `/`                | Remaining disk space, formatted as ext4 inside LUKS2 | Yes                         |
+| `/home` and `/nix` | Directories on the root filesystem                   | Yes                         |
+| Swap               | Compressed RAM on `/dev/zram0`                       | No disk swap or hibernation |
+
+### Review the saved configuration
+
+The installer saves the selected Git branch with the [generated host files](#adding-a-host) staged. Review them before committing. The standard HTTPS GitHub origin is retained. Other remote URLs and local credentials are omitted.
 
 ```sh
 cd ~/repos/github/pszponder/nixconfig
 git diff --cached
-findmnt -M /
-findmnt -M /boot
-sudo cryptsetup status "$(hostname)-crypt"
-swapon --show
-sudo nixos-rebuild test --flake .
 ```
 
-### Repeat the installer test
+## Updating an installed system
 
-Use a disposable UEFI VM with two blank virtual disks and the minimal ISO. Record both disks' SHA-256 checksums. Cancel at the erase prompt and check both hashes and the original checkout. Repeat with a confirmed target, power off and compare the second disk's hash again. Boot without the ISO and check login, mounts and the saved Git checkout. The automated `just test-disk` check covers storage separately.
+For routine changes, use the installed checkout. Running `just switch` does not repartition or encrypt an existing disk.
 
-## Development
+```sh
+cd ~/repos/github/pszponder/nixconfig
+devenv shell
+just
+```
 
-Run `devenv shell` and `just` to list recipes. Use `just ok` to format, lint and evaluate the flake. Run `just test-disk` separately for the VM build. Use `just update` to refresh the lock file.
+Edit the relevant [configuration files](#configuration-reference) and add any new files to Git so the flake can see them. Run `just validate` before applying changes.
+
+| Command         | Effect                                                                   |
+| --------------- | ------------------------------------------------------------------------ |
+| `just validate` | Check formatting, lint and evaluate the flake without building the VM.   |
+| `just diff`     | Build the host and compare its packages with the running system.         |
+| `just preview`  | Show the activation plan without applying it.                            |
+| `just test`     | Activate temporarily. The boot default stays unchanged.                  |
+| `just switch`   | Activate and make the generation the boot default.                       |
+| `just update`   | Refresh the locked inputs. Review the diff and rebuild to apply updates. |
 
 Build and activation recipes default to the local hostname. Pass a name to select another configuration. Activation always affects the local machine.
 
-To add a host, create `hosts/NAME/default.nix` following an existing template. The installer discovers it automatically. The flake exposes the host once both generated files are visible to Git. To generate them separately without formatting, run `just bootstrap-hardware NAME /dev/disk/by-id/ID` on the target. Keep the original system.stateVersion for existing systems. The templates assume a fresh 26.11 installation.
+Without Just, use `sudo nixos-rebuild test --flake .` to try a configuration temporarily.
+
+## Configuration reference
+
+Start with [kamigawa](hosts/kamigawa/default.nix) or [tpx1](hosts/tpx1/default.nix). Each host lists its imports explicitly. Follow an import to see where a setting comes from.
+
+| To change…                         | Start here                                                                                                                                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Host discovery and package sources | [flake.nix](flake.nix) selects nixos-unstable. [flake.lock](flake.lock) pins the revisions.                                                                                              |
+| Settings shared by both hosts      | [workstation.nix](profiles/workstation.nix) selects the latest kernel package set, NetworkManager, PipeWire and the Denver time zone.                                                    |
+| Boot disk and encryption           | [disk.nix](modules/disk.nix) defines the layout. Each host’s generated `disk.nix` selects the physical drive.                                                                            |
+| User permissions                   | [piotr.nix](users/piotr.nix) grants access to sudo, Docker and NetworkManager.                                                                                                           |
+| Applications                       | [Command-line tools](modules/packages.nix), [desktop packages](modules/desktop-packages.nix) and [Chrome web apps](modules/webapps/default.nix) are shared.                              |
+| Desktop and input                  | [GNOME](modules/gnome/default.nix), [COSMIC](modules/cosmic.nix), [Kanata mappings](modules/kanata/kanata.kbd) and [fingerprint service](modules/fingerprint.nix) are selected per host. |
+| Background services                | [Docker](modules/docker.nix), [printing](modules/printing.nix) and [weekly garbage collection](modules/maintenance.nix) apply to both hosts.                                             |
+
+### Adding a host
+
+Create `hosts/NAME/default.nix` using an existing host as a template. Choose its desktop and optional features. The templates assume a fresh 26.11 installation. Keep the original `system.stateVersion` when adopting an existing system.
+
+The installer discovers each `hosts/NAME/default.nix` template before the hardware is known. [bootstrap-hardware.sh](scripts/bootstrap-hardware.sh) generates two files beside it.
+
+- `hardware-configuration.nix` describes detected hardware and drivers. It omits filesystem declarations because Disko supplies them.
+- `disk.nix` stores the selected drive’s stable path under `/dev/disk/by-id/`. Review it when replacing a drive.
+
+The flake exposes a host for builds once Git can see all three files. Until then, the template can appear in the installer even when `nix flake show` lists no corresponding system.
+
+To generate both files separately without formatting, run `just bootstrap-hardware NAME /dev/disk/by-id/ID` on the target.
+
+## Testing in a VM
+
+### Test the storage layout
+
+Run `devenv shell`, then `just test-disk` on x86_64 Linux with KVM. Disko installs a minimal system on a disposable virtual disk, boots it via UEFI, enters a VM-only passphrase, checks the mounts and zram, and switches generations. It uses the shared disk module and a shared Nix store. The test works before any host has generated files.
+
+### Test the full installer
+
+Use a disposable UEFI VM with two blank disks, distinct disk serial numbers and the minimal ISO.
+
+1. Record both disks’ SHA-256 checksums.
+2. Cancel at the erase prompt. Verify both hashes and the original checkout are unchanged.
+3. Run the installer again and confirm one target. Power off and verify the second disk’s hash is unchanged.
+4. Boot without the ISO. Follow the [first boot checks](#first-boot) to verify login, mounts, encryption and the saved checkout.

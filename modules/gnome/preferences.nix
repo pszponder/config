@@ -33,7 +33,6 @@
             "org.gnome.Nautilus.desktop"
             "com.mitchellh.ghostty.desktop"
             "code.desktop"
-            # "dev.zed.Zed.desktop"
             "md.obsidian.Obsidian.desktop"
             "discord.desktop"
           ];

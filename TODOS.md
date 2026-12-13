@@ -41,3 +41,4 @@ Completed the local installation workflow in a two-disk UEFI VM with a minimal h
 
 - [ ] Decide whether to use COSMIC on all hosts.
 - [ ] Compare the old dotfiles' Kanata configuration with `modules/kanata/kanata.kbd` and decide which mappings to keep.
+- [ ] Encryption -> Use a single encryption password as the user login as well?

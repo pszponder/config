@@ -15,6 +15,7 @@
     };
   };
 
+  # The imported preferences and shortcuts use the system dconf database.
   programs.dconf.enable = true;
   environment.gnome.excludePackages = with pkgs; [
     gnome-tour

@@ -1,6 +1,7 @@
 # Disko's disposable VM supplies /tmp/secret.key during installation.
 { inputs }:
 let
+  # Use a minimal guest so the storage test needs no physical host files.
   vm = inputs.nixpkgs.lib.nixosSystem {
     specialArgs = { inherit inputs; };
     modules = [
@@ -20,6 +21,7 @@ let
             machine.wait_for_text("[Pp]assphrase")
             machine.send_chars("secretsecret\n")
           '';
+          # A marker in the second generation confirms the switch succeeded.
           extraConfig.specialisation.updated.configuration.environment.etc."generation".text = "updated";
           extraChecks = ''
             machine.wait_for_unit("multi-user.target")

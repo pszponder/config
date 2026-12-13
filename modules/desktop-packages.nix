@@ -6,6 +6,7 @@ in
 {
   programs.firefox.enable = true;
 
+  # These graphical apps are available on both GNOME and COSMIC.
   environment.systemPackages = with pkgs; [
     anomaly-hex
     discord
@@ -16,7 +17,6 @@ in
     libreoffice
     obsidian
     llmAgents.opencode2-desktop
-    # t3code
     vscode
     wl-clipboard
     zed-editor

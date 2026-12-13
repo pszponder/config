@@ -1,4 +1,5 @@
 { lib, pkgs, ... }: {
+  # Both hosts share these features. Each host chooses its own desktop.
   imports = [
     ../modules/disk.nix
     ../modules/base.nix
@@ -18,6 +19,7 @@
   };
   networking.networkmanager.enable = true;
 
+  # A host can override this default with its local time zone.
   time.timeZone = lib.mkDefault "America/Denver";
   security.rtkit.enable = true;
   services = {
