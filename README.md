@@ -44,12 +44,20 @@ bash install.sh
 1. **Select a host and disk.** Match the model, size and serial number with the `lsblk` output. The menu lists idle, writable disks with stable IDs.
 2. **Wait for the build.** The installer builds the system and Disko script before formatting. The live Nix store usually runs in RAM. If it runs out of space, installation stops before erasing the disk.
 3. **Review the summary.** Type `ERASE` followed by a space and the exact disk ID shown. Anything else cancels. After confirmation, formatting is irreversible. If a later step fails, inspect the error and mounts before retrying.
-4. **Set two passwords.** Choose a LUKS passphrase, then set the login password for `piotr`. Keep a recovery copy of the passphrase somewhere accessible without this machine. The root password stays unset. Use `sudo` for administration.
+4. **Choose one strong passphrase and confirm it.** The installer uses it for LUKS and the initial password for `piotr`. Keep a recovery copy of the passphrase somewhere accessible without this machine. The root password stays unset. Use `sudo` for administration.
 5. **Power off** after the success message with `sudo poweroff`. Remove the USB and start the machine.
 
 ## First boot
 
-Enter the **disk passphrase** when prompted during startup. Then sign in to GNOME or COSMIC with the **login password** for `piotr`. Changing the login password leaves the disk passphrase unchanged. Fingerprint login, a hardware key or a TPM cannot unlock the disk with this configuration.
+Enter the passphrase at the [Plymouth boot screen](modules/encrypted-login.nix). The NixOS logo and progress bar appear during startup. Once the disk is unlocked, GNOME or COSMIC starts automatically as `piotr`. Anyone who can unlock the disk can enter that session. A text console may show a plain passphrase prompt instead of the graphic.
+
+Use the account password to unlock a locked screen and authenticate with `sudo`. A desktop keyring may still prompt separately because automatic login does not supply a password to the desktop.
+
+### Changing passwords or disabling automatic login
+
+LUKS and the account store independent credentials. A fresh install starts them with the same value. Running `passwd` changes only the account password. Changing the LUKS passphrase is a separate operation. A rebuild never synchronizes them or changes existing passwords.
+
+To keep the graphical boot screen and require a desktop login, add `services.displayManager.autoLogin.enable = false;` to the host’s `default.nix` and rebuild.
 
 ### Verify encryption
 
@@ -66,12 +74,12 @@ Look for a `crypto_LUKS` partition containing `kamigawa-crypt` or `tpx1-crypt`. 
 
 The shared [Disko layout](modules/disk.nix) uses two GPT partitions.
 
-| Location           | Storage                                              | Encrypted?                  |
-| ------------------ | ---------------------------------------------------- | --------------------------- |
-| `/boot`            | 1 GiB FAT32 EFI partition for systemd-boot           | No                          |
-| `/`                | Remaining disk space, formatted as ext4 inside LUKS2 | Yes                         |
-| `/home` and `/nix` | Directories on the root filesystem                   | Yes                         |
-| Swap               | Compressed RAM on `/dev/zram0`                       | No disk swap or hibernation |
+| Location | Storage | Encrypted? |
+| --- | --- | --- |
+| `/boot` | 1 GiB FAT32 EFI partition for systemd-boot | No |
+| `/` | Remaining disk space, formatted as ext4 inside LUKS2 | Yes |
+| `/home` and `/nix` | Directories on the root filesystem | Yes |
+| Swap | Compressed RAM on `/dev/zram0` | No disk swap or hibernation |
 
 ### Review the saved configuration
 
@@ -107,19 +115,37 @@ Build and activation recipes default to the local hostname. Pass a name to selec
 
 Without Just, use `sudo nixos-rebuild test --flake .` to try a configuration temporarily.
 
+### Containers
+
+Run `podman` and `podman compose` as your regular user. The system Podman socket is disabled. Check rootless mode with `podman info --format '{{.Host.Security.Rootless}}'` and expect `true`.
+
+Before switching an existing Docker machine, back up any persistent data and plan to recreate containers. Podman uses separate storage. Docker commands, socket clients and Compose projects may need changes. Log out and back in after switching to refresh group membership.
+
+### Security checks
+
+`just validate` evaluates [security settings](tests/security.nix) for every host. Missing hardware files are replaced with test settings for evaluation only. Checks cover LUKS2, sudo, SSH, firewall ports, local printing and rootless container settings. On x86_64 Linux with KVM, run `just test-podman` to verify the runtime and sockets in a disposable VM.
+
+### Network printing
+
+[Printing](modules/printing/default.nix) maps `printer.home.arpa` to the Brother HL-L2350DW’s reserved address, `192.168.86.32`. CUPS listens locally and prints over `ipps://printer.home.arpa:443/ipp/print`. Avahi and automatic printer discovery are disabled on both hosts.
+
+The default queue is `HL-L2350DW-2`. The setup service retries every minute if the printer is unavailable during initial setup. Check the queue with `lpstat -t` and inspect setup errors with `journalctl -u setup-brother-printer`.
+
+CUPS uses the [printer’s public certificate](modules/printing/printer.home.arpa.crt) and rejects unknown certificates. The current certificate expires on January 1, 2033. When renewing, verify the new SHA-256 fingerprint independently against the printer, replace the public certificate and rebuild both hosts. Never commit the private key. This trust configuration applies to CUPS only. Other IPPS printers will also need explicit trust.
+
 ## Configuration reference
 
 Start with [kamigawa](hosts/kamigawa/default.nix) or [tpx1](hosts/tpx1/default.nix). Each host lists its imports explicitly. Follow an import to see where a setting comes from.
 
-| To change…                         | Start here                                                                                                                                                                               |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host discovery and package sources | [flake.nix](flake.nix) selects nixos-unstable. [flake.lock](flake.lock) pins the revisions.                                                                                              |
-| Settings shared by both hosts      | [workstation.nix](profiles/workstation.nix) selects the latest kernel package set, NetworkManager, PipeWire and the Denver time zone.                                                    |
-| Boot disk and encryption           | [disk.nix](modules/disk.nix) defines the layout. Each host’s generated `disk.nix` selects the physical drive.                                                                            |
-| User permissions                   | [piotr.nix](users/piotr.nix) grants access to sudo, Docker and NetworkManager.                                                                                                           |
-| Applications                       | [Command-line tools](modules/packages.nix), [desktop packages](modules/desktop-packages.nix) and [Chrome web apps](modules/webapps/default.nix) are shared.                              |
-| Desktop and input                  | [GNOME](modules/gnome/default.nix), [COSMIC](modules/cosmic.nix), [Kanata mappings](modules/kanata/kanata.kbd) and [fingerprint service](modules/fingerprint.nix) are selected per host. |
-| Background services                | [Docker](modules/docker.nix), [printing](modules/printing.nix) and [weekly garbage collection](modules/maintenance.nix) apply to both hosts.                                             |
+| To change… | Start here |
+| --- | --- |
+| Host discovery and package sources | [flake.nix](flake.nix) selects nixos-unstable. [flake.lock](flake.lock) pins the revisions. |
+| Settings shared by both hosts | [workstation.nix](profiles/workstation.nix) selects the latest kernel package set, NetworkManager, PipeWire and the Denver time zone. |
+| Boot disk and encryption | [disk.nix](modules/disk.nix) defines the layout. Each host’s generated `disk.nix` selects the physical drive. |
+| User permissions | [piotr.nix](users/piotr.nix) grants access to sudo and NetworkManager. |
+| Applications | [Command-line tools](modules/packages.nix), [desktop packages](modules/desktop-packages.nix) and [Chrome web apps](modules/webapps/default.nix) are shared. |
+| Desktop and input | [GNOME](modules/gnome/default.nix), [COSMIC](modules/cosmic.nix), [Kanata mappings](modules/kanata/kanata.kbd) and [fingerprint service](modules/fingerprint.nix) are selected per host. |
+| Background services | [Rootless Podman](modules/podman.nix), [printing](modules/printing/default.nix) and [weekly garbage collection](modules/maintenance.nix) apply to both hosts. |
 
 ### Adding a host
 

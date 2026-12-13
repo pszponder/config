@@ -28,7 +28,7 @@ Completed the local installation workflow in a two-disk UEFI VM with a minimal h
 ## Phase 3 — Bootstrap the personal environment
 
 - [ ] Add an optional `just bootstrap` for the regular user after first login.
-- [ ] Clone `pszponder/dotfiles`, review conflicts and apply with Stow. Verify repeat runs preserve local changes.
+- [ ] Clone `pszponder/dotfiles` and apply with mise (per the `install.sh` script). Verify repeat runs preserve local changes.
 - [ ] Keep SSH and GitHub authentication separate from installation.
 
 ## Phase 4 — Revisit if needed
@@ -41,4 +41,6 @@ Completed the local installation workflow in a two-disk UEFI VM with a minimal h
 
 - [ ] Decide whether to use COSMIC on all hosts.
 - [ ] Compare the old dotfiles' Kanata configuration with `modules/kanata/kanata.kbd` and decide which mappings to keep.
-- [ ] Encryption -> Use a single encryption password as the user login as well?
+- [x] Use one initial passphrase for LUKS and the piotr account, with Plymouth and automatic desktop login.
+- [x] Switch hosts to rootless Podman.
+- [x] Review security and configuration of the printer.
