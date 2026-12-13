@@ -36,26 +36,8 @@
         ];
     in
     {
-      checks.x86_64-linux = {
-        disk = import ./tests/disk.nix { inherit inputs; };
-        podman = import ./tests/podman.nix {
-          pkgs = nixpkgs.legacyPackages.x86_64-linux;
-        };
-        # Evaluate the real host modules even before the first installation.
-        security = import ./tests/security.nix {
-          inherit nixpkgs;
-          configurations = nixpkgs.lib.genAttrs hosts (
-            name:
-            if ready name then
-              inputs.self.nixosConfigurations.${name}
-            else
-              mkHost name {
-                nixpkgs.hostPlatform = "x86_64-linux";
-                disko.devices.disk.main.device = "/dev/test";
-              }
-          );
-        };
-      };
+      checks.x86_64-linux = import ./tests { inherit inputs hosts mkHost; };
+
       nixosConfigurations = nixpkgs.lib.genAttrs (builtins.filter ready hosts) (
         name:
         mkHost name {

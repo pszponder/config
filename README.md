@@ -123,7 +123,7 @@ Before switching an existing Docker machine, back up any persistent data and pla
 
 ### Security checks
 
-`just validate` evaluates [security settings](tests/security.nix) for every host. Missing hardware files are replaced with test settings for evaluation only. Checks cover LUKS2, sudo, SSH, firewall ports, local printing and rootless container settings. On x86_64 Linux with KVM, run `just test-podman` to verify the runtime and sockets in a disposable VM.
+`just validate` evaluates [security settings](tests/security.nix) for every host. Missing hardware files are replaced with test settings for evaluation only. Checks cover LUKS2, sudo, SSH, firewall ports, local printing and rootless container settings.
 
 ### Network printing
 

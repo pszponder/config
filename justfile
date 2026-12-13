@@ -21,10 +21,6 @@ bootstrap-hardware host disk:
 test-disk:
     nix build -L --no-link .#checks.x86_64-linux.disk
 
-# Verify Podman runs as piotr without root-level sockets (requires KVM)
-test-podman:
-    nix build -L --no-link .#checks.x86_64-linux.podman
-
 # Format tracked and new files
 fmt:
     git ls-files --cached --others --exclude-standard -z -- {{ nix_files }} | xargs -0 -r nixfmt
