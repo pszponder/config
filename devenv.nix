@@ -1,13 +1,18 @@
 {
+  # devenv supplies packages (pkgs) and helper functions (lib).
+  # The ellipsis accepts any other arguments without naming them.
   pkgs,
   lib,
   ...
 }:
 
 let
+  # Both shell hooks reuse this pattern. Two backslashes in a Nix
+  # quoted string give the regular expression one literal backslash.
   bashFiles = "\\.(sh|bash)$";
 in
 {
+  # These tools are for working on this repository inside devenv.
   packages = with pkgs; [
     betterleaks
     bubblewrap
@@ -36,10 +41,13 @@ in
     oxfmt = {
       enable = true;
       name = "Oxfmt";
+      # getExe gives the full path to the executable in the Nix store.
       entry = "${lib.getExe pkgs.oxfmt} --write";
       files = "\\.(md|json|ya?ml|toml)$";
       types = [ "file" ];
     };
+    # mkForce overrides the hook’s usual file type filter so the shared
+    # filename pattern also covers scripts without a shebang.
     shfmt = {
       enable = true;
       files = bashFiles;
@@ -55,6 +63,8 @@ in
       types = lib.mkForce [ "file" ];
       args = [ "--shell=bash" ];
     };
+    # Betterleaks asks Git for the staged changes itself, so the hook
+    # runs once without a list of filenames.
     betterleaks-commit = {
       enable = true;
       name = "Betterleaks staged secrets";
@@ -75,6 +85,8 @@ in
     };
   };
 
+  # In a multiline Nix string, ''${ passes a literal ${ to Bash.
+  # That lets Bash read the existing NIX_CONFIG when the shell starts.
   enterShell = ''
     export NIX_CONFIG="''${NIX_CONFIG:-}
     extra-experimental-features = nix-command flakes"

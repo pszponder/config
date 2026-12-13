@@ -12,6 +12,8 @@
           night-light-enabled = true;
           night-light-schedule-automatic = true;
         };
+        # GNOME expects an unsigned integer for idle time and signed integers
+        # for suspend timeouts. All three durations are measured in seconds.
         "org/gnome/desktop/session".idle-delay = lib.gvariant.mkUint32 300;
         "org/gnome/settings-daemon/plugins/power" = {
           idle-dim = true;
@@ -25,10 +27,12 @@
           exec = "ghostty";
           exec-arg = "-e";
         };
+        # Keep nine workspaces available for the numbered shortcuts.
         "org/gnome/mutter".dynamic-workspaces = false;
         "org/gnome/desktop/wm/preferences".num-workspaces = lib.gvariant.mkInt32 9;
         "org/gnome/shell" = {
           always-show-log-out = true;
+          # GNOME identifies favorites by their .desktop filenames.
           favorite-apps = [
             "org.gnome.Nautilus.desktop"
             "com.mitchellh.ghostty.desktop"
@@ -38,6 +42,8 @@
           ];
         };
         "org/gnome/desktop/background" = {
+          # Inserting a local path into a string copies the image into the Nix
+          # store so the wallpaper remains available outside this checkout.
           picture-uri = "file://${../../assets/catppuccin-latte.png}";
           picture-uri-dark = "file://${../../assets/catppuccin-mocha.png}";
           picture-options = "zoom";

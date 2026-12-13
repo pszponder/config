@@ -1,6 +1,8 @@
 {
   # Weekly cleanup leaves flake updates under manual control.
   nix.gc = {
+    # Garbage collection frees store paths once nothing retained refers
+    # to them. Older generations can otherwise keep packages alive.
     automatic = true;
     dates = "weekly";
     # Keep recent generations; live build and development roots remain protected.

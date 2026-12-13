@@ -40,7 +40,11 @@ Completed the local installation workflow in a two-disk UEFI VM with a minimal h
 ## Independent desktop decisions
 
 - [ ] Decide whether to use COSMIC on all hosts.
-- [ ] Compare the old dotfiles' Kanata configuration with `modules/kanata/kanata.kbd` and decide which mappings to keep.
 - [x] Use one initial passphrase for LUKS and the piotr account, with Plymouth and automatic desktop login.
 - [x] Switch hosts to rootless Podman.
 - [x] Review security and configuration of the printer.
+- [ ] Add more comments to .nix files to better understand the configuration
+- [ ] [Harden and Secure Firefox](https://www.youtube.com/watch?v=9eOhL9SzqgI)
+    - [ ] Can I create a firefox.nix flake which helps to configure firefox to include preferred extensions and settings?
+    - [ ] Can I do the same for Google Chrome?
+    - [ ] Or should I rely on the Google and Firefox profiles which I log into?

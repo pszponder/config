@@ -5,11 +5,14 @@ let
   checkHost =
     name: host:
     let
+      # Read the final option values after all host modules have merged.
       c = host.config;
       user = c.users.users.piotr;
       root = c.disko.devices.disk.main.content.partitions.system.content;
       firewall = c.networking.firewall;
       cups = c.services.printing;
+      # Each named expression should evaluate to true. && requires both
+      # sides to pass and ! reverses a boolean.
       checks = {
         encryptedRoot =
           root.type == "luks"
@@ -50,11 +53,15 @@ let
             ] == [ ];
       };
     in
+    # Keep only failed checks and label each one with its host name.
     map (key: "${name}: ${key}") (builtins.attrNames (lib.filterAttrs (_: ok: !ok) checks));
+  # Run checkHost for each host and flatten the lists into one report.
   failures = lib.concatLists (lib.mapAttrsToList checkHost configurations);
 in
 assert lib.assertMsg (configurations != { }) "No hosts to check";
 assert lib.assertMsg (
   failures == [ ]
 ) "Security checks failed for ${lib.concatStringsSep ", " failures}";
+# A flake check needs a build output. If the assertions pass, this
+# small text file lists the hosts that were checked.
 pkgs.writeText "security-checks" (lib.concatStringsSep "\n" (builtins.attrNames configurations))

@@ -5,6 +5,8 @@ let
   llmAgents = inputs.llm-agents.packages.${system};
 in
 {
+  # Program modules can configure behavior as well as install software.
+  # For example, Neovim can provide the vi and vim commands.
   programs = {
     zsh.enable = true;
     neovim = {
@@ -14,6 +16,8 @@ in
     };
   };
 
+  # Add shared command-line tools here. Each list item is a package,
+  # so write git without quotes. Nix lists use whitespace between items.
   environment.systemPackages = with pkgs; [
     dnsutils
     git
@@ -58,6 +62,8 @@ in
     tree-sitter
     vim
     zoxide
+    # Installing plugins makes their files available. Your shell startup
+    # configuration determines which ones are loaded.
     zsh-autosuggestions
     zsh-completions
     zsh-fzf-tab

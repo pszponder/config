@@ -58,12 +58,18 @@ in
   environment.systemPackages = [
     pkgs.google-chrome
   ]
+  # ++ joins lists. map turns each webapps entry into a launcher package
+  # and adds those packages alongside Chrome.
   ++ map (
     app:
     let
+      # Derive a stable script name from the URL so renaming the menu
+      # entry does not change the script name.
       id = "webapp-${builtins.substring 0 16 (builtins.hashString "sha256" app.url)}";
       # Chrome identifies URL apps by host + "_" + path, not by our launcher ID.
       urlParts = builtins.match "https?://([^/?#]+)([^?#]*).*" app.url;
+      # match returns the captured groups as a list. Index 0 holds the
+      # host and index 1 holds the path, which can be empty.
       host = lib.toLower (builtins.elemAt urlParts 0);
       path = builtins.elemAt urlParts 1;
       appName = "${host}_${if path == "" then "/" else path}";
@@ -76,10 +82,13 @@ in
         url = "${iconBaseUrl}/${app.iconName}.png";
         hash = app.iconHash;
       };
+      # Build a script with the exact Chrome package path. escapeShellArg
+      # quotes the URL as one argument and "$@" forwards extra arguments.
       launcher = pkgs.writeShellScript id ''
         exec ${pkgs.google-chrome}/bin/google-chrome-stable --profile-directory=Default --app=${lib.escapeShellArg app.url} "$@"
       '';
     in
+    # Create the .desktop file that the application menu discovers.
     pkgs.makeDesktopItem {
       name = desktopId;
       desktopName = app.name;

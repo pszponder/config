@@ -1,6 +1,8 @@
 { lib, pkgs, ... }:
 {
   # The router reserves this address for the Brother HL-L2350DW.
+  # This adds a local hostname mapping so the printer can be reached
+  # by the name on its certificate without network discovery.
   networking.hosts."192.168.86.32" = [ "printer.home.arpa" ];
   services.avahi.enable = false;
 
@@ -15,6 +17,7 @@
 
   # CUPS uses separate certificate stores for root and the unprivileged
   # IPPS backend. The latter has HOME=/tmp inside cups.service’s PrivateTmp.
+  # mkAfter appends these commands to the existing CUPS startup steps.
   systemd.services.cups.preStart = lib.mkAfter ''
     install -m 0644 ${./printer.home.arpa.crt} /var/lib/cups/ssl/printer.home.arpa.crt
     install -Dm0444 ${./printer.home.arpa.crt} /tmp/.cups/ssl/printer.home.arpa.crt
@@ -22,6 +25,8 @@
 
   # Probe the printer separately so an offline printer cannot block CUPS.
   systemd.services.setup-brother-printer = {
+    # Start at normal boot. requires pulls in CUPS and wants requests
+    # network readiness. The after list controls their startup order.
     wantedBy = [ "multi-user.target" ];
     requires = [ "cups.service" ];
     wants = [ "network-online.target" ];
@@ -29,8 +34,11 @@
       "cups.service"
       "network-online.target"
     ];
+    # Put lpstat and lpadmin on the service PATH. The C locale makes
+    # the text comparisons in the script independent of the desktop language.
     path = [ pkgs.cups ];
     environment.LC_ALL = "C";
+    # Run the setup script once and retry a minute later if it fails.
     serviceConfig = {
       Type = "oneshot";
       Restart = "on-failure";

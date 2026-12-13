@@ -2,6 +2,8 @@
 
 nixconfig manages two NixOS workstations using a single flake. Both share a common set of applications, services and encrypted storage settings. Each host selects its own desktop and hardware features through standard NixOS modules.
 
+New to Nix? [Follow a workstation configuration from the flake to the desktop](docs/reading-nix.md). For repository layout, upgrades and recovery, see [Architecture and maintenance](docs/architecture.md).
+
 ## Install from a minimal NixOS USB
 
 **The installer erases the entire selected disk.** Back up your data first. If NixOS is already installed, skip to [Updating an installed system](#updating-an-installed-system).

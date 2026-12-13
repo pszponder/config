@@ -12,10 +12,13 @@ let
         networking.hostName = "storage";
         boot.loader.systemd-boot.enable = true;
         disko.devices.disk.main = {
+          # This is the guest’s virtual disk. The key file is only for this test.
           device = "/dev/vda";
           content.partitions.system.content.passwordFile = "/tmp/secret.key";
         };
         disko.tests = {
+          # The Python test driver reads the boot prompt from the VM screen
+          # before typing the test passphrase.
           enableOCR = true;
           bootCommands = ''
             machine.wait_for_text("[Pp]assphrase")
@@ -23,6 +26,8 @@ let
           '';
           # A marker in the second generation confirms the switch succeeded.
           extraConfig.specialisation.updated.configuration.environment.etc."generation".text = "updated";
+          # After boot, check the live mounts and swap. The file in /root
+          # must survive switching to the updated configuration.
           extraChecks = ''
             machine.wait_for_unit("multi-user.target")
             machine.succeed("cryptsetup status storage-crypt | grep -iw LUKS2")
@@ -42,4 +47,5 @@ let
     ];
   };
 in
+# Expose the install test as the build target for the disk check.
 vm.config.system.build.installTest
