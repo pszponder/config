@@ -20,7 +20,19 @@ To restore missing global profile links and apply dotfiles, run `mise dot apply`
 
 ### Betterleaks Git hooks
 
-To enable staged-change scans before commits and history scans before pushes in this checkout, run:
+The hooks scan staged changes before commits and history before pushes. Use the setup command for your development environment.
+
+#### Nix with devenv
+
+From the checkout, start the development shell.
+
+```sh
+devenv shell
+```
+
+Entering the shell installs both Git hooks and provides Betterleaks through Nix. See [Running on Nix](#running-on-nix) for the rest of the development setup.
+
+#### Standalone hooks with mise
 
 ```sh
 mise run setup-git-hooks
@@ -34,9 +46,9 @@ mise run --skip-tools setup-git-hooks
 
 The task uses Betterleaks from your shell when available, or installs it through mise. It stops if either hook already exists or Git uses a custom `core.hooksPath`. To disable the standalone hooks, remove the `pre-commit` and `pre-push` symlinks created by the task from the directory reported at setup.
 
-If you use [devenv](#running-on-nix), entering the shell installs the Git hooks and provides Betterleaks through Nix.
+#### Manual scans
 
-The Linux profile also installs Betterleaks for manual scans. To scan the history of a Git checkout, run this from its root:
+Betterleaks is available in the devenv shell and through the mise Linux profile. To scan the history of a Git checkout, run this from its root:
 
 ```sh
 betterleaks git --redact .
