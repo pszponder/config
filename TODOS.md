@@ -12,12 +12,18 @@ Verified in a disposable UEFI VM using the minimal ISO, the shared disk module a
 
 ## Phase 2 — Automate local installation
 
-- [ ] Write one `install.sh` that runs from the minimal ISO without devenv or Just. Check prerequisites and network access.
-- [ ] Discover host templates before hardware files exist. Offer eligible disks by model, size and stable ID. Exclude the installer and mounted disks.
-- [ ] Generate both host files, make them visible to the flake and validate and build the selected host before formatting.
-- [ ] Show the host and disk summary. Require explicit erase confirmation and abort safely on cancellation or errors.
-- [ ] Run Disko and `nixos-install`, prompt interactively for encryption and account credentials, and preserve the checkout on the installed system. Keep credentials out of Git and logs.
-- [ ] Repeat the VM test end to end, including cancellation and a second virtual disk that must remain untouched. Document the USB workflow.
+Completed the local installation workflow in a two-disk UEFI VM with a minimal host. Both desktop configurations evaluated successfully. After adding piped startup and changing the checkout path, we tested both launch methods through host selection using a local repository.
+
+- [x] Write one `install.sh` that runs from the minimal ISO without devenv or Just. Check prerequisites and network access.
+- [x] Discover host templates before hardware files exist. Offer eligible disks by model, size and stable ID. Exclude the installer and mounted disks.
+- [x] Generate both host files, make them visible to the flake and validate and build the selected host before formatting.
+- [x] Show the host and disk summary. Require explicit erase confirmation and abort safely on cancellation or errors.
+- [x] Run Disko and `nixos-install`, prompt interactively for encryption and account credentials, and preserve the checkout on the installed system. Keep credentials out of Git and logs.
+- [x] Repeat the VM test end to end, including cancellation and a second virtual disk that must remain untouched. Document the USB workflow.
+
+### After publishing to main
+
+- [ ] Run the README's GitHub one-liner from a fresh minimal ISO in a disposable VM. Complete installation, reboot and verify that `piotr` owns `~/repos/github/pszponder/nixconfig` with both generated files and the correct Git origin.
 
 ## Phase 3 — Bootstrap the personal environment
 

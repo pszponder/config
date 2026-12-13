@@ -24,15 +24,13 @@
       ready =
         name:
         builtins.all (file: builtins.pathExists (./hosts + "/${name}/${file}")) [
+          "default.nix"
           "hardware-configuration.nix"
           "disk.nix"
         ];
     in
     {
       checks.x86_64-linux.disk = import ./tests/disk.nix { inherit inputs; };
-      nixosConfigurations = nixpkgs.lib.genAttrs (builtins.filter ready [
-        "kamigawa"
-        "tpx1"
-      ]) mkHost;
+      nixosConfigurations = nixpkgs.lib.genAttrs (builtins.filter ready (builtins.attrNames (builtins.readDir ./hosts))) mkHost;
     };
 }
