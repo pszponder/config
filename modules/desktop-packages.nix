@@ -6,16 +6,12 @@ let
   llmAgents = inputs.llm-agents.packages.${system};
 in
 {
-  # Enabling the Firefox module also lets desktop modules set preferences.
-  programs.firefox.enable = true;
-
   # These graphical apps are available on both GNOME and COSMIC.
   environment.systemPackages = with pkgs; [
     anomaly-hex
     discord
     flameshot
     ghostty
-    google-chrome
     llmAgents.herdr-app
     libreoffice
     obsidian

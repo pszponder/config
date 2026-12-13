@@ -55,12 +55,7 @@ let
   ];
 in
 {
-  environment.systemPackages = [
-    pkgs.google-chrome
-  ]
-  # ++ joins lists. map turns each webapps entry into a launcher package
-  # and adds those packages alongside Chrome.
-  ++ map (
+  environment.systemPackages = map (
     app:
     let
       # Derive a stable script name from the URL so renaming the menu

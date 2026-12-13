@@ -13,7 +13,7 @@ Both hosts use **LUKS2 encryption** for the root filesystem, including your home
 | Host     | Desktop | Extras                        |
 | -------- | ------- | ----------------------------- |
 | kamigawa | GNOME   |                               |
-| tpx1     | COSMIC  | Kanata and fingerprint reader |
+| tpx1     | COSMIC  | [Kanata](docs/kanata.md) and fingerprint reader |
 
 ### 1. Boot the USB
 
@@ -112,16 +112,11 @@ Edit the relevant [configuration files](#configuration-reference) and add any ne
 | `just test`     | Activate temporarily. The boot default stays unchanged.                  |
 | `just switch`   | Activate and make the generation the boot default.                       |
 | `just update`   | Refresh the locked inputs. Review the diff and rebuild to apply updates. |
+| `just upgrade`  | Refresh the locked inputs, then prompt to activate as the boot default.  |
 
 Build and activation recipes default to the local hostname. Pass a name to select another configuration. Activation always affects the local machine.
 
 Without Just, use `sudo nixos-rebuild test --flake .` to try a configuration temporarily.
-
-### Keyboard remapping
-
-Only `tpx1` imports [Kanata](modules/kanata/default.nix). To enable it on another host, add `../../modules/kanata` to that host’s imports and rebuild. Kanata auto-detects keyboards, so external keyboards can receive the same mappings. The [keymap](modules/kanata/kanata.kbd) assumes a US QWERTY layout.
-
-Tap Caps Lock for Escape or hold it for Ctrl. Hold Space and press H, J, K or L to move left, down, up or right. With Kanata installed, check edits before rebuilding with `kanata --cfg modules/kanata/kanata.kbd --check`.
 
 ### Containers
 
@@ -151,8 +146,8 @@ Start with [kamigawa](hosts/kamigawa/default.nix) or [tpx1](hosts/tpx1/default.n
 | Settings shared by both hosts | [workstation.nix](profiles/workstation.nix) selects the latest kernel package set, NetworkManager, PipeWire and the Denver time zone. |
 | Boot disk and encryption | [disk.nix](modules/disk.nix) defines the layout. Each host’s generated `disk.nix` selects the physical drive. |
 | User permissions | [piotr.nix](users/piotr.nix) grants access to sudo and NetworkManager. |
-| Applications | [Command-line tools](modules/packages.nix), [desktop packages](modules/desktop-packages.nix) and [Chrome web apps](modules/webapps/default.nix) are shared. |
-| Desktop and input | [GNOME](modules/gnome/default.nix), [COSMIC](modules/cosmic.nix), [Kanata mappings](modules/kanata/kanata.kbd) and [fingerprint service](modules/fingerprint.nix) are selected per host. |
+| Applications | [Command-line tools](modules/packages.nix), [desktop packages](modules/desktop-packages.nix), [browser policies](modules/browsers) and [Chrome web apps](modules/webapps/default.nix) are shared. |
+| Desktop and input | [GNOME](modules/gnome/default.nix), [COSMIC](modules/cosmic.nix), [Kanata keyboard guide](docs/kanata.md) and [fingerprint service](modules/fingerprint.nix) are selected per host. |
 | Background services | [Rootless Podman](modules/podman.nix), [printing](modules/printing/default.nix) and [weekly garbage collection](modules/maintenance.nix) apply to both hosts. |
 
 ### Adding a host

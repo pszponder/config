@@ -43,8 +43,10 @@ Completed the local installation workflow in a two-disk UEFI VM with a minimal h
 - [x] Use one initial passphrase for LUKS and the piotr account, with Plymouth and automatic desktop login.
 - [x] Switch hosts to rootless Podman.
 - [x] Review security and configuration of the printer.
-- [ ] Add more comments to .nix files to better understand the configuration
-- [ ] [Harden and Secure Firefox](https://www.youtube.com/watch?v=9eOhL9SzqgI)
-    - [ ] Can I create a firefox.nix flake which helps to configure firefox to include preferred extensions and settings?
-    - [ ] Can I do the same for Google Chrome?
-    - [ ] Or should I rely on the Google and Firefox profiles which I log into?
+- [x] Add additional extensions to firefox and google chrome (if there is an equivalent)
+    - [x] https://addons.mozilla.org/en-US/firefox/addon/downthemall/
+    - [x] https://addons.mozilla.org/en-US/firefox/addon/enhancer-for-youtube/
+    - [x] https://addons.mozilla.org/en-US/firefox/addon/onetab/
+    - [x] https://addons.mozilla.org/en-US/firefox/addon/darkreader/
+    - [x] https://addons.mozilla.org/en-US/firefox/addon/tabliss/
+    - [x] https://addons.mozilla.org/en-US/firefox/addon/vimium-ff/
