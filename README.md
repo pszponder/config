@@ -16,6 +16,8 @@ If mise is missing, the script asks to install it with `curl` (normally at `~/.l
 
 To restore missing global profile links and apply dotfiles, run `mise dot apply` from the trusted checkout.
 
+Bootstrap offers to move conflicting `~/.bashrc` and `~/.zshrc` files to a new `~/.shell-config.backup.*` directory before installing the repository's versions. If an older installer already stopped at a shell file conflict, move the reported file to a backup and rerun `./bootstrap.sh` from the existing checkout.
+
 ## Repository configuration
 
 ### Betterleaks Git hooks

@@ -26,7 +26,7 @@ confirm_install() {
 # @description Back up existing config paths that would block mise from linking this checkout.
 # @arg $1 string Directory containing the repo's mise config.
 backup_mise_config() {
-    local source_dir=$1 config_dir file path backup_dir answer
+    local source_dir=$1 config_dir file path
     local -a conflicts=()
     config_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}/mise
 
@@ -41,21 +41,42 @@ backup_mise_config() {
         done
     fi
 
-    if [[ ${#conflicts[@]} -eq 0 ]]; then
+    backup_conflicts "mise config" "${config_dir}.backup.XXXXXX" "${conflicts[@]}"
+}
+
+backup_shell_config() {
+    local source_dir=$1 shell path
+    local -a conflicts=()
+
+    for shell in bash zsh; do
+        path="$HOME/.${shell}rc"
+        if [[ -e $path || -L $path ]] && ! [[ -L $path && $path -ef "$source_dir/$shell/${shell}rc" ]]; then
+            conflicts+=("$path")
+        fi
+    done
+
+    backup_conflicts "shell config" "$HOME/.shell-config.backup.XXXXXX" "${conflicts[@]}"
+}
+
+# @description Move conflicting paths to a new backup directory with consent.
+backup_conflicts() {
+    local description=$1 backup_template=$2 backup_dir answer
+    shift 2
+    if [[ $# -eq 0 ]]; then
         return 0
     fi
 
-    printf 'Existing mise config paths:\n' >&2
-    printf '  %s\n' "${conflicts[@]}" >&2
+    printf 'Existing %s paths:\n' "$description" >&2
+    printf '  %s\n' "$@" >&2
     printf 'Back up these paths and continue? [y/N] ' >&2
     if ! read -r answer || [[ $answer != [Yy] && $answer != [Yy][Ee][Ss] ]]; then
         printf 'Bootstrap stopped.\n' >&2
         return 1
     fi
 
-    backup_dir=$(mktemp -d "${config_dir}.backup.XXXXXX")
-    printf 'Backing up mise config to %s\n' "$backup_dir" >&2
-    mv -- "${conflicts[@]}" "$backup_dir/"
+    backup_dir=$(mktemp -d "$backup_template")
+    printf 'Backing up %s to %s\n' "$description" "$backup_dir" >&2
+    mv -- "$@" "$backup_dir/"
 }
 
 # @description Find or install mise, then bootstrap from the current checkout.
@@ -89,6 +110,7 @@ main() {
         MISE_CONFIG_DIR="$repo_dir/dots/mise" exec "$mise_bin" -C "$repo_dir" bootstrap "$@"
     fi
 
+    backup_shell_config "$repo_dir/dots"
     "$mise_bin" -C "$repo_dir" dot apply
     exec "$mise_bin" -C "$repo_dir" bootstrap "$@"
 }
