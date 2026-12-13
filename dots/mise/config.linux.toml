@@ -18,6 +18,7 @@
 
 [tools]
 bat = "latest"
+betterleaks = "latest"
 claude = "latest"
 codex = "latest"
 delta = "latest"

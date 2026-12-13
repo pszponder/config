@@ -9,4 +9,35 @@
 - [x] Add a pinned Nix contributor environment
 - [x] Seed local Codex preferences from a template
 - [x] Add fish shell configuration
-- [ ] Add packages to mise for non-nixos configurations (such as ubuntu)
+- [x] Add packages to mise for non-nixos configurations (such as ubuntu)
+  - [x] jq
+  - [x] ripgrep
+  - [x] neovim
+  - [x] bat
+  - [x] bubblewrap
+  - [x] claude code
+  - [x] codex
+  - [x] delta
+  - [x] direnv
+  - [x] eza
+  - [x] fd
+  - [x] fzf
+  - [x] gawk
+  - [x] gcc
+  - [x] github cli
+  - [x] herdr cli
+  - [x] jujutsu
+  - [x] just
+  - [x] opencode cli
+  - [x] pi coding agent
+  - [x] starship terminal prompt
+  - [x] tmux
+  - [x] tree-sitter
+  - [x] vim
+  - [x] zoxide
+- [x] Add nerd fonts for non-nixos system
+  - [x] Caskaydia Code
+  - [x] Caskaydia Mono
+  - [x] JetBrains Mono
+  - [x] Symbols Only
+- [x] Review the old Stow justfile and document how to run setup tasks from devenv
