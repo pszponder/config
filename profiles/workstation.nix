@@ -1,5 +1,6 @@
 { lib, pkgs, ... }: {
   imports = [
+    ../modules/disk.nix
     ../modules/base.nix
     ../modules/packages.nix
     ../modules/maintenance.nix

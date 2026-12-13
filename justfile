@@ -13,18 +13,13 @@ gc_args := "--delete-older-than 30d"
 default:
     @just --list
 
-# Generate hardware settings on the installed NixOS host
-bootstrap-hardware host=`hostname`:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    target="hosts/$1/hardware-configuration.nix"
-    [[ "$1" =~ ^[a-zA-Z0-9_-]+$ && -f "hosts/$1/default.nix" ]] || { echo "Create hosts/$1/default.nix first" >&2; exit 1; }
-    [[ ! -e "$target" ]] || { echo "$target already exists" >&2; exit 1; }
-    tmp=$(mktemp)
-    trap 'rm -f "$tmp"' EXIT
-    sudo nixos-generate-config --show-hardware-config > "$tmp"
-    install -m 644 "$tmp" "$target"
-    echo "Review $target and add it to Git."
+# Generate both files on the target machine without modifying the disk
+bootstrap-hardware host disk:
+    bash scripts/bootstrap-hardware.sh "$1" "$2"
+
+# Exercise encrypted boot on a disposable UEFI VM (requires KVM)
+test-disk:
+    nix build -L --no-link .#checks.x86_64-linux.disk
 
 # Format tracked and new files
 fmt:
@@ -46,7 +41,7 @@ lint:
 
 # Validate flake outputs
 check:
-    nix flake check
+    nix flake check --no-build
 
 # Run formatting, linting, and flake checks
 validate: fmt-check lint check

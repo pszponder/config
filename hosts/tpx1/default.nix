@@ -1,6 +1,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./disk.nix
     ../../profiles/workstation.nix
     ../../modules/cosmic.nix
     ../../modules/kanata

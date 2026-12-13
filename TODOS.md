@@ -1,9 +1,37 @@
-# TODOS
+# NixOS setup roadmap
 
-- [ ] Investigate using Disko for hardware configuration
-    - [ ] Do we want to also use Disk Encryption?
-- [ ] Investigate using nixos-anywhere to deploy remotely?
-- [ ] Add a bootstrap file which will automate setup of nixos system from a minimal nix install
-    - [ ] Should we also pull in the dotfiles from pszponder/dotfiles?
-- [ ] Use Cosmic for all hosts?
-- [ ] Should I include the kanata configuration from my old dotfiles into the kanata module?
+## Phase 1 — Prove the storage layout in a disposable VM
+
+Verified in a disposable UEFI VM using the minimal ISO, the shared disk module and the piotr account. Both desktop configurations were evaluated separately.
+
+- [x] Add Disko to the flake and define one shared UEFI layout in `modules/disk.nix` with a 1 GiB EFI partition and LUKS2-encrypted ext4 root.
+- [x] Keep the stable disk ID in each host's generated `disk.nix`. Update host imports and flake discovery to require both generated files.
+- [x] Update `just bootstrap-hardware` to use `--no-filesystems` so Disko owns mounts and encryption settings.
+- [x] Use zram as the only swap on both hosts. Neither requires hibernation.
+- [x] Test a manual install on a blank virtual disk. Verify passphrase unlock, login, mounts and a successful rebuild after reboot. Record the working steps in the README.
+
+## Phase 2 — Automate local installation
+
+- [ ] Write one `install.sh` that runs from the minimal ISO without devenv or Just. Check prerequisites and network access.
+- [ ] Discover host templates before hardware files exist. Offer eligible disks by model, size and stable ID. Exclude the installer and mounted disks.
+- [ ] Generate both host files, make them visible to the flake and validate and build the selected host before formatting.
+- [ ] Show the host and disk summary. Require explicit erase confirmation and abort safely on cancellation or errors.
+- [ ] Run Disko and `nixos-install`, prompt interactively for encryption and account credentials, and preserve the checkout on the installed system. Keep credentials out of Git and logs.
+- [ ] Repeat the VM test end to end, including cancellation and a second virtual disk that must remain untouched. Document the USB workflow.
+
+## Phase 3 — Bootstrap the personal environment
+
+- [ ] Add an optional `just bootstrap` for the regular user after first login.
+- [ ] Clone `pszponder/dotfiles`, review conflicts and apply with Stow. Verify repeat runs preserve local changes.
+- [ ] Keep SSH and GitHub authentication separate from installation.
+
+## Phase 4 — Revisit if needed
+
+- [ ] Evaluate nixos-anywhere if remote installations become common.
+- [ ] Consider a custom ISO if preparing the standard live environment remains cumbersome.
+- [ ] Revisit TPM-based unlocking if interactive reboots become inconvenient.
+
+## Independent desktop decisions
+
+- [ ] Decide whether to use COSMIC on all hosts.
+- [ ] Compare the old dotfiles' Kanata configuration with `modules/kanata/kanata.kbd` and decide which mappings to keep.
