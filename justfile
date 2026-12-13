@@ -75,6 +75,9 @@ switch host=`hostname`:
 update *inputs:
     nix flake update "$@"
 
+# Refresh flake inputs, then confirm and activate the system
+upgrade host=`hostname`: update (switch host)
+
 # Show system profile generations
 history:
     nix profile history --profile /nix/var/nix/profiles/system
