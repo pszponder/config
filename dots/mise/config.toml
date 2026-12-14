@@ -44,6 +44,9 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
 ] }
 
 "bin" = { mode = "symlink-each", variants = [{ default = true, target = "~/.local/bin" }] }
+"wallpapers" = { mode = "symlink-each", variants = [
+  { default = true, target = "~/Pictures/wallpapers" },
+] }
 "vim/vimrc" = { variants = [{ default = true, target = "~/.vimrc" }] }
 "shell/aliases" = { variants = [
   { default = true, target = "{{ xdg_config_home }}/shell/aliases" },
