@@ -50,6 +50,7 @@ in
     llmAgents.herdr-core
     jujutsu
     just
+    mise
     nix-direnv
     nix-zsh-completions
     nixd
