@@ -52,7 +52,12 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
 ] }
 "vim" = { mode = "symlink-each", variants = [{ default = true, target = "~/.vim" }] }
 "bash/bashrc" = { variants = [{ default = true, target = "~/.bashrc" }] }
+".claude/statusline-command.sh" = { variants = [{ default = true, target = "~/.claude/statusline-command.sh" }] }
 "zsh/zshrc" = { variants = [{ default = true, target = "~/.zshrc" }] }
+
+[dotfiles."~/.claude/settings.json/statusline"]
+merge = true
+permissions = "0600"
 
 [dotfiles."codex/config.toml.tera"]
 mode = "template"
