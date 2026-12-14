@@ -40,6 +40,23 @@ Completed the local installation workflow in a two-disk UEFI VM with a minimal h
 ## Independent desktop decisions
 
 - [ ] Decide whether to use COSMIC on all hosts.
+    - [ ] Configure cosmic in dotfiles
+- [ ] Try [Noctalia](https://docs.noctalia.dev/) w/ umbriel, greeter, and luciole
+- [ ] Implement improvements to firefox
+    - [ ] [How to declutter and harden firefox](https://www.youtube.com/watch?v=9eOhL9SzqgI)
+        - [ ] [how-to-harden-firefox](https://github.com/sunknudsen/guides/tree/main/how-to-harden-firefox)
+            - [ ] I don't know if I want to close all history, then if I log into firefox and re-open, I have to keep logging in
+    - [ ] Incorporate [filterlists](https://github.com/yokoffing/filterlists#guidelines) to ublock orgin
+    - [ ] [betterfox](https://github.com/yokoffing/Betterfox) -> just use `user.js`
+        - [ ] Use bitwarden for password management
+        - [ ] [Common Overrides](https://github.com/yokoffing/Betterfox/wiki/Common-Overrides)
+        - [ ] [Optional Hardening](https://github.com/yokoffing/Betterfox/wiki/Optional-Hardening)
+- [ ] Determine best helium and zen browser 3rd-party flakes
+    - [ ] Do I need these or can I use firefox as my main browser?
+    - [ ] Use ai to review 3rd-party flakes for security concerns before using
+    - [ ] Can I customize firefox layout using CSS to make it more minimal (ex. a toggle to auto-hide the url / top bar)
+- [ ] Webapps
+    - [ ] Is it possible to use firefox for the webapps, or do I have to use chrome?
 - [x] Use one initial passphrase for LUKS and the piotr account, with Plymouth and automatic desktop login.
 - [x] Switch hosts to rootless Podman.
 - [x] Review security and configuration of the printer.
@@ -50,3 +67,10 @@ Completed the local installation workflow in a two-disk UEFI VM with a minimal h
     - [x] https://addons.mozilla.org/en-US/firefox/addon/darkreader/
     - [x] https://addons.mozilla.org/en-US/firefox/addon/tabliss/
     - [x] https://addons.mozilla.org/en-US/firefox/addon/vimium-ff/
+
+## Inspiration
+
+Review below repos and grab / copy features to incorporate into my configuration
+- [ ] [butterrepo](https://justaguy.dev/drew/butterrepo) -> Part of [Butterbian](https://butterbian.org/)
+- [ ] [Omarchy](https://github.com/omacom/omarchy)
+- [ ] [TheBlackDon - donnix](https://github.com/theblack-don/donnix)
