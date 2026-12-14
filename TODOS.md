@@ -42,3 +42,10 @@
   - [x] Symbols Only
 - [x] Review the old Stow justfile and document how to run setup tasks from devenv
 - [ ] Should we make variables such as nixos_config_dir and github username and password as variables which are asked at runtime by mise during initial bootstrap?
+- [x] Configure fzf with Catppuccin Mocha
+- [ ] Fish Shell
+    - [ ] Set fish shell as default in Cosmic Terminal
+    - [ ] Set fish shell as default in Ghostty Terminal
+- [x] [fzf combos](https://www.youtube.com/watch?v=L11kfdAtj3I)
+- [x] Symlink catppuccin light and dark background image
+- [ ] Review [TheBlackDon - Herdr Config](https://github.com/theblack-don/don-layout)

@@ -36,6 +36,9 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
 ], variants = [
   { default = true, target = "{{ xdg_config_home }}/nvim-lazyvim" },
 ] }
+"shell" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/shell" },
+] }
 "starship" = { mode = "symlink-each", variants = [
   { default = true, target = "{{ xdg_config_home }}/starship" },
 ] }
@@ -47,18 +50,8 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
 "wallpapers" = { mode = "symlink-each", variants = [
   { default = true, target = "~/Pictures/wallpapers" },
 ] }
-"vim/vimrc" = { variants = [{ default = true, target = "~/.vimrc" }] }
-"shell/aliases" = { variants = [
-  { default = true, target = "{{ xdg_config_home }}/shell/aliases" },
-] }
-"shell/aliases-eza" = { variants = [
-  { default = true, target = "{{ xdg_config_home }}/shell/aliases-eza" },
-] }
-"shell/functions.sh" = { variants = [
-  { default = true, target = "{{ xdg_config_home }}/shell/functions.sh" },
-] }
+"vim" = { mode = "symlink-each", variants = [{ default = true, target = "~/.vim" }] }
 "bash/bashrc" = { variants = [{ default = true, target = "~/.bashrc" }] }
-"shell/env.sh" = { variants = [{ default = true, target = "{{ xdg_config_home }}/shell/env.sh" }] }
 "zsh/zshrc" = { variants = [{ default = true, target = "~/.zshrc" }] }
 
 [dotfiles."codex/config.toml.tera"]

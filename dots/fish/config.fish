@@ -6,6 +6,9 @@ set -gx EDITOR nvim
 set -gx VISUAL nvim
 set -gx SUDO_EDITOR nvim
 set -gx PAGER less
+if test -z "$FZF_DEFAULT_OPTS_FILE"
+    set -gx FZF_DEFAULT_OPTS_FILE "$config_home/shell/fzf.opts"
+end
 contains -- "$HOME/.local/bin" $PATH; or set -gx PATH "$HOME/.local/bin" $PATH
 
 status is-interactive; or return
