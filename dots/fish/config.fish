@@ -29,3 +29,7 @@ end
 if type -q zoxide
     zoxide init fish | source
 end
+
+# Bind Ctrl-x Ctrl-f to fedit in Fish's vi mode.
+bind -M insert \cx\cf 'fedit; commandline -f repaint'
+bind -M default \cx\cf 'fedit; commandline -f repaint'

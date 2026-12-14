@@ -11,3 +11,13 @@ if command -v eza >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/al
 if command -v starship >/dev/null; then eval "$(starship init zsh)"; fi
 if command -v atuin >/dev/null; then eval "$(atuin init zsh)"; fi
 if command -v zoxide >/dev/null; then eval "$(zoxide init zsh)"; fi
+
+# Run fedit from the line editor and redraw the prompt when it exits.
+fedit-widget() {
+	zle -I
+	fedit
+	zle reset-prompt
+}
+zle -N fedit-widget
+bindkey -M viins '^X^F' fedit-widget
+bindkey -M vicmd '^X^F' fedit-widget
