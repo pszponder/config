@@ -1,76 +1,42 @@
 # Dotfiles
 
-## Deploy on a machine
+## Set up a machine
 
-Download and run the setup script in a terminal:
+For a fresh setup, run the installer in a terminal.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/pszponder/dotfiles/main/install.sh | bash
 ```
 
-The script clones the repo into `~/repos/github/pszponder/dotfiles` and runs `bootstrap.sh` there. If you already have a checkout, run `./bootstrap.sh` from it.
+The installer clones the repo into `~/repos/github/pszponder/dotfiles` and runs `bootstrap.sh`. If you already have a checkout, run `./bootstrap.sh` from it. Use `./bootstrap.sh --dry-run` from the checkout to preview bootstrap.
 
-Bootstrap creates `~/repos/github`, `~/resources`, and `~/scratch`, installs the active profile’s packages and tools, then prompts for passphrases for any missing SSH keys. The final hook installs Nerd Fonts on non-NixOS Linux.
+Bootstrap offers to install mise if needed, including during a preview. On NixOS, you can install mise through your system configuration. On a normal run, bootstrap asks before backing up conflicting mise, Bash, or Zsh configs. It applies the dotfiles, creates the standard [home directories](docs/home-directory-structure.md), installs the active profile’s packages and tools, and prompts for passphrases for missing SSH keys. It also installs Nerd Fonts on Linux outside NixOS.
 
-If mise is missing, the script asks to install it with `curl` (normally at `~/.local/bin/mise`), even for a preview. On NixOS you can install mise through your system configuration. The script offers to move conflicting mise configs, including an old directory symlink, to a sibling `mise.backup.*` directory.
+Open a new Bash, Zsh, or Fish session to load the shell configuration. For Git over SSH, follow the [GitHub key setup](docs/machine-configuration.md#git-and-ssh).
 
-To restore missing global profile links and apply dotfiles, run `mise dot apply` from the trusted checkout.
+## Cheat sheet
 
-Bootstrap offers to move conflicting `~/.bashrc` and `~/.zshrc` files to a new `~/.shell-config.backup.*` directory before installing the repository's versions. If an older installer already stopped at a shell file conflict, move the reported file to a backup and rerun `./bootstrap.sh` from the existing checkout.
+After bootstrap, the global mise config is available from any directory. Run the commands from the checkout when working on this repo.
 
-## Repository configuration
+| Action                          | Command                         | Notes                                                                                                                        |
+| ------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Verify the active global config | `mise config`                   | Look for `config.linux.toml` on Debian, Ubuntu, or Fedora, or `config.nixos.toml` on NixOS.                                  |
+| Install newly configured tools  | `mise install`                  | Installs missing tools and versions from the loaded config.                                                                  |
+| Upgrade mise-managed tools      | `mise up`                       | Alias for `mise upgrade`. Respects configured version constraints.                                                           |
+| Preview dotfile changes         | `mise dot diff`                 | Shows what applying dotfiles would change at their destinations.                                                             |
+| Apply dotfiles                  | `mise dot apply`                | Deploys symlinks, copies, and rendered templates. Run from the trusted checkout to restore missing global mise config links. |
+| Check for drift or conflicts    | `mise dot status`               | Shows the state of managed dotfiles.                                                                                         |
+| Apply declared system packages  | `mise bootstrap packages apply` | Applies apt packages on Debian and Ubuntu or dnf packages on Fedora. On NixOS, manage system packages with `nixos-rebuild`.  |
+| Update the machine              | `update` or `up`                | Uses Topgrade or the NixOS update workflow. See [system updates](docs/machine-configuration.md#system-updates).              |
+| List repo tasks                 | `mise tasks ls`                 | Run from the checkout.                                                                                                       |
 
-### Betterleaks Git hooks
+See the [mise CLI reference](https://mise.jdx.dev/cli/) for command options.
 
-The hooks scan staged changes before commits and history before pushes. Use the setup command for your development environment.
+## Edit and sync dotfiles
 
-#### Nix with devenv
+Edit files under `dots/` and review your changes with `git diff`. Edits to symlinked files are picked up when the app reloads. Use `mise dot diff` and `mise dot apply` when adding files or changing how they deploy. See [managing dotfiles](docs/mise-configuration.md#managing-dotfiles) for adding configs, deploying commands, and pruning removed files.
 
-From the checkout, start the development shell.
-
-```sh
-devenv shell
-```
-
-Entering the shell installs both Git hooks and provides Betterleaks through Nix. See [Running on Nix](#running-on-nix) for the rest of the development setup.
-
-#### Standalone hooks with mise
-
-```sh
-mise run setup-git-hooks
-```
-
-If you’re setting up the hooks before installing the rest of the Linux profile’s tools, use:
-
-```sh
-mise run --skip-tools setup-git-hooks
-```
-
-The task uses Betterleaks from your shell when available, or installs it through mise. It stops if either hook already exists or Git uses a custom `core.hooksPath`. To disable the standalone hooks, remove the `pre-commit` and `pre-push` symlinks created by the task from the directory reported at setup.
-
-#### Manual scans
-
-Betterleaks is available in the devenv shell and through the mise Linux profile. To scan the history of a Git checkout, run this from its root:
-
-```sh
-betterleaks git --redact .
-```
-
-## Change your dotfiles
-
-- **Edit a symlinked config.** Change its file under `dots/`, such as [Starship’s config](dots/starship/starship.toml). The installed link already points there. Reload the app if needed, then review the change with `git diff`.
-- **Add a file to a managed app/tool.** Put it in the app’s directory under `dots/` and run `mise dot apply`. Entries using `symlink-each` link the included files individually, so other local files can coexist.
-- **Add a new app/tool.** For example, put its settings in `dots/myapp/config.toml`, then add the following line under `[dotfiles]` in [the shared profile](dots/mise/config.toml) and run `mise dot apply`. This installs the file at `$XDG_CONFIG_HOME/myapp/config.toml` (normally `~/.config/myapp/config.toml`).
-
-  ```toml
-  "myapp" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/myapp" }] }
-  ```
-
-- **Remove a file or app.** Delete its source under `dots/`. Remove its profile entry if you’re retiring the whole app or an explicitly mapped file. On each machine, use `mise dot apply --prune --dry-run` to preview cleanup of orphaned files managed by mise, then run `mise dot apply --prune` if the preview matches what you want to remove. To keep a local copy, copy the contents before deleting the source, then replace the link with that copy.
-
-### Share changes
-
-Commit the changed files and profile entries, then push. On an already configured machine, pull and apply from its checkout.
+Commit and push your changes. On another configured machine, run the following from its checkout.
 
 ```sh
 git pull --ff-only
@@ -78,96 +44,15 @@ mise dot apply
 mise dot status
 ```
 
-On Linux, apply newly declared system packages and tools together with `mise bootstrap --only packages,tools`. The tools phase also builds Bat’s theme cache.
+On Linux outside NixOS, run `mise bootstrap --only packages,tools` to install newly declared system packages and tools together.
 
-**Codex is a one-time template.** Mise creates the file only if it is missing. Existing configurations stay unchanged, even if they lack a status line. Edit `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`) for the current machine. Edit [the template](dots/codex/config.toml.tera) to change defaults for new installations.
+## Development setup
 
-### Claude Code status line
+With Nix and [devenv](https://devenv.sh/) installed, run `devenv shell` from the checkout to load the development tools and install the Git hooks. Install mise on the host to run bootstrap and dotfile tasks from this shell. For standalone hooks, run `mise run setup-git-hooks` from the checkout. See [Git hooks](docs/git-hooks.md) for prerequisites and manual scans.
 
-`mise dot apply` links [the status-line script](dots/.claude/statusline-command.sh) into `~/.claude/` and merges [the statusLine entry](dots/.claude/settings.json) into `~/.claude/settings.json`, preserving other settings. Start a new Claude Code session to see it.
+## Configuration guides
 
-The first row shows the model, effort, Git branch or detached commit, and current directory. The second shows a context bar, 5-hour and 7-day usage, and the session ID. The bar is green below 30%, yellow at 30–39%, and red from 40%. Effort and usage appear when Claude Code supplies them. The script requires Bash and jq, which the Linux profile already provides or installs. [Claude Code status line documentation](https://code.claude.com/docs/en/statusline)
-
-## Manage packages and profiles
-
-| Task | Where or how |
-| --- | --- |
-| Install newly configured tools or required versions | `mise install` |
-| Upgrade mise-managed tools within configured version constraints | `mise up` |
-| Apply system package declarations | `mise bootstrap packages apply` |
-| Change NixOS settings | Put OS-specific dotfiles in [the NixOS profile](dots/mise/config.nixos.toml). Manage packages and runtimes in your NixOS system configuration. |
-| Override settings on one machine | Use `config.local.toml` or `miserc.local.toml` under `$XDG_CONFIG_HOME/mise` (normally `~/.config/mise`). |
-| Check which profile loaded | Run `mise config ls`. [Profile selection](dots/mise/miserc.toml) automatically selects `nixos` on NixOS and `linux` on other Linux distributions. To select one explicitly, use `MISE_ENV` or run a command such as `mise -E linux config ls`. |
-
-In the [Linux profile](dots/mise/config.linux.toml), add mise-managed tools under `[tools]` and system packages under `[bootstrap.packages]`. The profile declares `apt:` packages for Debian and Ubuntu and `dnf:` packages for Fedora. Mise skips entries whose package manager is unavailable. For example, declare Vim as follows and run `mise bootstrap packages apply`.
-
-```toml
-[bootstrap.packages]
-"apt:vim" = "latest"
-"dnf:vim-enhanced" = "latest"
-```
-
-If you previously selected `ubuntu` explicitly, switch to `linux`. Run `mise dot apply` to link the new profile. To preview cleanup of the old managed link, run `mise dot apply --prune --dry-run`.
-
-For a shell config whose contents vary by OS, set its dotfile entry to `mode = "template"` and check the active profile in the Tera source.
-
-```jinja
-{% if mise_env is defined and "linux" in mise_env %}
-alias update-tools="mise up"
-{% endif %}
-```
-
-## Update from any directory
-
-Run `update` or its shell alias `up`. On NixOS, the command refreshes `flake.lock` in `~/repos/github/pszponder/nixconfig` and then asks before rebuilding and activating the configuration named after the local hostname. If you decline, the lock file stays updated.
-
-On other systems, `update` runs [Topgrade](https://github.com/topgrade-rs/topgrade) and forwards any arguments. The mise Linux profile installs Topgrade. On other platforms, install Topgrade and put it on your `PATH`. Run `update --dry-run` to preview the upgrades Topgrade would run.
-
-To deploy a new command, add it as an executable under `dots/bin/` and run `mise dot apply`. Mise links each file into `~/.local/bin/`.
-
-## Nerd Fonts
-
-Bootstrap installs Caskaydia Code, Caskaydia Mono, JetBrains Mono, and Symbols Only for the current user on non-NixOS Linux. Each run checks the [latest stable Nerd Fonts release](https://github.com/ryanoasis/nerd-fonts/releases/latest). It verifies the archive checksums and installs each new release in its own directory under `${XDG_DATA_HOME:-$HOME/.local/share}/fonts`.
-
-To install the fonts separately from a checkout, run `mise run --skip-tools bootstrap-fonts`. The installer uses Bash, curl, GNU coreutils, jq, tar, and xz. It refreshes the font cache when `fc-cache` is available. On apt-based Linux, `mise bootstrap packages apply` installs curl, xz, and fontconfig. On Fedora, bootstrap installs xz and fontconfig and uses the system’s curl or curl-minimal. Run `mise install jq` to install jq separately.
-
-## Optional setup
-
-- **Bootstrap preview.** From a checkout, run:
-
-  ```sh
-  ./bootstrap.sh --dry-run
-  ```
-
-- **[Home directories](docs/home-directory-structure.md).** Bootstrap creates `~/repos/github`, `~/resources`, and `~/scratch`. To recreate just those directories, run `mise run bootstrap-dirs` from the checkout.
-- **Git and SSH.** To generate missing keys separately, run `mise run bootstrap-ssh` from the checkout. Register `~/.ssh/github/pszponder/personal.pub` with GitHub. The managed Git config automatically selects that key for repos under `~/repos/github/pszponder/`. Run `mise run remote-ssh` to switch this checkout’s origin to SSH once SSH authentication is configured for it. Existing `~/.gitconfig` settings can override the managed Git config. [SSH client setup](docs/ssh-setup.md) · [Git with multiple SSH keys](docs/git-ssh-setup.md)
-
-  The helper skips existing keys. For a server connection, select the default key with `ssh -i ~/.ssh/default user@host`. To verify GitHub setup from a repo under `~/repos/github/pszponder/`, use these checks.
-
-  ```sh
-  git config --show-origin --get core.sshCommand
-  ssh -T -i ~/.ssh/github/pszponder/personal -o IdentitiesOnly=yes git@github.com
-  ```
-
-- **Shell and editor.** Open a new Bash, Zsh, or Fish session to load vi bindings and integrations for mise, Starship, Atuin, and zoxide when those commands are available. The shell sets `NVIM_APPNAME=nvim-lazyvim`. LazyVim downloads plugins on first launch.
-- **Vim.** Mise links files from `dots/vim/` into `~/.vim/`. Vim checks `~/.vimrc` first, then [`~/.vim/vimrc`](dots/vim/vimrc). The repo config sets four-space indentation, smart-case search, and line numbers. Press Esc twice to clear search highlighting. LazyVim stays the default editor.
-- **Tmux and Herdr.** See the [keybinding guide](docs/multiplexer-bindings.md) for pane, window, and session shortcuts.
-- **Container shells.** Run `dsh` to pick a running Podman or Docker container with fzf. Canceling or finding no containers opens a new local shell. Run `exit` to return to the previous shell.
-- **Bat.** The Linux profile installs Bat through mise. Bootstrap builds the theme cache after installation. On any profile, `mise dot apply` rebuilds the cache when the theme is present and `bat` or `batcat` is available. Run it after editing the theme.
-
-## Running on Nix
-
-With Nix and devenv installed, run this from the checkout:
-
-```sh
-devenv shell
-```
-
-The shell loads the tools declared in [`devenv.nix`](devenv.nix) using the inputs pinned in [`devenv.lock`](devenv.lock) and installs the repo’s Git hooks, including both Betterleaks checks. Those checks use the Betterleaks binary supplied by Nix.
-
-Install mise on the host to run setup tasks from this shell. Use `mise tasks ls` to list them, `mise bootstrap` to set up the machine, and `mise dot apply` to refresh dotfile links. On NixOS, the [NixOS profile](dots/mise/config.nixos.toml) loads automatically and system packages stay managed by your NixOS configuration.
-
-## References
-
-- [mise documentation](https://mise.jdx.dev/) covers bootstrap, dotfile management, tools, and tasks.
-- [devenv documentation](https://devenv.sh/) covers Nix-backed shells, Git hooks, and project tasks.
+- [Mise profiles, packages, and dotfiles](docs/mise-configuration.md)
+- [Shell, tools, updates, fonts, and SSH](docs/machine-configuration.md)
+- [Codex and Claude Code](docs/coding-agents.md)
+- [Tmux and Herdr keybindings](docs/multiplexer-bindings.md)

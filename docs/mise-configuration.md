@@ -1,0 +1,41 @@
+# Mise configuration
+
+## Profiles and packages
+
+| Task | Where or how |
+| --- | --- |
+| Change NixOS settings | Put OS-specific dotfiles in [the NixOS profile](../dots/mise/config.nixos.toml). Manage packages and runtimes in your NixOS system configuration. |
+| Override settings on one machine | Use `config.local.toml` or `miserc.local.toml` under `$XDG_CONFIG_HOME/mise` (normally `~/.config/mise`). |
+| Check which profile loaded | Run `mise config ls`. [Profile selection](../dots/mise/miserc.toml) automatically selects `nixos` on NixOS and `linux` on other Linux distributions. To select one explicitly, use `MISE_ENV` or run a command such as `mise -E linux config ls`. |
+
+In the [Linux profile](../dots/mise/config.linux.toml), add mise-managed tools under `[tools]` and system packages under `[bootstrap.packages]`. The profile declares `apt:` packages for Debian and Ubuntu and `dnf:` packages for Fedora. Mise skips entries whose package manager is unavailable. For example, declare Vim as follows and run `mise bootstrap packages apply`.
+
+```toml
+[bootstrap.packages]
+"apt:vim" = "latest"
+"dnf:vim-enhanced" = "latest"
+```
+
+If you previously selected `ubuntu` explicitly, switch to `linux`. Run `mise dot apply` to link the new profile. To preview cleanup of the old managed link, run `mise dot apply --prune --dry-run`.
+
+For a shell config whose contents vary by OS, set its dotfile entry to `mode = "template"` and check the active profile in the Tera source.
+
+```jinja
+{% if mise_env is defined and "linux" in mise_env %}
+alias update-tools="mise up"
+{% endif %}
+```
+
+## Managing dotfiles
+
+- **Edit a symlinked config.** Change its file under `dots/`, such as [Starship’s config](../dots/starship/starship.toml). The installed link already points there. Reload the app if needed, then review the change with `git diff`.
+- **Add a file to a managed app/tool.** Put it in the app’s directory under `dots/` and run `mise dot apply`. Entries using `symlink-each` link the included files individually, so other local files can coexist.
+- **Add a new app/tool.** For example, put its settings in `dots/myapp/config.toml`, then add the following line under `[dotfiles]` in [the shared profile](../dots/mise/config.toml) and run `mise dot apply`. This installs the file at `$XDG_CONFIG_HOME/myapp/config.toml` (normally `~/.config/myapp/config.toml`).
+
+  ```toml
+  "myapp" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/myapp" }] }
+  ```
+
+- **Remove a file or app.** Delete its source under `dots/`. Remove its profile entry if you’re retiring the whole app or an explicitly mapped file. On each machine, use `mise dot apply --prune --dry-run` to preview cleanup of orphaned files managed by mise, then run `mise dot apply --prune` if the preview matches what you want to remove. To keep a local copy, copy the contents before deleting the source, then replace the link with that copy.
+
+To deploy a new command, add it as an executable under `dots/bin/` and run `mise dot apply`. Mise links each file into `~/.local/bin/`.
