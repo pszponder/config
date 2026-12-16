@@ -2,90 +2,17 @@
 
 nixconfig manages two NixOS workstations using a single flake. Both share a common set of applications, services and encrypted storage settings. Each host selects its own desktop and hardware features through standard NixOS modules.
 
-New to Nix? [Follow a workstation configuration from the flake to the desktop](docs/reading-nix.md). For repository layout, upgrades and recovery, see [Architecture and maintenance](docs/architecture.md).
+Both hosts run Umbriel with Noctalia Shell. [kamigawa](hosts/kamigawa/default.nix) uses the standard workstation profile. [tpx1](hosts/tpx1/default.nix) also enables Kanata keyboard remapping and fingerprint support.
 
 ## Install from a minimal NixOS USB
 
-**The installer erases the entire selected disk.** Back up your data first. If NixOS is already installed, skip to [Updating an installed system](#updating-an-installed-system).
+Follow the [minimal USB installation guide](docs/install.md) to connect to the network, identify the target drive, run the installer and boot the encrypted system.
 
-Both hosts use **LUKS2 encryption** for the root filesystem, including your home directory. The EFI partition stays unencrypted.
-
-### 1. Boot the USB
-
-Boot the x86_64 minimal NixOS ISO in UEFI mode. Connect to the internet with Ethernet or use `nmtui` for Wi-Fi. Identify your target disk before starting the installer.
-
-```sh
-lsblk -o NAME,MODEL,SERIAL,SIZE,FSTYPE,MOUNTPOINTS
-```
-
-### 2. Start the installer
-
-Run this in the live terminal to execute [install.sh](install.sh) as root and clone the current `main` branch.
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/pszponder/nixconfig/main/install.sh | sudo bash
-```
-
-To review the code first, use this alternative. The tested ISO includes Git. Neither method requires a Nix shell, devenv or Just.
-
-```sh
-sudo -i
-git clone https://github.com/pszponder/nixconfig.git
-cd nixconfig
-less install.sh
-bash install.sh
-```
-
-### 3. Choose the host and confirm the disk
-
-1. **Select a host and disk.** Match the model, size and serial number with the `lsblk` output. The menu lists idle, writable disks with stable IDs.
-2. **Wait for the build.** The installer builds the system and Disko script before formatting. The live Nix store usually runs in RAM. If it runs out of space, installation stops before erasing the disk.
-3. **Review the summary.** Type `ERASE` followed by a space and the exact disk ID shown. Anything else cancels. After confirmation, formatting is irreversible. If a later step fails, inspect the error and mounts before retrying.
-4. **Choose one strong passphrase and confirm it.** The installer uses it for LUKS and the initial password for `piotr`. Keep a recovery copy of the passphrase somewhere accessible without this machine. The root password stays unset. Use `sudo` for administration.
-5. **Power off** after the success message with `sudo poweroff`. Remove the USB and start the machine.
+**A fresh install erases the entire selected disk.** Back up your data first. For an existing installation, see [Updating an installed system](#updating-an-installed-system).
 
 ## First boot
 
-Enter the passphrase at the [Plymouth boot screen](modules/encrypted-login.nix). The NixOS logo and progress bar appear during startup. Anyone who unlocks the disk enters the desktop automatically as `piotr` on both hosts. Both hosts start Umbriel with Noctalia Shell and show Noctalia Greeter after logout. A text console may show a plain passphrase prompt instead of the graphic.
-
-Use the account password to unlock a locked screen and authenticate with `sudo`. A desktop keyring may still prompt separately because automatic login does not supply a password to the desktop.
-
-### Changing passwords or disabling automatic login
-
-LUKS and the account store independent credentials. A fresh install starts them with the same value. Running `passwd` changes only the account password. Changing the LUKS passphrase is a separate operation. A rebuild never synchronizes them or changes existing passwords.
-
-To keep the graphical boot screen and require a desktop login, add `services.displayManager.autoLogin.enable = false;` to the host’s `default.nix` and rebuild.
-
-### Verify encryption
-
-Run these read-only checks on the installed machine.
-
-```sh
-lsblk -o NAME,TYPE,FSTYPE,MOUNTPOINTS
-findmnt -no SOURCE,FSTYPE /
-sudo cryptsetup status "$(hostname)-crypt"
-swapon --show
-```
-
-Look for a `crypto_LUKS` partition containing `kamigawa-crypt` or `tpx1-crypt`. The mapping should be mounted at `/`, and `cryptsetup status` should report an active mapping of type `LUKS2`. If your mapping has a different name, use the name from `lsblk` in the status command.
-
-The shared [Disko layout](modules/disk.nix) uses two GPT partitions.
-
-| Location | Storage | Encrypted? |
-| --- | --- | --- |
-| `/boot` | 1 GiB FAT32 EFI partition for systemd-boot | No |
-| `/` | Remaining disk space, formatted as ext4 inside LUKS2 | Yes |
-| `/home` and `/nix` | Directories on the root filesystem | Yes |
-| Swap | Compressed RAM on `/dev/zram0` | No disk swap or hibernation |
-
-### Review the saved configuration
-
-The installer saves the selected Git branch with the [generated host files](#adding-a-host) staged. Review them before committing. The standard HTTPS GitHub origin is retained. Other remote URLs and local credentials are omitted.
-
-```sh
-cd ~/repos/github/pszponder/nixconfig
-git diff --cached
-```
+Enter the LUKS passphrase to unlock the disk. **Anyone who unlocks it enters the desktop automatically as `piotr`.** Follow the [first boot guide](docs/first-boot.md) to verify encryption, review the saved configuration and change login settings.
 
 ## Updating an installed system
 
@@ -111,25 +38,13 @@ Edit the relevant [configuration files](#configuration-reference) and add any ne
 
 Build and activation recipes default to the local hostname. Pass a name to select another configuration. Activation always affects the local machine.
 
-Without Just, use `sudo nixos-rebuild test --flake .` to try a configuration temporarily.
+See [maintenance and recovery](docs/maintenance.md) for the full update and rollback procedure.
 
 ### Containers
 
 Run `podman` and `podman compose` as your regular user. The system Podman socket is disabled. Check rootless mode with `podman info --format '{{.Host.Security.Rootless}}'` and expect `true`.
 
 Before switching an existing Docker machine, back up any persistent data and plan to recreate containers. Podman uses separate storage. Docker commands, socket clients and Compose projects may need changes. Log out and back in after switching to refresh group membership.
-
-### Security checks
-
-`just validate` evaluates [security settings](tests/security.nix) for every host. Missing hardware files are replaced with test settings for evaluation only. Checks cover LUKS2, sudo, SSH, firewall ports, local printing and rootless container settings.
-
-### Network printing
-
-[Printing](modules/printing/default.nix) maps `printer.home.arpa` to the Brother HL-L2350DW’s reserved address, `192.168.86.32`. CUPS listens locally and prints over `ipps://printer.home.arpa:443/ipp/print`. Avahi and automatic printer discovery are disabled on both hosts.
-
-The default queue is `HL-L2350DW-2`. The setup service retries every minute if the printer is unavailable during initial setup. Check the queue with `lpstat -t` and inspect setup errors with `journalctl -u setup-brother-printer`.
-
-CUPS uses the [printer’s public certificate](modules/printing/printer.home.arpa.crt) and rejects unknown certificates. The current certificate expires on January 1, 2033. When renewing, verify the new SHA-256 fingerprint independently against the printer, replace the public certificate and rebuild both hosts. Never commit the private key. This trust configuration applies to CUPS only. Other IPPS printers will also need explicit trust.
 
 ## Configuration reference
 
@@ -145,30 +60,16 @@ Start with [kamigawa](hosts/kamigawa/default.nix) or [tpx1](hosts/tpx1/default.n
 | Desktop and input | [Noctalia](modules/noctalia/default.nix), [Kanata keyboard guide](docs/kanata.md) and [fingerprint service](modules/fingerprint.nix) are selected per host. |
 | Background services | [Rootless Podman](modules/podman.nix), [printing](modules/printing/default.nix) and [weekly garbage collection](modules/maintenance.nix) apply to both hosts. |
 
-### Adding a host
+## Documentation
 
-Create `hosts/NAME/default.nix` using an existing host as a template. Choose its desktop and optional features. The templates assume a fresh 26.11 installation. Keep the original `system.stateVersion` when adopting an existing system.
-
-The installer discovers each `hosts/NAME/default.nix` template before the hardware is known. [bootstrap-hardware.sh](scripts/bootstrap-hardware.sh) generates two files beside it.
-
-- `hardware-configuration.nix` describes detected hardware and drivers. It omits filesystem declarations because Disko supplies them.
-- `disk.nix` stores the selected drive’s stable path under `/dev/disk/by-id/`. Review it when replacing a drive.
-
-The flake exposes a host for builds once Git can see all three files. Until then, the template can appear in the installer even when `nix flake show` lists no corresponding system.
-
-To generate both files separately without formatting, run `just bootstrap-hardware NAME /dev/disk/by-id/ID` on the target.
-
-## Testing in a VM
-
-### Test the storage layout
-
-Run `devenv shell`, then `just test-disk` on x86_64 Linux with KVM. Disko installs a minimal system on a disposable virtual disk, boots it via UEFI, enters a VM-only passphrase, checks the mounts and zram, and switches generations. It uses the shared disk module and a shared Nix store. The test works before any host has generated files.
-
-### Test the full installer
-
-Use a disposable UEFI VM with two blank disks, distinct disk serial numbers and the minimal ISO.
-
-1. Record both disks’ SHA-256 checksums.
-2. Cancel at the erase prompt. Verify both hashes and the original checkout are unchanged.
-3. Run the installer again and confirm one target. Power off and verify the second disk’s hash is unchanged.
-4. Boot without the ISO. Follow the [first boot checks](#first-boot) to verify login, mounts, encryption and the saved checkout.
+| Guide | Use it to |
+| --- | --- |
+| [USB installation](docs/install.md) | Install from a minimal NixOS USB. |
+| [First boot](docs/first-boot.md) | Check storage, passwords and the saved checkout. |
+| [Maintenance and recovery](docs/maintenance.md) | Update dependencies, rebuild and roll back. |
+| [Reading Nix](docs/reading-nix.md) | Follow a configuration from the flake to the desktop. |
+| [Architecture](docs/architecture.md) | Understand module imports and extend the configuration. |
+| [Adding a host](docs/adding-a-host.md) | Create a template and generate hardware files. |
+| [Testing](docs/testing.md) | Validate security settings and test installation in a VM. |
+| [Network printing](modules/printing/README.md) | Check the Brother queue, troubleshoot setup and renew the certificate. |
+| [Kanata](docs/kanata.md) | Configure keyboard remapping. |

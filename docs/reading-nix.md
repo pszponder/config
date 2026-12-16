@@ -2,7 +2,7 @@
 
 Start with [kamigawa’s host file](../hosts/kamigawa/default.nix). It fits on one screen and answers a useful question. Where does this machine get its desktop?
 
-For help deciding where a change belongs or how to roll it out, see [Architecture and maintenance](architecture.md).
+For help deciding where a change belongs or how to roll it out, see [Architecture](architecture.md) and [Maintenance](maintenance.md).
 
 ## Follow one host
 
@@ -11,7 +11,7 @@ For help deciding where a change belongs or how to roll it out, see [Architectur
 3. The profile imports smaller modules for shared features like packages and printing. Noctalia imports its shell, greeter, compositor and file manager. Following `imports` tells you which machines an edit will affect.
 4. NixOS combines the settings from those modules. For example, the shared desktop package list installs Ghostty and Umbriel launches it with Super+Return on Kamigawa.
 
-A host can appear in the installer before you can build it by name. The flake’s `ready` function also looks for `hardware-configuration.nix` and `disk.nix` in that host’s directory. The first describes the machine’s hardware. The second supplies the device for the [shared disk layout](../modules/disk.nix). See the [installation instructions](../README.md#install-from-a-minimal-nixos-usb) for how these files are created.
+A host can appear in the installer before you can build it by name. The flake’s `ready` function also looks for `hardware-configuration.nix` and `disk.nix` in that host’s directory. The first describes the machine’s hardware. The second supplies the device for the [shared disk layout](../modules/disk.nix). See the [installation instructions](install.md) for how these files are created.
 
 ## Read a module
 
@@ -64,4 +64,4 @@ From the repository’s development shell, use the recipes in the [justfile](../
 
 The [security check](../tests/security.nix) inspects option values and can use placeholder hardware for incomplete hosts. The [disk test](../tests/disk.nix) boots a VM and checks the actual mounts. Passing `just check` alone does not exercise that boot sequence.
 
-When you are ready to activate a build, follow [Updating an installed system](../README.md#updating-an-installed-system). Keep `system.stateVersion` at the original installation version when updating dependencies. The revisions used for packages come from `flake.lock`.
+When you are ready to activate a build, follow [Updating an installed system](maintenance.md). Keep `system.stateVersion` at the original installation version when updating dependencies. The revisions used for packages come from `flake.lock`.
