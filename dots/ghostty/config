@@ -1,3 +1,6 @@
+# Shell
+command = fish
+
 # Theme
 theme = light:Catppuccin Latte,dark:Catppuccin Mocha
 

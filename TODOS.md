@@ -2,11 +2,11 @@
 
 - [ ] Fish Shell
     - [ ] Set fish shell as default in Cosmic Terminal
-    - [ ] Set fish shell as default in Ghostty Terminal
 - [ ] Review [TheBlackDon - Herdr Config](https://github.com/theblack-don/don-layout)
 
 ## Complete
 
+- [x] Set fish shell as default in Ghostty Terminal
 - [x] Setup bootstrap.sh
 - [x] Add scripts to setup ssh keys
 - [x] Add git configuration
