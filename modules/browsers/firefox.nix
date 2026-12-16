@@ -1,12 +1,153 @@
+{ lib, ... }:
 {
   programs.firefox = {
     enable = true;
+
+    # Betterfox 154, translated to editable NixOS defaults.
+    # https://github.com/yokoffing/Betterfox/blob/067172a4b0dc90e78e5b8b94d9abfe6430c6a7be/user.js
+    # Keep Firefox's OCSP, remote download checks, fullscreen warnings and
+    # geolocation provider. Leave policy-managed settings to the block below.
+    autoConfig = lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (name: value: "defaultPref(${builtins.toJSON name}, ${builtins.toJSON value});")
+        {
+          # Fastfox
+          "gfx.content.skia-font-cache-size" = 20;
+          "content.notify.interval" = 100000;
+          "gfx.canvas.accelerated.cache-size" = 512;
+          "media.cache_readahead_limit" = 3600;
+          "media.cache_resume_threshold" = 1800;
+          "image.mem.decode_bytes_at_a_time" = 32768;
+          "network.buffer.cache.size" = 65535;
+          "network.buffer.cache.count" = 48;
+          "network.http.max-connections" = 1800;
+          "network.http.max-persistent-connections-per-server" = 10;
+          "network.http.max-urgent-start-excessive-connections-per-host" = 5;
+          "network.http.request.max-start-delay" = 5;
+          "network.dnsCacheExpiration" = 3600;
+
+          # Securefox
+          "browser.download.start_downloads_in_tmp_dir" = true;
+          "browser.uitour.enabled" = false;
+          "privacy.globalprivacycontrol.enabled" = true;
+          "privacy.antitracking.isolateContentScriptResources" = true;
+          "security.csp.reporting.enabled" = false;
+          "security.ssl.treat_unsafe_negotiation_as_broken" = true;
+          "browser.xul.error_pages.expert_bad_cert" = true;
+          "security.tls.enable_0rtt_data" = false;
+          "browser.cache.disk.enable" = false;
+          "browser.privatebrowsing.forceMediaMemoryCache" = true;
+          "media.memory_cache_max_size" = 65536;
+          "browser.sessionstore.interval" = 60000;
+          "privacy.history.custom" = true;
+          "network.http.speculative-parallel-limit" = 0;
+          "network.dns.disablePrefetch" = true;
+          "network.dns.disablePrefetchFromHTTPS" = true;
+          "browser.urlbar.speculativeConnect.enabled" = false;
+          "browser.places.speculativeConnect.enabled" = false;
+          "network.prefetch-next" = false;
+          "browser.urlbar.trimHttps" = true;
+          "browser.urlbar.untrimOnUserInteraction.featureGate" = true;
+          "browser.search.separatePrivateDefault.ui.enabled" = true;
+          "browser.search.suggest.enabled" = false;
+          "browser.urlbar.quicksuggest.enabled" = false;
+          "browser.urlbar.groupLabels.enabled" = false;
+          "browser.formfill.enable" = false;
+          "network.IDN_show_punycode" = true;
+          "dom.security.https_only_mode_error_page_user_suggestions" = true;
+          "signon.formlessCapture.enabled" = false;
+          "signon.privateBrowsingCapture.enabled" = false;
+          "network.auth.subresource-http-auth-allow" = 1;
+          "editor.truncate_user_pastes" = false;
+          "extensions.enabledScopes" = 5;
+          "network.http.referer.XOriginTrimmingPolicy" = 2;
+          "pdfjs.enableScripting" = false;
+          "permissions.default.desktop-notification" = 2;
+          "permissions.default.geo" = 2;
+          "browser.search.update" = false;
+          "permissions.manager.defaultsUrl" = "";
+          "extensions.getAddons.cache.enabled" = false;
+          "datareporting.policy.dataSubmissionEnabled" = false;
+          "toolkit.telemetry.unified" = false;
+          "toolkit.telemetry.enabled" = false;
+          "toolkit.telemetry.server" = "data:,";
+          "toolkit.telemetry.archive.enabled" = false;
+          "toolkit.telemetry.newProfilePing.enabled" = false;
+          "toolkit.telemetry.shutdownPingSender.enabled" = false;
+          "toolkit.telemetry.updatePing.enabled" = false;
+          "toolkit.telemetry.bhrPing.enabled" = false;
+          "toolkit.telemetry.firstShutdownPing.enabled" = false;
+          "toolkit.telemetry.coverage.opt-out" = true;
+          "toolkit.coverage.opt-out" = true;
+          "toolkit.coverage.endpoint.base" = "";
+          "browser.newtabpage.activity-stream.feeds.telemetry" = false;
+          "browser.newtabpage.activity-stream.telemetry" = false;
+          "datareporting.usage.uploadEnabled" = false;
+          "app.normandy.enabled" = false;
+          "app.normandy.api_url" = "";
+          "nimbus.rollouts.enabled" = false;
+          "breakpad.reportURL" = "";
+          "browser.tabs.crashReporting.sendReport" = false;
+          "browser.crashReports.unsubmittedCheck.enabled" = false;
+
+          # Peskyfox
+          "extensions.getAddons.showPane" = false;
+          "extensions.htmlaboutaddons.recommendations.enabled" = false;
+          "browser.discovery.enabled" = false;
+          "browser.shell.checkDefaultBrowser" = false;
+          "browser.aboutConfig.showWarning" = false;
+          "browser.startup.homepage_override.mstone" = "ignore";
+          "browser.aboutwelcome.enabled" = false;
+          "browser.profiles.enabled" = true;
+          "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
+          "browser.compactmode.show" = true;
+          "browser.privateWindowSeparation.enabled" = false;
+          "browser.ai.control.default" = "blocked";
+          "browser.ml.enable" = false;
+          "browser.ml.chat.enabled" = false;
+          "browser.ml.chat.menu" = false;
+          "browser.tabs.groups.smart.enabled" = false;
+          "browser.ml.linkPreview.enabled" = false;
+          "full-screen-api.transition-duration.enter" = "0 0";
+          "full-screen-api.transition-duration.leave" = "0 0";
+          "browser.urlbar.trending.featureGate" = false;
+          "browser.newtabpage.activity-stream.default.sites" = "";
+          "browser.newtabpage.activity-stream.feeds.section.topstories" = false;
+          "browser.newtabpage.activity-stream.showSponsoredCheckboxes" = false;
+          "browser.download.manager.addToRecentDocs" = false;
+          "browser.download.open_pdf_attachments_inline" = true;
+          "browser.bookmarks.openInTabClosesMenu" = false;
+          "findbar.highlightAll" = true;
+        }
+    );
+
     policies = {
       SearchEngines.Add = map (engine: {
         Name = engine.name;
         Alias = engine.shortcut;
         URLTemplate = builtins.replaceStrings [ "%s" ] [ "{searchTerms}" ] engine.url;
       }) (import ./search-engines.nix);
+
+      # uBO replaces the selected lists at startup, so include its defaults.
+      "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite.filterLists = [
+        "user-filters"
+        "ublock-filters"
+        "ublock-badware"
+        "ublock-privacy"
+        "ublock-unbreak"
+        "ublock-quick-fixes"
+        "easylist"
+        "easyprivacy"
+        "urlhaus-1"
+        "plowe-0"
+
+        # https://github.com/yokoffing/filterlists#enhanced
+        "adguard-spyware-url"
+        "fanboy-cookiemonster"
+        "ublock-cookies-easylist"
+        "ublock-annoyances"
+        "https://raw.githubusercontent.com/yokoffing/filterlists/main/click2load.txt"
+        "https://raw.githubusercontent.com/DandelionSprout/adfilt/master/LegitimateURLShortener.txt"
+      ];
 
       # Map each Firefox add-on ID to its slug on addons.mozilla.org.
       ExtensionSettings =
