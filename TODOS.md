@@ -1,5 +1,12 @@
 # TODOs
 
+- [ ] Fish Shell
+    - [ ] Set fish shell as default in Cosmic Terminal
+    - [ ] Set fish shell as default in Ghostty Terminal
+- [ ] Review [TheBlackDon - Herdr Config](https://github.com/theblack-don/don-layout)
+
+## Complete
+
 - [x] Setup bootstrap.sh
 - [x] Add scripts to setup ssh keys
 - [x] Add git configuration
@@ -42,9 +49,8 @@
   - [x] Symbols Only
 - [x] Review the old Stow justfile and document how to run setup tasks from devenv
 - [x] Configure fzf with Catppuccin Mocha
-- [ ] Fish Shell
-    - [ ] Set fish shell as default in Cosmic Terminal
-    - [ ] Set fish shell as default in Ghostty Terminal
 - [x] [fzf combos](https://www.youtube.com/watch?v=L11kfdAtj3I)
 - [x] Symlink catppuccin light and dark background image
-- [ ] Review [TheBlackDon - Herdr Config](https://github.com/theblack-don/don-layout)
+- [x] Review aliases from old dotfiles
+    - [x] Use Bat for interactive `cat` and `less`
+    - [x] Add AI shortcuts for Codex, Claude, and OpenCode

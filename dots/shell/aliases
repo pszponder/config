@@ -1,5 +1,7 @@
 # Shared by Bash, Zsh, and Fish. Keep this file to alias declarations.
+# ----------------------------------
 alias up='update'
+alias cl='clear'
 
 # Directory navigation
 alias ..='cd ..'
@@ -15,3 +17,33 @@ alias ..6='cd ../../../../../..'
 alias s='rg --smart-case'
 alias sa='rg --smart-case --hidden --no-ignore' # search all
 alias search='rg --smart-case --pretty'
+
+# AI tools
+alias cx='command codex'
+alias cc='claude'
+alias oc='opencode'
+
+# Editors and tasks
+alias n='nvim'
+alias v='vim'
+alias se='sudoedit'
+alias j='just'
+
+# Git
+alias g='git'
+alias gs='git status'
+alias ga='git add'
+alias gaa='git add --all'
+alias gap='git add --patch'
+alias gds='git diff --staged'
+alias gc='git commit'
+alias gsw='git switch'
+alias gswc='git switch -c'
+alias gf='git fetch'
+alias gp='git push'
+
+# GitHub
+alias ghst='gh status'
+alias ghprs='gh pr list'
+alias ghissues='gh issue list'
+alias ghview='gh repo view --web'

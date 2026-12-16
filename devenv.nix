@@ -6,7 +6,7 @@
 
 let
   # Treat all files directly under dots/bin as Bash scripts.
-  bashFiles = "\\.(sh|bash)$|^dots/(bash/bashrc|bin/[^/]+|shell/aliases(-eza)?)$";
+  bashFiles = "\\.(sh|bash)$|^dots/(bash/bashrc|bin/[^/]+|shell/aliases(-(bat|eza))?)$";
 in
 {
   # https://devenv.sh/packages/

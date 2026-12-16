@@ -22,6 +22,9 @@ source "$config_home/shell/aliases"
 if type -q eza
     source "$config_home/shell/aliases-eza"
 end
+if type -q bat
+    source "$config_home/shell/aliases-bat"
+end
 
 if type -q starship
     starship init fish | source
