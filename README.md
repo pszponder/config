@@ -10,11 +10,6 @@ New to Nix? [Follow a workstation configuration from the flake to the desktop](d
 
 Both hosts use **LUKS2 encryption** for the root filesystem, including your home directory. The EFI partition stays unencrypted.
 
-| Host     | Desktop | Extras                        |
-| -------- | ------- | ----------------------------- |
-| kamigawa | Noctalia | Umbriel, Luciole and Noctalia Greeter |
-| tpx1     | Noctalia | [Kanata](docs/kanata.md) and fingerprint reader |
-
 ### 1. Boot the USB
 
 Boot the x86_64 minimal NixOS ISO in UEFI mode. Connect to the internet with Ethernet or use `nmtui` for Wi-Fi. Identify your target disk before starting the installer.
