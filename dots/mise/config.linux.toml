@@ -1,4 +1,7 @@
 [bootstrap.packages]
+# Use the host package manager for Fish.
+fish = "latest"
+
 # Debian and Ubuntu
 "apt:bubblewrap" = "latest"
 "apt:curl" = "latest"

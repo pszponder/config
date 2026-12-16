@@ -26,7 +26,7 @@ After bootstrap, the global mise config is available from any directory. Run the
 | Preview dotfile changes         | `mise dot diff`                 | Shows what applying dotfiles would change at their destinations.                                                             |
 | Apply dotfiles                  | `mise dot apply`                | Deploys symlinks, copies, and rendered templates. Run from the trusted checkout to restore missing global mise config links. |
 | Check for drift or conflicts    | `mise dot status`               | Shows the state of managed dotfiles.                                                                                         |
-| Apply declared system packages  | `mise bootstrap packages apply` | Applies apt packages on Debian and Ubuntu or dnf packages on Fedora. On NixOS, manage system packages with `nixos-rebuild`.  |
+| Apply declared system packages  | `mise bootstrap packages apply` | Applies all `[bootstrap.packages]` entries supported by the host, including Fish. Add system packages in [config.linux.toml](dots/mise/config.linux.toml). On NixOS, use `nixos-rebuild`. |
 | Update the machine              | `update` or `up`                | Uses Topgrade or the NixOS update workflow. See [system updates](docs/machine-configuration.md#system-updates).              |
 | List repo tasks                 | `mise tasks ls`                 | Run from the checkout.                                                                                                       |
 
