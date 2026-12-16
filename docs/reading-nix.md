@@ -7,9 +7,9 @@ For help deciding where a change belongs or how to roll it out, see [Architectur
 ## Follow one host
 
 1. [flake.nix](../flake.nix) finds directories under `hosts/` with a `default.nix`. Its `mkHost` function passes the host directory, hardware settings and hostname to `nixosSystem`. Nix loads `default.nix` when given a module directory.
-2. [kamigawa](../hosts/kamigawa/default.nix) imports the [workstation profile](../profiles/workstation.nix) and [GNOME](../modules/gnome/default.nix). [tpx1](../hosts/tpx1/default.nix) imports the same profile and chooses COSMIC, Kanata and fingerprint support.
-3. The profile imports smaller modules for shared features like packages and printing. GNOME imports its own preferences and shortcuts. Following `imports` tells you which machines an edit will affect.
-4. NixOS combines the settings from those modules. For example, the shared desktop package list installs Ghostty, GNOME preferences select it as the terminal, and the GNOME shortcut for Super+Return runs the terminal launcher.
+2. [kamigawa](../hosts/kamigawa/default.nix) imports the [workstation profile](../profiles/workstation.nix) and [Noctalia](../modules/noctalia/default.nix). [tpx1](../hosts/tpx1/default.nix) imports the same profile and desktop, then adds Kanata and fingerprint support.
+3. The profile imports smaller modules for shared features like packages and printing. Noctalia imports its shell, greeter, compositor and file manager. Following `imports` tells you which machines an edit will affect.
+4. NixOS combines the settings from those modules. For example, the shared desktop package list installs Ghostty and Umbriel launches it with Super+Return on Kamigawa.
 
 A host can appear in the installer before you can build it by name. The flake’s `ready` function also looks for `hardware-configuration.nix` and `disk.nix` in that host’s directory. The first describes the machine’s hardware. The second supplies the device for the [shared disk layout](../modules/disk.nix). See the [installation instructions](../README.md#install-from-a-minimal-nixos-usb) for how these files are created.
 

@@ -6,7 +6,7 @@ let
   llmAgents = inputs.llm-agents.packages.${system};
 in
 {
-  # These graphical apps are available on both GNOME and COSMIC.
+  # These graphical apps are available on both desktops.
   environment.systemPackages = with pkgs; [
     anomaly-hex
     discord

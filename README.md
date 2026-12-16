@@ -12,8 +12,8 @@ Both hosts use **LUKS2 encryption** for the root filesystem, including your home
 
 | Host     | Desktop | Extras                        |
 | -------- | ------- | ----------------------------- |
-| kamigawa | GNOME   |                               |
-| tpx1     | COSMIC  | [Kanata](docs/kanata.md) and fingerprint reader |
+| kamigawa | Noctalia | Umbriel, Luciole and Noctalia Greeter |
+| tpx1     | Noctalia | [Kanata](docs/kanata.md) and fingerprint reader |
 
 ### 1. Boot the USB
 
@@ -51,7 +51,7 @@ bash install.sh
 
 ## First boot
 
-Enter the passphrase at the [Plymouth boot screen](modules/encrypted-login.nix). The NixOS logo and progress bar appear during startup. Once the disk is unlocked, GNOME or COSMIC starts automatically as `piotr`. Anyone who can unlock the disk can enter that session. A text console may show a plain passphrase prompt instead of the graphic.
+Enter the passphrase at the [Plymouth boot screen](modules/encrypted-login.nix). The NixOS logo and progress bar appear during startup. Anyone who unlocks the disk enters the desktop automatically as `piotr` on both hosts. Both hosts start Umbriel with Noctalia Shell and show Noctalia Greeter after logout. A text console may show a plain passphrase prompt instead of the graphic.
 
 Use the account password to unlock a locked screen and authenticate with `sudo`. A desktop keyring may still prompt separately because automatic login does not supply a password to the desktop.
 
@@ -147,7 +147,7 @@ Start with [kamigawa](hosts/kamigawa/default.nix) or [tpx1](hosts/tpx1/default.n
 | Boot disk and encryption | [disk.nix](modules/disk.nix) defines the layout. Each host’s generated `disk.nix` selects the physical drive. |
 | User permissions | [piotr.nix](users/piotr.nix) grants access to sudo and NetworkManager. |
 | Applications | [Command-line tools](modules/packages.nix), [desktop packages](modules/desktop-packages.nix), [browser policies](modules/browsers) and [Chrome web apps](modules/webapps/default.nix) are shared. |
-| Desktop and input | [GNOME](modules/gnome/default.nix), [COSMIC](modules/cosmic.nix), [Kanata keyboard guide](docs/kanata.md) and [fingerprint service](modules/fingerprint.nix) are selected per host. |
+| Desktop and input | [Noctalia](modules/noctalia/default.nix), [Kanata keyboard guide](docs/kanata.md) and [fingerprint service](modules/fingerprint.nix) are selected per host. |
 | Background services | [Rootless Podman](modules/podman.nix), [printing](modules/printing/default.nix) and [weekly garbage collection](modules/maintenance.nix) apply to both hosts. |
 
 ### Adding a host

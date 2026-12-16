@@ -1,6 +1,6 @@
 # Architecture and maintenance
 
-Both workstations share one system profile. Each host chooses its desktop and hardware features. **Start with the smallest scope that needs the change.** A new terminal for both machines belongs in the shared desktop package list. A shortcut for GNOME belongs in the GNOME module.
+Both workstations share one system profile. Each host chooses its desktop and hardware features. **Start with the smallest scope that needs the change.** A new terminal for both machines belongs in the shared desktop package list. An Umbriel shortcut belongs in the Noctalia module.
 
 [Find a file](#where-do-i-make-this-change) · [Extend the configuration](#extend-the-configuration) · [Update a workstation](#update-a-workstation) · [Choose checks](#choose-checks) · [Recover](#troubleshooting-and-recovery)
 
@@ -17,8 +17,9 @@ flowchart TD
     H --> D["Generated hardware and disk files for that host"]
     H --> K["hosts/kamigawa/default.nix"]
     H --> T["hosts/tpx1/default.nix"]
-    K --> G["GNOME, preferences and shortcuts"]
-    T --> C["COSMIC, Kanata and fingerprint support"]
+    K --> G["Noctalia Shell, Greeter, Umbriel and Luciole"]
+    T --> G
+    T --> C["Kanata and fingerprint support"]
     K --> W["profiles/workstation.nix"]
     T --> W
     W --> S["Disko layout and encrypted login"]
@@ -51,7 +52,7 @@ The shared [disk module](../modules/disk.nix) describes what goes on that drive.
 | Install tools, desktop applications or launchers | [CLI packages](../modules/packages.nix), [desktop packages](../modules/desktop-packages.nix), [web apps](../modules/webapps/default.nix) | Both |
 | Change boot appearance or login behavior | [Encrypted login](../modules/encrypted-login.nix) | Hosts with an interactive encrypted root |
 | Change account permissions | [User module](../users/piotr.nix) | Both |
-| Adjust shortcuts, favorites or wallpaper | [Keybindings](../modules/gnome/keybindings.nix), [preferences](../modules/gnome/preferences.nix), [wallpaper files](../assets) | GNOME |
+| Adjust the Noctalia desktop | [Shell, greeter, compositor and file manager](../modules/noctalia) | Both hosts |
 | Change keyboard remapping | [Kanata keymap](../modules/kanata/kanata.kbd) | tpx1 |
 | Change a shared service | [Printing](../modules/printing/default.nix), [Podman](../modules/podman.nix), [maintenance](../modules/maintenance.nix) | Both |
 | Change development tools, hooks or commands | [devenv.nix](../devenv.nix), [justfile](../justfile) | Repository development shell |

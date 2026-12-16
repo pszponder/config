@@ -1,9 +1,9 @@
 {
   # Start with the shared workstation profile and add this host’s modules.
-  # COSMIC, keyboard remapping and fingerprint support are local to tpx1.
+  # Keyboard remapping and fingerprint support are local to tpx1.
   imports = [
     ../../profiles/workstation.nix
-    ../../modules/cosmic.nix
+    ../../modules/noctalia
     ../../modules/kanata
     ../../modules/fingerprint.nix
   ];
