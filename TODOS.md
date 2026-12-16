@@ -39,24 +39,27 @@ Completed the local installation workflow in a two-disk UEFI VM with a minimal h
 
 ## Independent desktop decisions
 
-- [ ] Decide whether to use COSMIC on all hosts.
-    - [ ] Configure cosmic in dotfiles
-- [ ] Try [Noctalia](https://docs.noctalia.dev/) w/ umbriel, greeter, and luciole
-- [ ] Implement improvements to firefox
-    - [ ] [How to declutter and harden firefox](https://www.youtube.com/watch?v=9eOhL9SzqgI)
-        - [ ] [how-to-harden-firefox](https://github.com/sunknudsen/guides/tree/main/how-to-harden-firefox)
-            - [ ] I don't know if I want to close all history, then if I log into firefox and re-open, I have to keep logging in
-    - [ ] Incorporate [filterlists](https://github.com/yokoffing/filterlists#guidelines) to ublock orgin
-    - [ ] [betterfox](https://github.com/yokoffing/Betterfox) -> just use `user.js`
-        - [ ] Use bitwarden for password management
-        - [ ] [Common Overrides](https://github.com/yokoffing/Betterfox/wiki/Common-Overrides)
-        - [ ] [Optional Hardening](https://github.com/yokoffing/Betterfox/wiki/Optional-Hardening)
 - [ ] Determine best helium and zen browser 3rd-party flakes
     - [ ] Do I need these or can I use firefox as my main browser?
     - [ ] Use ai to review 3rd-party flakes for security concerns before using
     - [ ] Can I customize firefox layout using CSS to make it more minimal (ex. a toggle to auto-hide the url / top bar)
-- [ ] Webapps
-    - [ ] Is it possible to use firefox for the webapps, or do I have to use chrome?
+- [ ] Manage light and dark modes across desktops and GTK applications, including virt-manager.
+- [x] Configure [Distrobox](https://distrobox.it/) with rootless Podman for Linux shells.
+- [x] Enable virt-manager and libvirt for testing Linux VMs such as Kali Linux or Parrot OS.
+- [x] Decide whether to use COSMIC on all hosts.
+    - [x] Configure cosmic in dotfiles
+- [x] Try [Noctalia](https://docs.noctalia.dev/) w/ umbriel, greeter, and luciole
+- [x] Implement improvements to firefox
+    - [x] [How to declutter and harden firefox](https://www.youtube.com/watch?v=9eOhL9SzqgI)
+        - [x] [how-to-harden-firefox](https://github.com/sunknudsen/guides/tree/main/how-to-harden-firefox)
+            - [x] I don't know if I want to close all history, then if I log into firefox and re-open, I have to keep logging in
+    - [x] Incorporate [filterlists](https://github.com/yokoffing/filterlists#guidelines) to ublock orgin
+    - [x] [betterfox](https://github.com/yokoffing/Betterfox) -> just use `user.js`
+        - [x] Use bitwarden for password management
+        - [x] [Common Overrides](https://github.com/yokoffing/Betterfox/wiki/Common-Overrides)
+        - [x] [Optional Hardening](https://github.com/yokoffing/Betterfox/wiki/Optional-Hardening)
+- [x] Webapps
+    - [x] Is it possible to use firefox for the webapps, or do I have to use chrome? -> Firefox doesn't support webapps on linux at the moment
 - [x] Use one initial passphrase for LUKS and the piotr account, with Plymouth and automatic desktop login.
 - [x] Switch hosts to rootless Podman.
 - [x] Review security and configuration of the printer.
