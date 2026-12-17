@@ -13,6 +13,10 @@ gc_age := "30d"
 default:
     @just --list
 
+# Switch this checkout's GitHub origin to SSH
+remote-ssh:
+    @bash scripts/remote-ssh.sh
+
 # Generate both files on the target machine without modifying the disk
 bootstrap-hardware host disk:
     bash scripts/bootstrap-hardware.sh "$1" "$2"
