@@ -10,10 +10,21 @@ The examples below show selected lines from a fictional installation. Device nam
 
 ## 1. Boot into the live console
 
-Select the UEFI entry for the USB in the firmware boot menu. Start the default NixOS entry. At the live shell, run these commands one at a time.
+Select the UEFI entry for the USB in the firmware boot menu. Start the default NixOS entry.
+
+If the text is too small, optionally load a larger font in the live console (TTY). Rebooting clears the change.
+
+```sh
+sudo setfont latarcyrheb-sun32
+```
+
+At the live shell, run these commands one at a time.
 
 ```sh
 test -d /sys/firmware/efi && echo 'UEFI detected'
+```
+
+```sh
 findmnt --mountpoint /iso
 ```
 
@@ -144,9 +155,9 @@ curl -fsSL https://raw.githubusercontent.com/pszponder/nixconfig/main/install.sh
 
 ## 5. Select the host and disk
 
-1. At **Host**, type the menu number and press Enter. Choose [kamigawa](../hosts/kamigawa/default.nix) for the standard workstation or [tpx1](../hosts/tpx1/default.nix) for the workstation with Kanata keyboard remapping and fingerprint support.
+1. At **Host**, type the menu number and press Enter. Choose [kamigawa](../hosts/kamigawa/default.nix) or [tpx1](../hosts/tpx1/default.nix).
 2. At **Disk**, enter the number beside the matching stable ID, size and model. The menu shows one ID per eligible drive.
-3. Wait while the installer generates the host’s hardware and disk files and builds the system and Disko script. This happens before any disk changes. The live Nix store usually uses RAM.
+3. Wait while the installer generates the host’s hardware and disk files and builds the system and Disko script. By default, both builds finish before any disk changes. The live Nix store usually uses RAM.
 4. Check the host, full disk path, model, **serial number**, size and existing partitions in the summary against your notes.
 
 Example session selecting `tpx1` and the SSD identified above. The numbers after the prompts are typed by the installer operator.
@@ -157,9 +168,10 @@ Example session selecting `tpx1` and the SSD identified above. The numbers after
 Host (number, Ctrl-C to cancel): 2
 1) /dev/disk/by-id/nvme-ExampleSSD_ABC123 931.5G ExampleSSD
 Disk (number, Ctrl-C to cancel): 1
-Building tpx1 before changing any disk. Available live store space:
+Available live store space:
 Filesystem      Size  Used Avail Use% Mounted on
 overlay          16G  1.2G   15G   8% /nix/store
+Building tpx1 before changing any disk.
 ```
 
 After a successful build, expect a final check like this one. The installer waits at the last line.
@@ -230,7 +242,7 @@ Follow the [first boot checks](first-boot.md) to verify encryption, review the s
 
 - **No eligible disk** — Repeat the drive checks above. The installer skips read-only disks, mounted partitions, active swap or encryption mappings, ISO media and disks without a supported stable ID.
 - **Busy target or mount error** — Inspect the live system with the commands below. The installer requires an empty, unmounted `/mnt`. Avoid deleting files or forcing an unmount if you are unsure what is mounted.
-- **Build ran out of space before confirmation** — Check available memory and live store space below. Freeing space on the target drive will not help a RAM-backed store.
+- **Build ran out of space before confirmation** — Check available memory and live store space below. Freeing space on the target drive will not help a RAM-backed store. See [Build on the target disk](#build-on-the-target-disk).
 - **Failure after confirmation** — Assume the disk may already have changed. Record the error and inspect the mounts before deciding whether to retry. A fresh run can erase the drive again.
 
 ```sh
@@ -253,3 +265,17 @@ nvme0n1          disk   0
 ```
 
 Here the encrypted volume is open and both filesystems are mounted. On a fresh live boot with no target mounted, `findmnt --mountpoint /mnt --submounts` should print nothing and `ls -la /mnt` should list only `.` and `..`.
+
+### Build on the target disk
+
+If the live store filled up before the erase prompt, reboot from the USB to clear it, reconnect to the network and repeat the drive checks. The dirty Git tree warning is expected because the installer stages the generated hardware and disk files.
+
+**This option erases the disk before the full system build.** A download or build failure can leave the machine unbootable. Verify your backup first. The installer still evaluates the configuration and builds Disko in the live store before asking for erase confirmation. After checking the new mounts it runs `nixos-install --flake` to build on the target.
+
+In a clean checkout, run `bash install.sh --build-on-target` as root. For the direct GitHub method, use the following command.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/pszponder/nixconfig/main/install.sh | sudo bash -s -- --build-on-target
+```
+
+Expect a warning about building after erasure immediately before the erase prompt.

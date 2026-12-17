@@ -49,6 +49,13 @@ choose() {
 }
 
 main() {
+	local build_on_target=false
+	case ${2:-} in
+	"") ;;
+	--build-on-target) build_on_target=true ;;
+	*) die "Usage: install.sh [--build-on-target]" ;;
+	esac
+	(($# <= 2)) || die "Usage: install.sh [--build-on-target]"
 	[[ $EUID == 0 && -t 0 ]] || die "Run as root from an interactive live ISO terminal."
 	if [[ ! -d /sys/firmware/efi ]] || ! mountpoint -q /iso; then
 		die "Boot the NixOS ISO in UEFI mode."
@@ -111,14 +118,27 @@ extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc
 	build() {
 		nix build --no-write-lock-file --no-link --print-out-paths "$config.system.build.$1"
 	}
-	echo "Building $host before changing any disk. Available live store space:"
+	local -a install_args
+	echo "Available live store space:"
 	df -h /nix/store
-	system=$(build toplevel)
+	if $build_on_target; then
+		echo "Evaluating $host before changing any disk."
+		nix eval --no-write-lock-file --raw "$config.system.build.toplevel.drvPath" >/dev/null
+		install_args=(--flake ".#$host")
+	else
+		echo "Building $host before changing any disk."
+		system=$(build toplevel)
+		[[ -x $system/bin/switch-to-configuration ]] || die "Incomplete system build."
+		install_args=(--system "$system")
+	fi
 	script=$(build diskoScript)
-	[[ -x $script && -x $system/bin/switch-to-configuration ]] || die "Incomplete build."
+	[[ -x $script ]] || die "Incomplete Disko build."
 
 	printf '\nHost: %s\nDisk: %s\nLayout: UEFI, LUKS2, ext4, zram\n' "$host" "$disk"
 	lsblk -o NAME,MODEL,SERIAL,SIZE,FSTYPE,MOUNTPOINTS "$disk"
+	if $build_on_target; then
+		echo "WARNING: $host will build on the target disk after erasure. A failed build can leave it unbootable."
+	fi
 	echo "WARNING: All data on this disk will be erased."
 	read -r -p "Type ERASE ${disk##*/} to continue: " confirmation
 	[[ $confirmation == "ERASE ${disk##*/}" ]] || die "Cancelled. No disk changes."
@@ -154,7 +174,7 @@ extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc
 	boot=$(findmnt -nro SOURCE -M /mnt/boot -t vfat)
 	[[ $(lsblk -dnpo PKNAME "$boot") == "$device" ]] || die "Wrong EFI mount."
 	lsblk -snrpo NAME "$mapping" | grep -Fx "$device" >/dev/null || die "Wrong encrypted disk."
-	nixos-install --no-root-passwd --system "$system"
+	nixos-install --no-root-passwd "${install_args[@]}"
 	printf 'piotr:%s\n' "$account_hash" | nixos-enter --root /mnt --command 'chpasswd -e'
 	unset account_hash
 	destination=/mnt/home/piotr/repos/github/pszponder/nixconfig
@@ -168,7 +188,7 @@ extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc
 
 # Parse the whole script before taking interactive input from the terminal.
 if [[ -z ${BASH_SOURCE[0]:-} ]]; then
-	main remote </dev/tty
+	main remote "$@" </dev/tty
 else
-	main local
+	main local "$@"
 fi
