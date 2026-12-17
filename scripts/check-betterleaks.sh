@@ -41,13 +41,13 @@ scan_history() {
 main() {
 	local hook=${0##*/} scanner git_help object_id
 
-	if ! scanner=$(command -v betterleaks) && ! scanner=$(mise which betterleaks 2>/dev/null); then
+	if ! scanner=$(mise which betterleaks 2>/dev/null) || [[ ! -x $scanner ]]; then
 		printf 'Betterleaks is required. Run mise install betterleaks.\n' >&2
 		return 1
 	fi
 	git_help=$("$scanner" git --help)
 
-	case "$hook" in
+	case "${hook%.legacy}" in
 	pre-commit) scan_staged "$scanner" "$git_help" ;;
 	pre-push)
 		while read -r _ object_id _ _; do
