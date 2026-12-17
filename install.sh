@@ -49,13 +49,8 @@ choose() {
 }
 
 main() {
-	local build_on_target=false
-	case ${2:-} in
-	"") ;;
-	--build-on-target) build_on_target=true ;;
-	*) die "Usage: install.sh [--build-on-target]" ;;
-	esac
-	(($# <= 2)) || die "Usage: install.sh [--build-on-target]"
+	# Accept the previous opt-in flag for compatibility.
+	[[ $# == 1 || ($# == 2 && $2 == --build-on-target) ]] || die "Usage: install.sh"
 	[[ $EUID == 0 && -t 0 ]] || die "Run as root from an interactive live ISO terminal."
 	if [[ ! -d /sys/firmware/efi ]] || ! mountpoint -q /iso; then
 		die "Boot the NixOS ISO in UEFI mode."
@@ -115,30 +110,16 @@ extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc
 	config=".#nixosConfigurations.$host.config"
 	target=$(nix eval --raw "$config.disko.devices.disk" --apply 'd: assert builtins.attrNames d == [ "main" ]; d.main.device')
 	[[ $target == "$disk" ]] || die "Configured target does not match the selected disk."
-	build() {
-		nix build --no-write-lock-file --no-link --print-out-paths "$config.system.build.$1"
-	}
-	local -a install_args
 	echo "Available live store space:"
 	df -h /nix/store
-	if $build_on_target; then
-		echo "Evaluating $host before changing any disk."
-		nix eval --no-write-lock-file --raw "$config.system.build.toplevel.drvPath" >/dev/null
-		install_args=(--flake ".#$host")
-	else
-		echo "Building $host before changing any disk."
-		system=$(build toplevel)
-		[[ -x $system/bin/switch-to-configuration ]] || die "Incomplete system build."
-		install_args=(--system "$system")
-	fi
-	script=$(build diskoScript)
+	echo "Evaluating $host before changing any disk."
+	nix eval --no-write-lock-file --raw "$config.system.build.toplevel.drvPath" >/dev/null
+	script=$(nix build --no-write-lock-file --no-link --print-out-paths "$config.system.build.diskoScript")
 	[[ -x $script ]] || die "Incomplete Disko build."
 
 	printf '\nHost: %s\nDisk: %s\nLayout: UEFI, LUKS2, ext4, zram\n' "$host" "$disk"
 	lsblk -o NAME,MODEL,SERIAL,SIZE,FSTYPE,MOUNTPOINTS "$disk"
-	if $build_on_target; then
-		echo "WARNING: $host will build on the target disk after erasure. A failed build can leave it unbootable."
-	fi
+	echo "WARNING: $host will build after erasure. If the build fails, boot from the USB to retry."
 	echo "WARNING: All data on this disk will be erased."
 	read -r -p "Type ERASE ${disk##*/} to continue: " confirmation
 	[[ $confirmation == "ERASE ${disk##*/}" ]] || die "Cancelled. No disk changes."
@@ -174,7 +155,7 @@ extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc
 	boot=$(findmnt -nro SOURCE -M /mnt/boot -t vfat)
 	[[ $(lsblk -dnpo PKNAME "$boot") == "$device" ]] || die "Wrong EFI mount."
 	lsblk -snrpo NAME "$mapping" | grep -Fx "$device" >/dev/null || die "Wrong encrypted disk."
-	nixos-install --no-root-passwd "${install_args[@]}"
+	nixos-install --no-root-passwd --flake ".#$host"
 	printf 'piotr:%s\n' "$account_hash" | nixos-enter --root /mnt --command 'chpasswd -e'
 	unset account_hash
 	destination=/mnt/home/piotr/repos/github/pszponder/nixconfig
