@@ -1,4 +1,4 @@
-{ inputs, ... }: {
+{ inputs, lib, ... }: {
   imports = [ inputs.noctalia.nixosModules.default ];
 
   programs.noctalia = {
@@ -9,4 +9,7 @@
       target = "umbriel-session.target";
     };
   };
+
+  # Umbriel starts after graphical-session.target, so Noctalia cannot precede it.
+  systemd.user.services.noctalia.before = lib.mkForce [ ];
 }
