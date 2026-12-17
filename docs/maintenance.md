@@ -53,7 +53,9 @@ The shortcut `just upgrade` updates all inputs and prompts to switch. Use the se
 
 ### Keep rollback options available
 
-Use `just history` to inspect system generations. [Weekly garbage collection](../modules/maintenance.nix) prunes generations older than 30 days and reclaims unreferenced store paths. Before manual cleanup, inspect `just gc-preview` and `just gc-roots`. A build’s `result` link can keep packages alive. Defer `just gc` while you still need an older generation for recovery.
+Use `just history` to inspect system generations and `just gc-roots` to see what keeps builds alive, including a build’s `result` link.
+
+`just gc-preview` and `just gc` default to the same 30-day cutoff as [weekly garbage collection](../modules/maintenance.nix). For a one-time seven-day cutoff, run `just gc-preview 7d` first, then `just gc 7d` to confirm cleanup. This can prune generations across multiple profiles and reclaim unreferenced store paths. You lose the option to roll back to deleted generations.
 
 ## Troubleshooting and recovery
 

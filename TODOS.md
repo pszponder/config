@@ -37,13 +37,14 @@ Completed the local installation workflow in a two-disk UEFI VM with a minimal h
 - [ ] Consider a custom ISO if preparing the standard live environment remains cumbersome.
 - [ ] Revisit TPM-based unlocking if interactive reboots become inconvenient.
 
-## Independent desktop decisions
+## Other
 
 - [ ] Determine best helium and zen browser 3rd-party flakes
     - [ ] Do I need these or can I use firefox as my main browser?
     - [ ] Use ai to review 3rd-party flakes for security concerns before using
     - [ ] Can I customize firefox layout using CSS to make it more minimal (ex. a toggle to auto-hide the url / top bar)
 - [ ] Manage light and dark modes across desktops and GTK applications, including virt-manager.
+- [x] Add helper commands in the justfile to clean older generations of nix?
 - [x] Configure [Distrobox](https://distrobox.it/) with rootless Podman for Linux shells.
 - [x] Enable virt-manager and libvirt for testing Linux VMs such as Kali Linux or Parrot OS.
 - [x] Decide whether to use COSMIC on all hosts.

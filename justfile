@@ -6,8 +6,8 @@ nix_files := "'*.nix' ':(exclude)hosts/*/hardware-configuration.nix'"
 oxfmt_files := "'*.md' '*.json' '*.yaml' '*.yml' '*.toml'"
 bash_files := "'*.sh' '*.bash'"
 
-# Match scheduled Nix garbage collection: retain 30 days of generations.
-gc_args := "--delete-older-than 30d"
+# Match scheduled Nix garbage collection by default.
+gc_age := "30d"
 
 # List available recipes
 default:
@@ -90,11 +90,13 @@ repl:
 gc-roots:
     ls -l /nix/var/nix/gcroots/auto/
 
-# Preview cleanup without deleting generations or store paths
-gc-preview:
-    sudo nix-collect-garbage --dry-run {{ gc_args }}
+# Preview cleanup without deleting generations or store paths (e.g. just gc-preview 7d)
+[arg("age", pattern="[1-9][0-9]*d")]
+gc-preview age=gc_age:
+    sudo nix-collect-garbage --dry-run --delete-older-than "$1"
 
-# Confirm pruning generations older than 30 days and collecting garbage
-[confirm("Prune generations older than 30 days and collect garbage? [y/N]")]
-gc:
-    sudo nix-collect-garbage {{ gc_args }}
+# Prune old profile generations and collect garbage (e.g. just gc 7d)
+[arg("age", pattern="[1-9][0-9]*d")]
+[confirm("Prune profile generations older than " + age + " and collect garbage? [y/N]")]
+gc age=gc_age:
+    sudo nix-collect-garbage --delete-older-than "$1"
