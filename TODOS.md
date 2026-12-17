@@ -1,7 +1,9 @@
 # TODOs
 
-- [ ] Fish Shell
-    - [ ] Set fish shell as default in Cosmic Terminal
+- [ ] Fish shell
+	- [ ] Use abbr instead of aliases for fish shell
+	- [ ] Fix starship errors when starting a new terminal instance
+- [ ] When devenv.nix is detected, attempt to auto-start it
 - [ ] Review [TheBlackDon - Herdr Config](https://github.com/theblack-don/don-layout)
 
 ## Complete
