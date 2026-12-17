@@ -39,6 +39,8 @@ Completed the local installation workflow in a two-disk UEFI VM with a minimal h
 
 ## Other
 
+- [ ] Firefox
+  - [ ] Enable re-opening previous tabs
 - [ ] Determine best helium and zen browser 3rd-party flakes
     - [ ] Do I need these or can I use firefox as my main browser?
     - [ ] Use ai to review 3rd-party flakes for security concerns before using
