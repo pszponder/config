@@ -121,8 +121,9 @@ extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc
 	lsblk -o NAME,MODEL,SERIAL,SIZE,FSTYPE,MOUNTPOINTS "$disk"
 	echo "WARNING: $host will build after erasure. If the build fails, boot from the USB to retry."
 	echo "WARNING: All data on this disk will be erased."
-	read -r -p "Type ERASE ${disk##*/} to continue: " confirmation
-	[[ $confirmation == "ERASE ${disk##*/}" ]] || die "Cancelled. No disk changes."
+	if ! IFS= read -r -p "Erase $device? [y/N] " confirmation || [[ ${confirmation,,} != y ]]; then
+		die "Cancelled. No disk changes."
+	fi
 	# Keep secrets out of command arguments, exported variables and trace output.
 	set +x
 	unset passphrase repeated account_hash IN_DISKO_TEST

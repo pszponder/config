@@ -186,16 +186,16 @@ nvme0n1     ExampleSSD  ABC123 931.5G
 └─nvme0n1p2                    930.5G ext4
 WARNING: tpx1 will build after erasure. If the build fails, boot from the USB to retry.
 WARNING: All data on this disk will be erased.
-Type ERASE nvme-ExampleSSD_ABC123 to continue:
+Erase /dev/nvme0n1? [y/N]
 ```
 
-**To cancel at the erase prompt, press Enter without typing anything.** Expect `Cancelled. No disk changes.` You can stop here to rehearse the installation.
+**To cancel at the erase prompt, type `n` or press Enter.** Expect `Cancelled. No disk changes.` You can stop here to rehearse the installation.
 
 ## 6. Confirm erasure and set the passphrase
 
 **The installer erases the drive before the full system build.** Once it verifies the new mounts, it runs `nixos-install --flake` to build on the target disk. If the build fails, you may need the live USB to boot.
 
-Only proceed if every detail matches. Type the exact text requested, including uppercase `ERASE`, one space and the ID after the last slash. For example, if the displayed disk were `/dev/disk/by-id/nvme-ExampleSSD_ABC123`, you would type `ERASE nvme-ExampleSSD_ABC123`. Use the ID on your screen.
+Check the device name against the disk summary. If every detail matches, type `y` or `Y` and press Enter. Any other response cancels the installation.
 
 Enter a strong passphrase twice. Nothing appears as you type. Keep a recovery copy somewhere accessible without this machine. The installer uses this value for both LUKS and the initial password for `piotr`. The root password stays unset.
 
