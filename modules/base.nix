@@ -17,10 +17,14 @@
       "nix-command"
       "flakes"
     ];
-    # Use Numtide’s binary cache for prebuilt agent tools.
-    extra-substituters = [ "https://cache.numtide.com" ];
+    # Keep these caches and signing keys in sync with install.sh.
+    extra-substituters = [
+      "https://cache.numtide.com"
+      "https://noctalia.cachix.org"
+    ];
     extra-trusted-public-keys = [
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
     ];
   };
   # Allow packages with restrictive licenses, including Google Chrome.

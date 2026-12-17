@@ -60,8 +60,8 @@ main() {
 	done
 	export NIX_CONFIG="${NIX_CONFIG:-}
 extra-experimental-features = nix-command flakes
-extra-substituters = https://cache.numtide.com
-extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+extra-substituters = https://cache.numtide.com https://noctalia.cachix.org
+extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
 	curl -fsS --max-time 15 https://cache.nixos.org/nix-cache-info >/dev/null || die "Check network access and system time."
 	work=$(mktemp -d)
 	trap 'rm -rf -- "$work"' EXIT
