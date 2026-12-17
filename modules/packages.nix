@@ -8,6 +8,7 @@ in
   # Program modules can configure behavior as well as install software.
   # For example, Neovim can provide the vi and vim commands.
   programs = {
+    fish.enable = true;
     zsh.enable = true;
     neovim = {
       enable = true;
