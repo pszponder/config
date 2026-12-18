@@ -1,4 +1,4 @@
-# Shared by Bash, Zsh, and Fish. Keep this file to alias declarations.
+# Shared by Bash, Zsh, and Fish. Use one alias NAME='command' declaration per line.
 # ----------------------------------
 alias up='update'
 alias cl='clear'

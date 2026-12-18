@@ -19,12 +19,27 @@ if type -q mise
     mise activate fish | source
 end
 
-source "$config_home/shell/aliases"
+# Read the single-quoted alias declarations shared with Bash and Zsh.
+set -l alias_files "$config_home/shell/aliases"
 if type -q eza
-    source "$config_home/shell/aliases-eza"
+    set -a alias_files "$config_home/shell/aliases-eza"
 end
 if type -q bat
-    source "$config_home/shell/aliases-bat"
+    set -a alias_files "$config_home/shell/aliases-bat"
+end
+
+for alias_file in $alias_files
+    while read -l line
+        string match -qr "^alias (?<shortcut>[^=[:space:]]+)='(?<expansion>[^']*)'[[:space:]]*(#.*)?\$" -- "$line"
+        or continue
+
+        switch $shortcut
+            case ls cat less
+                alias "$shortcut" "$expansion"
+            case '*'
+                abbr --add -- "$shortcut" "$expansion"
+        end
+    end <"$alias_file"
 end
 
 if type -q starship
