@@ -1,9 +1,12 @@
 # TODOs
 
+- [ ] Add additional aliases
+  - [ ] git restore --staged
+  - [ ] git commit -m
+  - [ ] git add & git commit
+  - [ ] ask ai for any other useful aliases to be added (git or otherwise)
 - [ ] Fish shell
 	- [ ] Use abbr instead of aliases for fish shell
-	- [ ] Fix starship errors when starting a new terminal instance
-- [ ] When devenv.nix is detected, attempt to auto-start it
 - [ ] Review [TheBlackDon - Herdr Config](https://github.com/theblack-don/don-layout)
 
 ## Complete
