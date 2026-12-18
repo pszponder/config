@@ -12,6 +12,7 @@ end
 contains -- "$HOME/.local/bin" $PATH; or set -gx PATH "$HOME/.local/bin" $PATH
 
 status is-interactive; or return
+set -g fish_greeting
 fish_vi_key_bindings
 
 if type -q mise
