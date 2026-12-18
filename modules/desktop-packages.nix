@@ -1,4 +1,9 @@
-{ inputs, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 let
   # For these machines system is "x86_64-linux". The ${system} below
   # uses that string as the name of the package set to look up.
@@ -16,7 +21,15 @@ in
     libreoffice
     obsidian
     llmAgents.opencode2-desktop
-    vscode
+    # VS Code cannot auto-detect GNOME Keyring under Umbriel.
+    (
+      if config.programs.umbriel.enable or false then
+        vscode.override {
+          commandLineArgs = "--password-store=gnome-libsecret";
+        }
+      else
+        vscode
+    )
     wl-clipboard
     zed-editor
   ];
