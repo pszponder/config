@@ -1,16 +1,12 @@
 # TODOs
 
-- [ ] Add additional aliases
-  - [ ] git restore --staged
-  - [ ] git commit -m
-  - [ ] git add & git commit
-  - [ ] ask ai for any other useful aliases to be added (git or otherwise)
 - [ ] Fish shell
 	- [ ] Use abbr instead of aliases for fish shell
 - [ ] Review [TheBlackDon - Herdr Config](https://github.com/theblack-don/don-layout)
 
 ## Complete
 
+- [x] Add shortcuts to unstage, commit with a message, and commit tracked changes
 - [x] Set fish shell as default in Ghostty Terminal
 - [x] Setup bootstrap.sh
 - [x] Add scripts to setup ssh keys
