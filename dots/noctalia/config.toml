@@ -6,3 +6,7 @@ smart_auto_hide = true
 
 [theme]
 builtin = "Catppuccin"
+
+[hooks]
+started = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpaper.sh"'
+theme_mode_changed = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpaper.sh"'
