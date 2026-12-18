@@ -124,8 +124,6 @@
             "sidebar.visibility" = "expand-on-hover";
           };
 
-      Extensions.Uninstall = [ "extension@tabliss.io" ];
-
       SearchEngines.Add = map (engine: {
         Name = engine.name;
         Alias = engine.shortcut;
@@ -157,17 +155,20 @@
       # Map each Firefox add-on ID to its slug on addons.mozilla.org.
       ExtensionSettings =
         builtins.mapAttrs
-          (
-            _: slug:
-            {
-              installation_mode = "force_installed";
-              install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
-            }
-            // lib.optionalAttrs (builtins.elem slug [
-              "bitwarden-password-manager"
-              "darkreader"
-            ]) { default_area = "navbar"; }
-          )
+          (_: slug: {
+            installation_mode = "force_installed";
+            install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+            default_area =
+              if
+                builtins.elem slug [
+                  "bitwarden-password-manager"
+                  "darkreader"
+                ]
+              then
+                "navbar"
+              else
+                "menupanel";
+          })
           {
             "uBlock0@raymondhill.net" = "ublock-origin";
             "{446900e4-71c2-419f-a6a7-df9c091e268b}" = "bitwarden-password-manager";
@@ -191,6 +192,9 @@
       AutofillCreditCardEnabled = false;
 
       FirefoxHome = {
+        TopSites = false;
+        Widgets.Enabled = false;
+        Weather = false;
         SponsoredTopSites = false;
         SponsoredStories = false;
         Locked = true;
