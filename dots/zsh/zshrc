@@ -4,6 +4,10 @@ case $- in *i*) ;; *) return ;; esac
 bindkey -v
 autoload -Uz compinit && compinit
 
+reload() {
+	source "${ZDOTDIR-$HOME}/.zshrc"
+}
+
 if command -v mise >/dev/null; then eval "$(mise activate zsh)"; fi
 . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases"
 if command -v eza >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-eza"; fi

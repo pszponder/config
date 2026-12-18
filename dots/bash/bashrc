@@ -8,6 +8,10 @@ case $- in *i*) ;; *) return ;; esac
 set -o vi
 shopt -s histappend
 
+reload() {
+	source "$HOME/.bashrc"
+}
+
 if command -v mise >/dev/null; then eval "$(mise activate bash)"; fi
 . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases"
 if command -v eza >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-eza"; fi
