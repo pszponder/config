@@ -39,3 +39,5 @@ alias update-tools="mise up"
 - **Remove a file or app.** Delete its source under `dots/`. Remove its profile entry if you’re retiring the whole app or an explicitly mapped file. On each machine, use `mise dot apply --prune --dry-run` to preview cleanup of orphaned files managed by mise, then run `mise dot apply --prune` if the preview matches what you want to remove. To keep a local copy, copy the contents before deleting the source, then replace the link with that copy.
 
 To deploy a new command, add it as an executable under `dots/bin/` and run `mise dot apply`. Mise links each file into `~/.local/bin/`.
+
+Edit [Umbriel's config](../dots/umbriel/config.toml) for global shortcuts and compositor settings, and [Noctalia's config](../dots/noctalia/config.toml) for shared shell preferences. Mise deploys both under `$XDG_CONFIG_HOME`. Umbriel selects the user config before system defaults at session startup. Noctalia's Settings UI saves per-machine overrides under `$XDG_STATE_HOME/noctalia/settings.toml`, which take precedence over the shared shell preferences.

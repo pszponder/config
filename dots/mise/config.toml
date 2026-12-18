@@ -31,6 +31,9 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
 "herdr" = { mode = "symlink-each", variants = [
   { default = true, target = "{{ xdg_config_home }}/herdr" },
 ] }
+"noctalia" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/noctalia" },
+] }
 "nvim-lazyvim" = { mode = "symlink-each", exclude = [
   "LICENSE",
 ], variants = [
@@ -44,6 +47,9 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
 ] }
 "tmux" = { mode = "symlink-each", variants = [
   { default = true, target = "{{ xdg_config_home }}/tmux" },
+] }
+"umbriel" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/umbriel" },
 ] }
 
 "bin" = { mode = "symlink-each", variants = [{ default = true, target = "~/.local/bin" }] }
