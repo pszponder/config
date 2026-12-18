@@ -9,7 +9,10 @@ set -o vi
 shopt -s histappend
 
 reload() {
-	source "$HOME/.bashrc"
+	local config="$HOME/.bashrc"
+	printf 'Reloading Bash configuration from %s\n' "$config"
+	# shellcheck disable=SC1090
+	source "$config"
 }
 
 if command -v mise >/dev/null; then eval "$(mise activate bash)"; fi

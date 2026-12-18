@@ -5,7 +5,9 @@ bindkey -v
 autoload -Uz compinit && compinit
 
 reload() {
-	source "${ZDOTDIR-$HOME}/.zshrc"
+	local config="${ZDOTDIR-$HOME}/.zshrc"
+	printf 'Reloading Zsh configuration from %s\n' "$config"
+	source "$config"
 }
 
 if command -v mise >/dev/null; then eval "$(mise activate zsh)"; fi

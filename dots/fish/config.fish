@@ -15,6 +15,12 @@ status is-interactive; or return
 set -g fish_greeting
 fish_vi_key_bindings
 
+function reload --description 'Reload the Fish configuration'
+    set -l config "$__fish_config_dir/config.fish"
+    printf 'Reloading Fish configuration from %s\n' "$config"
+    source "$config"
+end
+
 if type -q mise
     mise activate fish | source
 end
