@@ -14,6 +14,7 @@ reload() {
 
 if command -v mise >/dev/null; then eval "$(mise activate bash)"; fi
 . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases"
+if command -v opencode2 >/dev/null; then alias oc='opencode2'; fi
 if command -v eza >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-eza"; fi
 if command -v bat >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-bat"; fi
 . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/functions.sh"

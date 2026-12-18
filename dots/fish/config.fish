@@ -42,6 +42,10 @@ for alias_file in $alias_files
     end <"$alias_file"
 end
 
+if type -q opencode2
+    abbr --add -- oc opencode2
+end
+
 if type -q starship
     starship init fish | source
 end

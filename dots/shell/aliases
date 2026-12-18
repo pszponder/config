@@ -19,8 +19,8 @@ alias sa='rg --smart-case --hidden --no-ignore' # search all
 alias search='rg --smart-case --pretty'
 
 # AI tools
-alias cx='command codex'
-alias cc='claude'
+alias cx='codex'
+alias cld='claude'
 alias oc='opencode'
 
 # Editors and tasks
