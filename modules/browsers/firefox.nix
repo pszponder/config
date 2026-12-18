@@ -127,7 +127,7 @@
       SearchEngines.Add = map (engine: {
         Name = engine.name;
         Alias = engine.shortcut;
-        URLTemplate = builtins.replaceStrings [ "%s" ] [ "{searchTerms}" ] engine.url;
+        URLTemplate = engine.url;
       }) (import ./search-engines.nix);
 
       # uBO replaces the selected lists at startup, so include its defaults.
