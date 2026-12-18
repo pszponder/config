@@ -14,16 +14,7 @@
           "gfx.content.skia-font-cache-size" = 20;
           "content.notify.interval" = 100000;
           "gfx.canvas.accelerated.cache-size" = 512;
-          "media.cache_readahead_limit" = 3600;
-          "media.cache_resume_threshold" = 1800;
           "image.mem.decode_bytes_at_a_time" = 32768;
-          "network.buffer.cache.size" = 65535;
-          "network.buffer.cache.count" = 48;
-          "network.http.max-connections" = 1800;
-          "network.http.max-persistent-connections-per-server" = 10;
-          "network.http.max-urgent-start-excessive-connections-per-host" = 5;
-          "network.http.request.max-start-delay" = 5;
-          "network.dnsCacheExpiration" = 3600;
 
           # Securefox
           "browser.download.start_downloads_in_tmp_dir" = true;
@@ -34,9 +25,7 @@
           "security.ssl.treat_unsafe_negotiation_as_broken" = true;
           "browser.xul.error_pages.expert_bad_cert" = true;
           "security.tls.enable_0rtt_data" = false;
-          "browser.cache.disk.enable" = false;
           "browser.privatebrowsing.forceMediaMemoryCache" = true;
-          "media.memory_cache_max_size" = 65536;
           "browser.sessionstore.interval" = 60000;
           "privacy.history.custom" = true;
           "network.http.speculative-parallel-limit" = 0;
@@ -95,6 +84,7 @@
           "browser.discovery.enabled" = false;
           "browser.shell.checkDefaultBrowser" = false;
           "browser.aboutConfig.showWarning" = false;
+          "browser.startup.page" = 3;
           "browser.startup.homepage_override.mstone" = "ignore";
           "browser.aboutwelcome.enabled" = false;
           "browser.profiles.enabled" = true;
@@ -121,6 +111,21 @@
     );
 
     policies = {
+      # Apply to existing profiles that already have a sidebar layout saved.
+      Preferences =
+        lib.mapAttrs
+          (_: value: {
+            Value = value;
+            Status = "user";
+          })
+          {
+            "sidebar.revamp" = true;
+            "sidebar.verticalTabs" = true;
+            "sidebar.visibility" = "expand-on-hover";
+          };
+
+      Extensions.Uninstall = [ "extension@tabliss.io" ];
+
       SearchEngines.Add = map (engine: {
         Name = engine.name;
         Alias = engine.shortcut;
@@ -152,10 +157,17 @@
       # Map each Firefox add-on ID to its slug on addons.mozilla.org.
       ExtensionSettings =
         builtins.mapAttrs
-          (_: slug: {
-            installation_mode = "force_installed";
-            install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
-          })
+          (
+            _: slug:
+            {
+              installation_mode = "force_installed";
+              install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+            }
+            // lib.optionalAttrs (builtins.elem slug [
+              "bitwarden-password-manager"
+              "darkreader"
+            ]) { default_area = "navbar"; }
+          )
           {
             "uBlock0@raymondhill.net" = "ublock-origin";
             "{446900e4-71c2-419f-a6a7-df9c091e268b}" = "bitwarden-password-manager";
@@ -163,7 +175,6 @@
             "enhancerforyoutube@maximerf.addons.mozilla.org" = "enhancer-for-youtube";
             "extension@one-tab.com" = "onetab";
             "addon@darkreader.org" = "darkreader";
-            "extension@tabliss.io" = "tabliss";
             "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = "vimium-ff";
             "{d090b7ee-a385-4d54-b9a4-f7164d17756d}" = "catppuccin-mocha-mauve";
           };
