@@ -12,6 +12,7 @@ if command -v bat >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/al
 if command -v starship >/dev/null; then eval "$(starship init zsh)"; fi
 if command -v atuin >/dev/null; then eval "$(atuin init zsh)"; fi
 if command -v zoxide >/dev/null; then eval "$(zoxide init zsh)"; fi
+if command -v devenv >/dev/null; then eval "$(devenv hook zsh)"; fi
 
 # Run fedit from the line editor and redraw the prompt when it exits.
 fedit-widget() {

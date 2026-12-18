@@ -1,4 +1,6 @@
 # Load the shared environment and initialize interactive Bash settings and tools.
+# The shared files are checked separately and sourced from the installed config directory.
+# shellcheck disable=SC1091
 
 [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh" ] && . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
 case $- in *i*) ;; *) return ;; esac
@@ -14,6 +16,9 @@ if command -v bat >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/al
 if command -v starship >/dev/null; then eval "$(starship init bash)"; fi
 if command -v atuin >/dev/null; then eval "$(atuin init bash)"; fi
 if command -v zoxide >/dev/null; then eval "$(zoxide init bash)"; fi
+if command -v devenv >/dev/null && ! declare -F _devenv_hook >/dev/null; then
+	eval "$(devenv hook bash)"
+fi
 
 # Bind Ctrl-x Ctrl-f to fedit in Bash's vi mode.
 bind -m vi-insert -x '"\C-x\C-f": fedit'
