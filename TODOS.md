@@ -6,6 +6,9 @@
 
 ## Complete
 
+- [x] Umbriel
+  - [x] When only one app open, default to full-screen
+  - [x] alt+tab should cycle through recently used apps
 - [x] Add shortcuts to unstage, commit with a message, and commit tracked changes
 - [x] Set fish shell as default in Ghostty Terminal
 - [x] Setup bootstrap.sh

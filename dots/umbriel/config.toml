@@ -390,6 +390,12 @@ default_extent_fraction = 0.5
 # Rules combine in order, with later values overriding earlier ones.
 # https://docs.noctalia.dev/umbriel/window-rules/
 
+# Enter fullscreen while a tiled window is the only window on its workspace.
+[[window_rule]]
+match.is_alone = true
+match.is_only_window = true
+default_fullscreen = true
+
 # Keep the selected border effect on an audio player even without focus.
 # [[window_rule]]
 # match.app_id = "^io[.]github[.]nokse22[.]high-tide$"

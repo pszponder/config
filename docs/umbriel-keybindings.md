@@ -28,7 +28,7 @@ To stack two side-by-side windows, focus the right window and press **Mod+Ctrl+H
 | Mod+Enter | Open the default terminal, with Ghostty as the fallback |
 | Mod+Shift+Enter | Open the default browser |
 | Mod+F | Open Luciole Files |
-| Alt+Tab / Alt+Shift+Tab | Open Noctalia’s window switcher forward / backward |
+| Alt+Tab / Alt+Shift+Tab | Cycle through recently used windows forward / backward |
 | Mod+1–9 | Switch to a numbered workspace on the current output |
 | Mod+Shift+1–9 | Move the focused window to a numbered workspace on the current output |
 | Mod+O | Toggle the workspace overview |

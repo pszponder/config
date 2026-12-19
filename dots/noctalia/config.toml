@@ -84,6 +84,7 @@ skip_annotate_on_copy_save = true
 
 [shell.window_switcher]
 style = "icons"
+mru = true
 
 [idle]
 behavior_order = ["screen-off", "lock", "lock-and-suspend"]
