@@ -1,15 +1,27 @@
+[accessibility]
+font_scale = 1.15
+
 [dock]
+auto_hide_reveal_delay_ms = 150
 enabled = true
 reserve_space = false
 show_dots = true
+show_instance_count = false
 smart_auto_hide = true
 
 [theme]
 builtin = "Catppuccin"
+source = "builtin"
 
 [hooks]
 started = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpaper.sh"'
 theme_mode_changed = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpaper.sh"'
+
+[shell]
+font_family = "CaskaydiaCove Nerd Font"
+
+[shell.launcher]
+show_app_actions = true
 
 [shell.launcher.providers.session]
 global = true
@@ -17,3 +29,12 @@ global = true
 [shell.launcher.providers.calculator]
 prefix = "calc"
 global = true
+
+[shell.launcher.providers.emoji]
+global = false
+
+[shell.launcher.providers.panels]
+global = false
+
+[shell.window_switcher]
+style = "icons"
