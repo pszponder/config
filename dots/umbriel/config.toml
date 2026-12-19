@@ -215,8 +215,8 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 
 # Applications and session
 "Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
-"Mod+Return" = { action = "spawn if command -v xdg-terminal-exec >/dev/null 2>&1; then exec xdg-terminal-exec; else exec ghostty; fi", repeat = false }
-"Mod+Shift+Return" = { action = 'spawn sh "${XDG_CONFIG_HOME:-$HOME/.config}/umbriel/open-default-browser.sh"', repeat = false }
+"Mod+Return" = { action = "spawn xdg-terminal-exec", repeat = false }
+"Mod+Shift+Return" = { action = 'spawn . "${XDG_CONFIG_HOME:-$HOME/.config}/environment.d/60-applications.conf" && exec "$BROWSER"', repeat = false }
 "Mod+F" = { action = "spawn luciole", repeat = false }
 "Alt+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = false }
 "Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse", repeat = false }
