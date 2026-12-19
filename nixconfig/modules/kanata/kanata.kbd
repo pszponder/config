@@ -1,0 +1,80 @@
+;; Check from the repo root with kanata --cfg modules/kanata/kanata.kbd --check
+;; Apply with just switch on a host that imports modules/kanata.
+;; Inspect logs with journalctl -u kanata-default -b
+
+(defcfg
+  ;; Wait for keyboards if input devices are not available at service startup.
+  linux-continue-if-no-devs-found yes
+  process-unmapped-keys yes
+  concurrent-tap-hold yes
+)
+
+;; Variable Declarations
+(defvar
+  tap-time 150
+  hold-time 200
+  chord-time 80
+)
+
+;; Each layer follows the same physical key order as defsrc.
+(defsrc
+  esc    f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
+  grv    1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab    q    w    e    r    t    y    u    i    o    p    [    ]    \
+  caps   a    s    d    f    g    h    j    k    l    ;    '    ret
+  lsft   z    x    c    v    b    n    m    ,    .    /         rsft
+         lctl lmet lalt         spc         ralt prnt rctl pgup up   pgdn
+                                                           lft  down rght
+)
+
+(defalias
+  ;; Escape / Ctrl
+  esctrl (tap-hold $tap-time $hold-time esc lctl)
+
+  ;; Space Cadet Shift
+  sclsft (tap-hold $tap-time $hold-time lpar lsft)
+  scrsft (tap-hold $tap-time $hold-time rpar rsft)
+
+  ;; Homerow Mods
+  hrlmet (tap-hold $tap-time $hold-time a lmet)
+  hrlalt (tap-hold $tap-time $hold-time s lalt)
+  hrlsft (tap-hold $tap-time $hold-time d lsft)
+  hrlctl (tap-hold $tap-time $hold-time f lctl)
+
+  hrrctl (tap-hold $tap-time $hold-time j rctl)
+  hrrsft (tap-hold $tap-time $hold-time k rsft)
+  hrralt (tap-hold $tap-time $hold-time l ralt)
+  hrrmet (tap-hold $tap-time $hold-time ; rmet)
+
+  ;; Nav Layer
+  lyrnav (tap-hold $tap-time $hold-time spc (layer-toggle nav))
+)
+
+;; Main Layer
+(deflayer main
+  esc       f1      f2      f3      f4      f5   f6   f7      f8      f9       f10      f11  f12
+  grv       1       2       3       4       5    6    7       8       9        0        -    =    bspc
+  tab       q       w       e       r       t    y    u       i       o        p        [    ]    \
+  @esctrl   @hrlmet @hrlalt @hrlsft @hrlctl g    h    @hrrctl @hrrsft @hrralt  @hrrmet  '    ret
+  @sclsft   z       x       c       v       b    n    m       ,       .        /        @scrsft
+      lctl  lmet    lalt             @lyrnav                  ralt    prnt     rctl     pgup up   pgdn
+                                                                                        lft  down rght
+)
+
+;; Navigation Layer
+(deflayer nav
+  esc    f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
+  grv    1    2    3    4    5    6    7    8    9    0    -    =    del
+  tab    q    w    e    r    t    y    u    i    o    p    [    ]    \
+  caps   a    s    d    f    g    lft  down up   rght grv  '    ret
+  lsft   z    x    caps v    b    home pgdn pgup end  /         rsft
+         lctl lmet lalt         spc         ralt prnt rctl pgup up   pgdn
+                                                           lft  down rght
+)
+
+;; Chords
+(defchordsv2
+  (x c)   [ $chord-time first-release ()
+  (, .)   ] $chord-time first-release ()
+;;  (tab q) ` $chord-time first-release ()
+)

@@ -1,0 +1,80 @@
+{
+  description = "NixOS workstations";
+  # These URLs choose the sources. flake.lock records the exact revisions.
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    llm-agents.url = "github:numtide/llm-agents.nix";
+    noctalia = {
+      url = "github:noctalia-dev/noctalia";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    noctalia-greeter = {
+      url = "github:noctalia-dev/noctalia-greeter";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    luciole = {
+      url = "github:noctalia-dev/luciole";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    umbriel = {
+      url = "github:noctalia-dev/umbriel";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    disko = {
+      url = "github:nix-community/disko";
+      # Use the same nixpkgs revision for Disko and the host.
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  # Nix calls this function with all the resolved inputs. The @ keeps the
+  # whole set as inputs while also giving nixpkgs a short local name.
+  outputs =
+    inputs@{ nixpkgs, ... }:
+    let
+      # Read the names under hosts/ and keep those with a default.nix.
+      # Inside a string, ${name} inserts the current directory name.
+      hosts = builtins.filter (name: builtins.pathExists (./hosts + "/${name}/default.nix")) (
+        builtins.attrNames (builtins.readDir ./hosts)
+      );
+      # mkHost takes two arguments in order, the host name and a module.
+      # Tests can supply a small stand-in for the real hardware module.
+      mkHost =
+        name: hardware:
+        nixpkgs.lib.nixosSystem {
+          # Modules can request inputs to access Disko and llm-agents.
+          specialArgs = { inherit inputs; };
+          # NixOS merges these modules into one configuration. A directory
+          # like ./hosts/kamigawa resolves to its default.nix.
+          modules = [
+            hardware
+            ./hosts/${name}
+            { networking.hostName = name; }
+          ];
+        };
+      # The installer lists templates. Only complete hosts can be rebuilt.
+      ready =
+        name:
+        builtins.all (file: builtins.pathExists (./hosts + "/${name}/${file}")) [
+          "hardware-configuration.nix"
+          "disk.nix"
+        ];
+    in
+    {
+      # import loads tests/default.nix. The braces pass its arguments,
+      # with "inherit hosts" meaning "hosts = hosts" and likewise for the others.
+      checks.x86_64-linux = import ./tests { inherit inputs hosts mkHost; };
+
+      # genAttrs makes one entry per ready host. For example, a ready tpx1
+      # becomes nixosConfigurations.tpx1, selected with .#tpx1 when rebuilding.
+      nixosConfigurations = nixpkgs.lib.genAttrs (builtins.filter ready hosts) (
+        name:
+        mkHost name {
+          imports = [
+            ./hosts/${name}/hardware-configuration.nix
+            ./hosts/${name}/disk.nix
+          ];
+        }
+      );
+    };
+}
