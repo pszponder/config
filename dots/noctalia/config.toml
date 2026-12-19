@@ -7,7 +7,9 @@ margin_edge = 0
 background_opacity = 0.88
 center = ["clock", "weather", "notifications"]
 end = ["media", "group:g3", "network", "group:g1", "group:g2", "battery", "tray", "control-center"]
-scale = 1.5
+radius = 0
+reserve_space = false
+scale = 1.2
 smart_auto_hide = true
 start = ["session", "workspaces"]
 
