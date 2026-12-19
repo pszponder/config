@@ -188,6 +188,9 @@ follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses a
 # enabled = true
 # map_to_output = "eDP-1"
 
+[input.touchpad]
+natural_scroll = true
+
 # Touchpad swipes per finger count and direction: "workspaces", "overview",
 # "overview_spread", or "none". https://docs.noctalia.dev/umbriel/input/#touchpad-gestures
 #
