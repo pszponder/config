@@ -56,11 +56,12 @@ smart_auto_hide = true
 
 [theme]
 builtin = "Catppuccin"
+shell_mode = "follow"
 source = "builtin"
 
 [theme.templates]
 enable_builtin_templates = true
-builtin_ids = ["luciole"]
+builtin_ids = ["luciole", "umbriel"]
 
 [hooks]
 started = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpaper.sh"'
@@ -68,6 +69,9 @@ theme_mode_changed = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpa
 
 [shell]
 font_family = "CaskaydiaCove Nerd Font"
+
+[shell.greeter_sync]
+auto_sync = true
 
 [shell.launcher]
 show_app_actions = true
@@ -112,6 +116,10 @@ timeout = 300.0
 
 [location]
 auto_locate = true
+
+[nightlight]
+enabled = true
+force = false
 
 [lockscreen_widgets]
 enabled = false
