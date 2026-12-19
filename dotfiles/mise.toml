@@ -27,17 +27,9 @@ run = "./scripts/bootstrap-ssh.sh"
 description = "Create the home directory layout"
 run = 'MISE_CONFIG_DIR="$PWD/dots/mise" mise bootstrap files apply'
 
-[tasks.remote-ssh]
-description = "Switch this checkout's GitHub origin from HTTPS to SSH"
-run = "bash scripts/remote-ssh.sh"
-
 [tasks.bootstrap-fonts]
 description = "Install Nerd Fonts for the current user on non-NixOS Linux"
 run = "bash scripts/bootstrap-fonts.sh"
-
-[tasks.setup-git-hooks]
-description = "Install Betterleaks and enable its Git hooks for this checkout"
-run = "bash scripts/setup-git-hooks.sh"
 
 [bootstrap.hooks.final]
 description = "Install Nerd Fonts for the current user on non-NixOS Linux"

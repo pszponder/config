@@ -12,20 +12,14 @@ From the repository root, start the development shell.
 devenv shell
 ```
 
-Entering the shell installs both Git hooks and provides Betterleaks through Nix. See [the README](../README.md#development-setup) for the development setup.
+Entering the shell installs both Git hooks and provides Betterleaks through Nix. See [the README](../README.md) for the development setup.
 
-If you previously installed the standalone hooks, remove their symlinks before starting devenv. If devenv already installed its hooks, prek may have preserved the standalone symlinks as `pre-commit.legacy` and `pre-push.legacy`. Remove those symlinks if they point to this repository's `dotfiles/scripts/check-betterleaks.sh`.
+If you previously installed the standalone hooks, remove their symlinks before starting devenv. If devenv already installed its hooks, prek may have preserved the standalone symlinks as `pre-commit.legacy` and `pre-push.legacy`. Remove those symlinks if they point to this repository's `scripts/check-betterleaks.sh` or its old path under `dotfiles/scripts/`.
 
 #### Standalone hooks with mise
 
 ```sh
-mise run setup-git-hooks
-```
-
-If you’re setting up the hooks before installing the rest of the Linux profile’s tools, use:
-
-```sh
-mise run --skip-tools setup-git-hooks
+just setup-git-hooks
 ```
 
 If `devenv` is on your PATH, the task exits early and directs you to `devenv shell`. Otherwise it installs Betterleaks through mise and adds the standalone hooks. It stops if either hook belongs to another installer or Git uses a custom `core.hooksPath`. To disable the standalone hooks, remove the `pre-commit` and `pre-push` symlinks created by the task from the directory reported at setup.

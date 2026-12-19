@@ -10,7 +10,7 @@ install_hooks() {
 
 	for hook in "${hooks[@]}"; do
 		target="$hooks_dir/$hook"
-		if [[ -e $target || -L $target ]] && [[ $(readlink -- "$target") != "$source" ]]; then
+		if [[ -e $target || -L $target ]] && ! [[ -L $target && $target -ef $source ]]; then
 			printf 'An existing Git hook is installed at %s.\n' "$target" >&2
 			return 1
 		fi
@@ -19,7 +19,7 @@ install_hooks() {
 	mkdir -p -- "$hooks_dir"
 	for hook in "${hooks[@]}"; do
 		target="$hooks_dir/$hook"
-		if [[ $(readlink -- "$target" 2>/dev/null || true) != "$source" ]]; then
+		if [[ ! -L $target ]]; then
 			ln -sT -- "$source" "$target"
 		fi
 	done

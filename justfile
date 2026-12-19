@@ -1,26 +1,19 @@
+# Manage user configuration with mise
+mod dots "dotfiles/justfile"
+
+# Build and maintain NixOS hosts
+mod nix "nixconfig/justfile"
+
 default:
-    @just --list
+    @just --list --list-submodules
 
-# Preview changes to managed files
-dots-diff:
-    cd dotfiles && mise dot diff
+# Switch this checkout’s GitHub origin to SSH
+remote-ssh:
+    @bash scripts/remote-ssh.sh
 
-# Apply the user configuration
-dots:
-    cd dotfiles && mise dot apply
-
-# Build and activate a NixOS configuration
-rebuild host=`hostname`:
-    cd nixconfig && just switch {{ quote(host) }}
-
-# Build a configuration for the next boot
-[confirm("Install this configuration for the next boot?")]
-boot host=`hostname`:
-    sudo nixos-rebuild boot --flake ./nixconfig#{{ quote(host) }}
-
-# Refresh all flake inputs
-update:
-    cd nixconfig && just update
+# Install standalone Betterleaks hooks for this checkout
+setup-git-hooks:
+    @bash scripts/setup-git-hooks.sh
 
 # Validate NixOS and check the shared development shell
 check:

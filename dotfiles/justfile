@@ -1,0 +1,32 @@
+set positional-arguments
+
+default:
+    @just --list
+
+# Preview changes to managed files
+diff *args:
+    mise dot diff "$@"
+
+# Check managed files for drift or conflicts
+status *args:
+    mise dot status "$@"
+
+# Apply managed files
+apply *args:
+    mise dot apply "$@"
+
+# Set up SSH keys after the machine configuration is applied
+bootstrap:
+    mise run bootstrap
+
+# Generate the default and personal GitHub SSH keys
+bootstrap-ssh:
+    mise run bootstrap-ssh
+
+# Create the home directory layout
+bootstrap-dirs:
+    mise run bootstrap-dirs
+
+# Install Nerd Fonts for the current user on non-NixOS Linux
+bootstrap-fonts:
+    mise run bootstrap-fonts

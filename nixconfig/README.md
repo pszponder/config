@@ -25,7 +25,7 @@ cd nixconfig
 just
 ```
 
-Once your GitHub SSH key is configured, run `just remote-ssh` to switch this checkout’s `origin` from HTTPS to SSH.
+Once your GitHub SSH key is configured, run `just remote-ssh` from the repository root to switch this checkout’s `origin` from HTTPS to SSH.
 
 Edit the relevant [configuration files](#configuration-reference) and add any new files to Git so the flake can see them. Run `just validate` before applying changes.
 
