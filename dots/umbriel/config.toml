@@ -218,15 +218,17 @@ natural_scroll = true
 
 # Applications and session
 "Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
-"Mod+Return" = { action = "spawn xdg-terminal-exec", repeat = false }
-"Mod+Shift+Return" = { action = 'spawn . "${XDG_CONFIG_HOME:-$HOME/.config}/environment.d/60-applications.conf" && exec "$BROWSER"', repeat = false }
-"Mod+F" = { action = "spawn luciole", repeat = false }
+"Mod+Return" = { action = "spawn ~/.local/bin/terminal", repeat = false }
+"Mod+Shift+Return" = { action = "spawn ~/.local/bin/browser", repeat = false }
+"Mod+F" = { action = "spawn ~/.local/bin/files", repeat = false }
 "Alt+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = false }
 "Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 "Mod+Slash" = { action = "cheatsheet-toggle", repeat = false }
+"Mod+Alt+T" = { action = "spawn noctalia msg theme-mode-toggle", repeat = false }
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
 
 # Media, volume and brightness keys from any input device, routed through the
 # Noctalia shell so its OSDs show. Safe while the session is locked.
@@ -280,6 +282,7 @@ natural_scroll = true
 "Mod+Ctrl+Comma" = "window-consume-from-left"
 "Mod+Ctrl+Period" = "window-consume-from-right"
 # Needs layout.mode = "dwindle".
+# Pick an unused chord before enabling this example.
 # "Mod+Alt+T" = "layout-toggle-split"
 "Mod+W" = { action = "column-toggle-tabbed", repeat = false }
 "Mod+Shift+W" = { action = "column-focus-tab-next", repeat = false }
