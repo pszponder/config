@@ -13,6 +13,7 @@ in
 
   services = {
     displayManager.noctalia-greeter = {
+      passwordless-sync-users = [ "piotr" ];
       enable = true;
       settings.session.default = "Umbriel";
     };
