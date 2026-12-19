@@ -1,7 +1,5 @@
 # TODOs
 
-- [ ] Fish shell
-	- [ ] Use abbr instead of aliases for fish shell
 - [ ] Review [TheBlackDon - Herdr Config](https://github.com/theblack-don/don-layout)
 
 ## Complete
