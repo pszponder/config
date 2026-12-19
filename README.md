@@ -1,5 +1,7 @@
 # Workstation configuration
 
+See the [shared backlog](TODOS.md) for open tasks and completed work.
+
 [dotfiles](dotfiles/README.md) manages user settings and tools with mise, including on machines without NixOS. [nixconfig](nixconfig/README.md) manages the NixOS hosts and their shared flake.
 
 Use `~/repos/github/pszponder/config` as the checkout path. Start `devenv shell` here for shared tools and Git hooks. Run `just` to list shortcuts or `cd nixconfig && just` for all system tasks.
