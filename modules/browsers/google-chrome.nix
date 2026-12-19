@@ -16,7 +16,7 @@
 
   # Chrome stores the tab layout per profile and writes it back on exit.
   systemd.user.services.chrome-vertical-tabs = {
-    description = "Enable vertical tabs in Google Chrome profiles";
+    description = "Collapse Chrome vertical tabs and expand them on hover";
     wantedBy = [ "default.target" ];
     before = [ "graphical-session-pre.target" ];
     serviceConfig.Type = "oneshot";
@@ -25,12 +25,13 @@
       chrome="''${XDG_CONFIG_HOME:-$HOME/.config}/google-chrome"
       [[ ! -L "$chrome/SingletonLock" ]] || exit 0
 
+      layout='{"enabled":true,"collapsed_state":true,"expand_on_hover":true}'
       for prefs in "$chrome"/{Default,Profile\ *}/Preferences; do
         [[ -f "$prefs" ]] || continue
-        jq -e '.vertical_tabs.enabled == true' "$prefs" >/dev/null && continue
+        jq -e --argjson layout "$layout" '(.vertical_tabs // {}) | contains($layout)' "$prefs" >/dev/null && continue
         tmp=$(mktemp "$prefs.XXXXXX")
         trap 'rm -f "$tmp"' EXIT
-        jq -ce '.vertical_tabs.enabled = true' "$prefs" > "$tmp"
+        jq -ce --argjson layout "$layout" '.vertical_tabs += $layout' "$prefs" > "$tmp"
         mv "$tmp" "$prefs"
       done
     '';
