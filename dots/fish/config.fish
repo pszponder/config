@@ -21,6 +21,12 @@ function reload --description 'Reload the Fish configuration'
     source "$config"
 end
 
+function gwt --description 'Pick a Git worktree with fzf and switch to it'
+    set -l directory (git wts); or return
+    test -n "$directory"; or return 1
+    cd -- "$directory"
+end
+
 if type -q mise
     mise activate fish | source
 end

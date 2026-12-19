@@ -56,6 +56,13 @@ fcd() {
 	cd -- "$directory" || return
 }
 
+gwt() {
+	local directory
+	directory=$(git wts) || return
+	[ -n "$directory" ] || return 1
+	cd -- "$directory" || return
+}
+
 # Pick a file with fzf and open it with the default desktop app.
 fopen() {
 	_shell_function_help "${1-}" 'fopen' \

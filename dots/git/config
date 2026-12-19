@@ -361,5 +361,5 @@
     }; f"
 
     # Print the path of an fzf-selected worktree. Git aliases can't cd the
-    # parent shell, so use this as: cd \"$(git wts)\"  (see shell wrapper below)
-    wts = !git worktree list | fzf --prompt='cd worktree> ' | awk '{print $1}'
+    # parent shell, so use the gwt shell function to change directories.
+    wts = !git worktree list --porcelain | sed -n 's/^worktree //p' | fzf --no-multi --prompt='cd worktree> '
