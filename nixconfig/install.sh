@@ -166,6 +166,7 @@ extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc
 	nixos-enter --root /mnt --command 'chown -R piotr:users /home/piotr'
 	sync
 	echo "Installed $host. Power off, remove the ISO, then boot and enter your disk passphrase."
+	echo "After boot, connect to the network and run as piotr: bash ~/repos/github/pszponder/config/setup.sh dots"
 }
 
 # Parse the whole script before taking interactive input from the terminal.

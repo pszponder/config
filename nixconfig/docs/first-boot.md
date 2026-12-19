@@ -4,6 +4,17 @@ Enter the passphrase at the [Plymouth boot screen](../modules/encrypted-login.ni
 
 Use the account password to unlock a locked screen and authenticate with `sudo`. A desktop keyring may still prompt separately because automatic login does not supply a password to the desktop.
 
+## Set up dotfiles
+
+Connect to the network and open a terminal as `piotr`. Run the [dotfiles bootstrap](../../dotfiles/README.md) from the saved checkout without sudo.
+
+```sh
+cd ~/repos/github/pszponder/config
+bash setup.sh dots
+```
+
+Follow the prompts for configuration backups and SSH keys, then open a new shell. If interrupted, repeat only the dotfiles step.
+
 ## Changing passwords or disabling automatic login
 
 LUKS and the account store independent credentials. A fresh install starts them with the same value. Running `passwd` changes only the account password. Changing the LUKS passphrase is a separate operation. A rebuild never synchronizes them or changes existing passwords.

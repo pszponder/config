@@ -128,18 +128,18 @@ Run each command separately. Press `q` to exit `less`. Check that `git status --
 ```sh
 sudo -i
 git clone --branch main https://github.com/pszponder/config.git
-cd config/nixconfig
+cd config
 git log -1 --oneline
-less install.sh
+less setup.sh nixconfig/install.sh
 git status --short
-bash install.sh
+bash setup.sh install
 ```
 
 Example of a clean checkout after closing `less`. The host menu appears immediately after the installer starts.
 
 ```text
 # git status --short
-# bash install.sh
+# bash setup.sh install
 1) kamigawa
 2) tpx1
 Host (number, Ctrl-C to cancel):
@@ -213,6 +213,7 @@ Example success message for `tpx1`
 
 ```text
 Installed tpx1. Power off, remove the ISO, then boot and enter your disk passphrase.
+After boot, connect to the network and run as piotr: bash ~/repos/github/pszponder/config/setup.sh dots
 ```
 
 ## 7. Start the installed system
@@ -239,7 +240,7 @@ tpx1
 
 For `kamigawa`, expect `kamigawa` and `/dev/mapper/kamigawa-crypt ext4`.
 
-Follow the [first boot checks](first-boot.md) to verify encryption, review the staged hardware files and optionally change login settings.
+Reconnect to the network and [set up dotfiles](first-boot.md#set-up-dotfiles) as `piotr`. Follow the [first boot checks](first-boot.md) to verify encryption, review the staged hardware files and optionally change login settings.
 
 ## If installation stops
 
