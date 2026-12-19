@@ -13,3 +13,7 @@ theme_mode_changed = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpa
 
 [shell.launcher.providers.session]
 global = true
+
+[shell.launcher.providers.calculator]
+prefix = "calc"
+global = true
