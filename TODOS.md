@@ -6,6 +6,8 @@
 - [ ] Migrate tpx1 and kamigawa. Verify dotfile links and rebuild each host from the shared checkout.
 - [ ] Archive the old repositories after verifying both migrations.
 - [ ] Add charmbracelet/glow as a tool to read markdown files in the cli
+- [ ] Update root README.md
+- [ ] 
 
 ## NixOS
 
