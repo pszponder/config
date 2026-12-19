@@ -19,8 +19,9 @@ Enter the LUKS passphrase to unlock the disk. **Anyone who unlocks it enters the
 For routine changes, use the installed checkout. Running `just switch` does not repartition or encrypt an existing disk.
 
 ```sh
-cd ~/repos/github/pszponder/nixconfig
+cd ~/repos/github/pszponder/config
 devenv shell
+cd nixconfig
 just
 ```
 

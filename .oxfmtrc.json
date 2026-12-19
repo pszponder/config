@@ -1,0 +1,4 @@
+{
+  "proseWrap": "never",
+  "ignorePatterns": ["**/*.tera", "dotfiles/dots/mise/miserc.toml"]
+}

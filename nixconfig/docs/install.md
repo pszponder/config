@@ -65,7 +65,7 @@ Check the connection and the HTTPS endpoints used to fetch the configuration and
 ```sh
 nmcli device status
 curl -fsS https://cache.nixos.org/nix-cache-info
-git ls-remote https://github.com/pszponder/nixconfig.git refs/heads/main
+git ls-remote https://github.com/pszponder/config.git refs/heads/main
 ```
 
 Example output from the three checks, in order
@@ -127,8 +127,8 @@ Run each command separately. Press `q` to exit `less`. Check that `git status --
 
 ```sh
 sudo -i
-git clone --branch main https://github.com/pszponder/nixconfig.git
-cd nixconfig
+git clone --branch main https://github.com/pszponder/config.git
+cd config/nixconfig
 git log -1 --oneline
 less install.sh
 git status --short
@@ -150,7 +150,7 @@ Host (number, Ctrl-C to cancel):
 This executes the current remote script as root and fetches `main` separately. Use it only if you trust the remote source.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/pszponder/nixconfig/main/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/pszponder/config/main/nixconfig/install.sh | sudo bash
 ```
 
 ## 5. Select the host and disk

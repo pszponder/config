@@ -22,7 +22,7 @@ update_nixos() {
     exit 2
   fi
 
-  local nixos_config_dir="$HOME/repos/github/pszponder/nixconfig"
+  local nixos_config_dir="$HOME/repos/github/pszponder/config/nixconfig"
   local host answer
 
   if [[ ! -f $nixos_config_dir/flake.nix ]]; then

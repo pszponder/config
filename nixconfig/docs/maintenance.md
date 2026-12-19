@@ -3,8 +3,9 @@
 Run these commands on the workstation you intend to change.
 
 ```sh
-cd ~/repos/github/pszponder/nixconfig
+cd ~/repos/github/pszponder/config
 devenv shell
+cd nixconfig
 just
 ```
 

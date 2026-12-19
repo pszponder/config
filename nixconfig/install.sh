@@ -66,12 +66,12 @@ extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc
 	work=$(mktemp -d)
 	trap 'rm -rf -- "$work"' EXIT
 	if [[ $1 == remote ]]; then
-		git clone --single-branch --branch main https://github.com/pszponder/nixconfig.git "$work/repo"
+		git clone --single-branch --branch main https://github.com/pszponder/config.git "$work/repo"
 	else
 		cd "$(dirname "$0")"
 		[[ -z $(git status --porcelain) ]] || die "Use a clean Git checkout."
 		origin=$(git remote get-url origin 2>/dev/null || true)
-		git clone -q --no-local --single-branch . "$work/repo"
+		git clone -q --no-local --single-branch .. "$work/repo"
 		# Keep only credential-free GitHub origins.
 		if [[ $origin =~ ^https://github\.com/[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ ]]; then
 			git -C "$work/repo" remote set-url origin "$origin"
@@ -79,7 +79,7 @@ extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc
 			git -C "$work/repo" remote remove origin
 		fi
 	fi
-	cd "$work/repo"
+	cd "$work/repo/nixconfig"
 
 	hosts=()
 	for template in hosts/*/default.nix; do
@@ -159,7 +159,7 @@ extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc
 	nixos-install --no-root-passwd --flake ".#$host"
 	printf 'piotr:%s\n' "$account_hash" | nixos-enter --root /mnt --command 'chpasswd -e'
 	unset account_hash
-	destination=/mnt/home/piotr/repos/github/pszponder/nixconfig
+	destination=/mnt/home/piotr/repos/github/pszponder/config
 	[[ ! -e $destination && ! -L $destination ]] || die "Refusing to replace $destination."
 	mkdir -p "$(dirname "$destination")"
 	cp -aT "$work/repo" "$destination"

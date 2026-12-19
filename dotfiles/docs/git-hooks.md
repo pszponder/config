@@ -6,7 +6,7 @@ The hooks scan staged changes before commits and history before pushes. Use the 
 
 #### Nix with devenv
 
-From the checkout, start the development shell.
+From the repository root, start the development shell.
 
 ```sh
 devenv shell
@@ -14,7 +14,7 @@ devenv shell
 
 Entering the shell installs both Git hooks and provides Betterleaks through Nix. See [the README](../README.md#development-setup) for the development setup.
 
-If you previously installed the standalone hooks, remove their symlinks before starting devenv. If devenv already installed its hooks, prek may have preserved the standalone symlinks as `pre-commit.legacy` and `pre-push.legacy`. Remove those symlinks if they point to this repository's `scripts/check-betterleaks.sh`.
+If you previously installed the standalone hooks, remove their symlinks before starting devenv. If devenv already installed its hooks, prek may have preserved the standalone symlinks as `pre-commit.legacy` and `pre-push.legacy`. Remove those symlinks if they point to this repository's `dotfiles/scripts/check-betterleaks.sh`.
 
 #### Standalone hooks with mise
 

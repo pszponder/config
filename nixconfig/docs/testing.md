@@ -3,8 +3,9 @@
 From the installed checkout, enter the development shell.
 
 ```sh
-cd ~/repos/github/pszponder/nixconfig
+cd ~/repos/github/pszponder/config
 devenv shell
+cd nixconfig
 just
 ```
 

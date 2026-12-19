@@ -47,7 +47,7 @@ The shared [Disko layout](../modules/disk.nix) uses two GPT partitions.
 The installer saves the selected Git branch with the [generated host files](adding-a-host.md) staged. Review them before committing. The standard HTTPS GitHub origin is retained. Other remote URLs and local credentials are omitted.
 
 ```sh
-cd ~/repos/github/pszponder/nixconfig
+cd ~/repos/github/pszponder/config/nixconfig
 git status --short
 git diff --cached
 ```

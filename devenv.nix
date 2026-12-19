@@ -6,15 +6,17 @@
 
 let
   # Treat all files directly under dots/bin as Bash scripts.
-  bashFiles = "\\.(sh|bash)$|^dots/(bash/bashrc|bin/[^/]+|shell/aliases(-(bat|eza))?)$";
+  bashFiles = "\\.(sh|bash)$|^dotfiles/dots/(bash/bashrc|bin/[^/]+|shell/aliases(-(bat|eza))?)$";
 in
 {
   # https://devenv.sh/packages/
   packages = with pkgs; [
     betterleaks
+    bubblewrap
     deadnix
     fish
     git
+    just
     nixfmt
     oxfmt
     shellcheck
@@ -23,6 +25,7 @@ in
     zsh
   ];
 
+  git-hooks.excludes = [ "^nixconfig/hosts/[^/]+/hardware-configuration\\.nix$" ];
   git-hooks.hooks = {
     fish-syntax = {
       enable = true;
@@ -39,11 +42,17 @@ in
       enable = true;
       name = "Zsh syntax";
       entry = "${pkgs.zsh}/bin/zsh -n";
-      files = "^dots/zsh/zshrc$";
+      files = "^dotfiles/dots/zsh/zshrc$";
       types = lib.mkForce [ "file" ];
     };
     nixfmt.enable = true;
-    statix.enable = true;
+    statix = {
+      enable = true;
+      args = [
+        "--ignore"
+        "nixconfig/hosts/*/hardware-configuration.nix"
+      ];
+    };
     deadnix.enable = true;
     oxfmt = {
       enable = true;
@@ -86,4 +95,9 @@ in
       always_run = true;
     };
   };
+  enterShell = ''
+    export NIX_CONFIG="''${NIX_CONFIG:-}
+    extra-experimental-features = nix-command flakes"
+    echo "Configuration development environment"
+  '';
 }

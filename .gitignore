@@ -1,6 +1,6 @@
 # Nix build output links
-/result
-/result-*
+/nixconfig/result
+/nixconfig/result-*
 
 # Devenv
 .devenv*
@@ -12,3 +12,4 @@ devenv.local.yaml
 
 # pre-commit
 .pre-commit-config.yaml
+*.local.toml

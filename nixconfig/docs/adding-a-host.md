@@ -4,7 +4,7 @@ The installer lists host templates. The flake exposes a buildable system once Gi
 
 ## 1. Create a template
 
-From the repository root, enter `devenv shell`. Choose an unused name and copy only the template.
+From the repository root, run `devenv shell` and then `cd nixconfig`. Choose an unused name and copy only the template.
 
 ```sh
 mkdir hosts/sora && cp hosts/kamigawa/default.nix hosts/sora/default.nix
