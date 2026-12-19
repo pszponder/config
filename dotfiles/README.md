@@ -10,6 +10,8 @@ curl -fsSL https://raw.githubusercontent.com/pszponder/config/main/dotfiles/inst
 
 The installer clones or reuses `~/repos/github/pszponder/config` and runs `dotfiles/bootstrap.sh`. In an existing checkout, run `cd dotfiles` and then `./bootstrap.sh --dry-run` to preview setup. Run the commands below from `dotfiles/` unless indicated otherwise.
 
+From the repository root, use `just dots bootstrap --dry-run` to preview and `just dots bootstrap` to run the installer from this checkout. To repeat one step, append `dirs`, `ssh`, or `nerdfonts` to `just dots bootstrap`.
+
 Bootstrap offers to install mise if needed, including during a preview. On NixOS, you can install mise through your system configuration. On a normal run, bootstrap asks before backing up conflicting mise, Bash, or Zsh configs. It applies the dotfiles, creates the standard [home directories](docs/home-directory-structure.md), installs the active profile’s packages and tools, and prompts for passphrases for missing SSH keys. It also installs Nerd Fonts on Linux outside NixOS.
 
 Open a new Bash, Zsh, or Fish session to load the shell configuration. For Git over SSH, follow the [GitHub key setup](docs/machine-configuration.md#git-and-ssh).

@@ -15,18 +15,23 @@ status *args:
 apply *args:
     mise dot apply "$@"
 
-# Set up SSH keys after the machine configuration is applied
-bootstrap:
-    mise run bootstrap
+# Set up the machine, preview setup, or run one step (dirs, nerdfonts, ssh)
+[arg("step", pattern="all|--dry-run|dirs|nerdfonts|ssh")]
+bootstrap step="all":
+    @case "$1" in \
+        all) ./bootstrap.sh ;; \
+        --dry-run) ./bootstrap.sh --dry-run ;; \
+        dirs) mise run bootstrap-dirs ;; \
+        nerdfonts) mise run --skip-tools bootstrap-fonts ;; \
+        ssh) mise run bootstrap-ssh ;; \
+    esac
 
-# Generate the default and personal GitHub SSH keys
-bootstrap-ssh:
-    mise run bootstrap-ssh
+# Keep existing invocations working.
+[private]
+bootstrap-dirs: (bootstrap "dirs")
 
-# Create the home directory layout
-bootstrap-dirs:
-    mise run bootstrap-dirs
+[private]
+bootstrap-fonts: (bootstrap "nerdfonts")
 
-# Install Nerd Fonts for the current user on non-NixOS Linux
-bootstrap-fonts:
-    mise run bootstrap-fonts
+[private]
+bootstrap-ssh: (bootstrap "ssh")
