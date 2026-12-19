@@ -65,9 +65,6 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
   { default = true, target = "~/Pictures/wallpapers" },
 ] }
 "vim" = { mode = "symlink-each", variants = [{ default = true, target = "~/.vim" }] }
-"bash/bashrc" = { variants = [{ default = true, target = "~/.bashrc" }] }
-".claude/statusline-command.sh" = { variants = [{ default = true, target = "~/.claude/statusline-command.sh" }] }
-"zsh/zshrc" = { variants = [{ default = true, target = "~/.zshrc" }] }
 
 [dotfiles."~/.claude/settings.json/statusline"]
 merge = true
