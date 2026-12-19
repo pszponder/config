@@ -17,6 +17,9 @@ in
     discord
     flameshot
     ghostty
+    glib.bin
+    xdg-terminal-exec
+    xdg-utils
     llmAgents.herdr-app
     libreoffice
     obsidian
