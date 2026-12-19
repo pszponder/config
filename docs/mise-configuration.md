@@ -41,3 +41,5 @@ alias update-tools="mise up"
 To deploy a new command, add it as an executable under `dots/bin/` and run `mise dot apply`. Mise links each file into `~/.local/bin/`.
 
 Edit [Umbriel's config](../dots/umbriel/config.toml) for global shortcuts and compositor settings, and [Noctalia's config](../dots/noctalia/config.toml) for shared shell preferences. Mise deploys both under `$XDG_CONFIG_HOME`. Umbriel selects the user config before system defaults at session startup. Noctalia's Settings UI saves per-machine overrides under `$XDG_STATE_HOME/noctalia/settings.toml`, which take precedence over the shared shell preferences.
+
+See [Umbriel and Noctalia keybindings](umbriel-keybindings.md) for everyday shortcuts and examples of working with columns and tabs.

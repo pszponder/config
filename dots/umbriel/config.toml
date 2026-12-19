@@ -214,13 +214,16 @@ numlock_toggle = true
 [keybinds]
 
 # Applications and session
-"Mod+Return" = { action = "spawn ghostty", repeat = false }
-"Mod" = "spawn noctalia msg panel-toggle launcher"
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+Return" = { action = "spawn if command -v xdg-terminal-exec >/dev/null 2>&1; then exec xdg-terminal-exec; else exec ghostty; fi", repeat = false }
+"Mod+Shift+Return" = { action = 'spawn sh "${XDG_CONFIG_HOME:-$HOME/.config}/umbriel/open-default-browser.sh"', repeat = false }
+"Mod+F" = { action = "spawn luciole", repeat = false }
 "Alt+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = false }
 "Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+"Mod+Slash" = { action = "cheatsheet-toggle", repeat = false }
 
 # Media, volume and brightness keys from any input device, routed through the
 # Noctalia shell so its OSDs show. Safe while the session is locked.
@@ -248,13 +251,19 @@ numlock_toggle = true
 "Mod+Shift+Down" = "window-move-down"
 "Mod+Shift+Up" = "window-move-up"
 "Mod+Shift+Right" = "column-move-right"
+"Mod+Shift+H" = "window-swap-left"
+"Mod+Shift+J" = "window-move-down"
+"Mod+Shift+K" = "window-move-up"
+"Mod+Shift+L" = "window-swap-right"
+"Mod+Ctrl+H" = "window-consume-or-expel-left"
+"Mod+Ctrl+L" = "window-consume-or-expel-right"
 
 # Window state and layout
 "Mod+T" = { action = "window-toggle-floating", repeat = false }
 "Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
 "Mod+P" = { action = "window-toggle-pinned", repeat = false }
-"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
-"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+M" = { action = "window-cycle-primary-extent", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
 "Mod+Alt+F" = { action = "window-toggle-windowed-fullscreen", repeat = false }
 "Mod+R" = "window-cycle-primary-extent"
@@ -270,6 +279,9 @@ numlock_toggle = true
 # Needs layout.mode = "dwindle".
 # "Mod+Alt+T" = "layout-toggle-split"
 "Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+Shift+W" = { action = "column-focus-tab-next", repeat = false }
+"Mod+Ctrl+J" = "column-move-tab-next"
+"Mod+Ctrl+K" = "column-move-tab-previous"
 "Mod+Alt+Right" = "column-focus-tab-next"
 "Mod+Alt+Left" = "column-focus-tab-previous"
 "Mod+WheelUp" = "window-focus-left"
@@ -292,7 +304,6 @@ numlock_toggle = true
 # "Mod+Ctrl+Page_Up" = "workspace-move-to-output-previous"
 # "Mod+Ctrl+W" = "workspace-move-to-output current WEB"
 # Return a moved workspace (or all moved workspaces) to its home output.
-# "Mod+Ctrl+H" = "workspace-return-home"
 # "Mod+Ctrl+Shift+H" = "workspace-return-home --all"
 # Swap the active workspace's windows with position 3, keeping their layout. Names stay in place.
 # "Mod+Ctrl+3" = "workspace-swap --index 3"
@@ -316,7 +327,7 @@ numlock_toggle = true
 "Mod+Shift+9" = "window-move-to-workspace --index 9"
 # Scratchpad
 "Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }
-"Mod+Space" = "scratchpad-toggle"
+"Mod+Alt+Space" = "scratchpad-toggle"
 "Mod+Ctrl+Space" = { action = "window-restore-from-scratchpad", repeat = false }
 "Mod+Tab" = "scratchpad-focus-next"
 
@@ -327,8 +338,8 @@ numlock_toggle = true
 # their most recently focused row when focus leaves and later returns.
 # https://docs.noctalia.dev/umbriel/layout/
 [layout]
-# mode = "scrolling" # "scrolling", "dwindle", "master", or "stacking".
-extent_presets = [0.333, 0.5, 0.667]
+mode = "scrolling"
+extent_presets = [0.5, 1.0]
 
 # What a tiled or stacking window's own maximize button does: "column" uses
 # normal layout maximize; "edges" fills the usable area without struts, gaps,
@@ -349,10 +360,9 @@ default_extent_fraction = 0.5
 # center_on_overview_select = true
 
 # A tab group shows one window at a time below a bar of titles, and stacks and
-# resizes like any row of its column. Mod+W tabs the focused window with the
-# windows stacked beside it; Mod+Shift+J/K move a tab out of its group or a
-# window into one. Click, scroll, or drag a title to switch, reorder, or pull it
-# out.
+# resizes like any row of its column. Mod+W groups or ungroups tabs.
+# Mod+Shift+W cycles tabs, and Mod+Ctrl+J/K reorders the active tab.
+# Mod+Shift+J/K moves windows into or out of a tab group.
 # [layout.tabs]
 # default_display = "normal"
 # new_tab_position = "after_active"

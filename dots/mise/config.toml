@@ -31,6 +31,12 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
 "herdr" = { mode = "symlink-each", variants = [
   { default = true, target = "{{ xdg_config_home }}/herdr" },
 ] }
+"environment.d" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/environment.d" },
+] }
+"luciole" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/luciole" },
+] }
 "noctalia" = { mode = "symlink-each", variants = [
   { default = true, target = "{{ xdg_config_home }}/noctalia" },
 ] }
@@ -51,6 +57,8 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
 "umbriel" = { mode = "symlink-each", variants = [
   { default = true, target = "{{ xdg_config_home }}/umbriel" },
 ] }
+"mimeapps.list" = { mode = "symlink", variants = [{ default = true, target = "{{ xdg_config_home }}/mimeapps.list" }] }
+"xdg-terminals.list" = { mode = "symlink", variants = [{ default = true, target = "{{ xdg_config_home }}/xdg-terminals.list" }] }
 
 "bin" = { mode = "symlink-each", variants = [{ default = true, target = "~/.local/bin" }] }
 "wallpapers" = { mode = "symlink-each", variants = [
