@@ -64,7 +64,7 @@ sync_color_scheme = true
 enable_builtin_templates = true
 builtin_ids = ["btop", "ghostty", "luciole", "umbriel"]
 enable_community_templates = true
-community_ids = ["pywalfox"]
+community_ids = ["pywalfox", "vscode"]
 
 [theme.templates.user.atuin]
 input_path = "templates/atuin.toml"

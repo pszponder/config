@@ -63,8 +63,8 @@
   // =============================================
   // ================ WORKBENCH ==================
   // =============================================
-  "workbench.colorTheme": "Catppuccin Mocha",
-  "workbench.iconTheme": "catppuccin-mocha",
+  "workbench.colorTheme": "NoctaliaTheme",
+  "workbench.iconTheme": "vs-seti",
   "workbench.activityBar.location": "top",
   "@azure.argTenant": "",
   "workbench.editor.titleScrollbarSizing": "large",
