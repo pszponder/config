@@ -230,6 +230,8 @@ natural_scroll = true
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 "Mod+Slash" = { action = "cheatsheet-toggle", repeat = false }
 "Mod+Alt+T" = { action = "spawn noctalia msg theme-mode-toggle", repeat = false }
+"Mod+Alt+W" = { action = "spawn noctalia msg panel-toggle wallpaper", repeat = false }
+"Mod+Alt+R" = { action = "spawn noctalia msg wallpaper-next", repeat = false }
 "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
 
 # Media, volume and brightness keys from any input device, routed through the

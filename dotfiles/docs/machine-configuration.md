@@ -9,7 +9,11 @@
 
 ## Noctalia colors
 
-Choose a palette in Noctalia Settings. The [template list](../dots/noctalia/config.toml) connects Ghostty, btop, Luciole, Umbriel, Firefox, VS Code, Atuin and LazyVim. Bat and Delta use the terminal's ANSI colors. The wallpaper hook selects Latte or Mocha only for the built-in Catppuccin palette.
+Press **Super+Alt+W** to open Noctalia's wallpaper picker. The Catppuccin and Gruvbox favorites apply their matching wallpaper, palette, and light or dark mode together. **Super+Alt+R** advances to the next wallpaper.
+
+To add another preset, put the image in `~/Pictures/wallpapers`, select it in the picker, and set the desired palette and mode with the picker's Theme and Colors controls. Star the active image to save those settings with it. See [Noctalia wallpaper favorites](https://docs.noctalia.dev/noctalia/v5.8.0/desktop/wallpaper/#favorites).
+
+The [template list](../dots/noctalia/config.toml) connects Ghostty, btop, Luciole, Umbriel, Firefox, VS Code, Atuin and LazyVim. Bat and Delta use the terminal's ANSI colors.
 
 On a new desktop, install the VS Code extension with `code --install-extension noctalia.noctaliatheme@0.0.5`. The community template writes to that version's extension directory. After linking the dotfiles, run `noctalia msg config-reload` and `noctalia msg templates-apply`. The first run downloads the VS Code and Pywalfox templates.
 
