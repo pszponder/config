@@ -7,7 +7,6 @@
 - [ ] Archive the old repositories after verifying both migrations.
 - [ ] Add charmbracelet/glow as a tool to read markdown files in the cli
 - [ ] Update root README.md
-- [ ] 
 
 ## NixOS
 
@@ -24,17 +23,40 @@
 
 ## Dotfiles
 
+- [ ] during bootstrap, access a list of repos to clone down?
+- [ ] Noctalia
+  - [ ] top bar -> I notice that when I try to mouse over the top of my browser (firefox), then the top bar get's in the way. Is there a way to reduce the sensitivity of the bar, maybe the bar only starts to swipe down when the mouse it at the edge of the screen?
+  - [ ] Change icon set
+  - [ ] Investigate plugins (ex. ai usage, cursors, etc.) maybe look online for recommended plusing. https://noctalia.dev/plugins
 - [ ] Review [TheBlackDon - Herdr Config](https://github.com/theblack-don/don-layout)
 
 ## Bootstrap and installation
 
+- [x] Test [nixos-anywhere](https://github.com/nix-community/nixos-anywhere) in a disposable QEMU VM before installing on physical hardware.
+  - [x] Verify the target host and virtual disk before erasing it. Install over SSH using the existing Disko layout.
+  - [x] Provision LUKS and account credentials without storing secrets in Git or the Nix store.
+  - [x] Unlock the VM from its console after reboot and verify login and sudo.
+  - [x] Enable key-only SSH for the VM and verify access after reboot. Keep SSH disabled by default on workstations.
+  - [x] Test a remote `nixos-rebuild` update and rollback over SSH. Verify that user data survives both.
+- [x] Support restricted initrd SSH unlock for encrypted servers.
+- [x] Verify signed Nix store transfers without granting the deployment user daemon trust.
 - [ ] Add an optional `just bootstrap` for the regular user after first login.
 - [ ] Apply dotfiles with mise from the existing `config/dotfiles/` directory. Verify that repeated runs preserve local changes.
 - [ ] Keep SSH and GitHub authentication separate from installation.
 
+### Phase 7 — Production readiness
+
+Keep physical machines running their current systems during this phase. Do not reboot into an installer, format disks or install NixOS on physical hardware.
+
+- [ ] Review the local and remote installers for target identification, disk selection, erase confirmation and safe cancellation.
+- [ ] Check `kamigawa` from Arch Linux for kexec support, UEFI boot, network connectivity and stable disk IDs. Record any blockers and the minimal USB fallback.
+- [ ] Review SSH keys, LUKS unlock and recovery procedures. Verify backups and console access before scheduling a migration.
+- [ ] Finalize the minimal ISO and nixos-anywhere guides for workstations, remote VMs and physical servers.
+- [ ] Verify `kamigawa`'s hardware and disk configuration, then evaluate and build the full workstation configuration without activating it.
+- [ ] Run `just validate` from `nixconfig/`, review the deployment changes for secrets and unrelated edits, and commit the reviewed changes.
+
 ## Someday
 
-- [ ] Evaluate nixos-anywhere if remote installations become common.
 - [ ] Revisit TPM-based unlocking if interactive reboots become inconvenient.
 
 ## Inspiration
