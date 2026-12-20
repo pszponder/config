@@ -9,7 +9,7 @@
 
 ## Noctalia colors
 
-Press **Super+Alt+W** to open Noctalia's wallpaper picker. The Catppuccin and Gruvbox favorites apply their matching wallpaper, palette, and light or dark mode together. **Super+Alt+R** advances to the next wallpaper.
+Press **Super+Alt+W** to open Noctalia's wallpaper picker. The Catppuccin, Gruvbox, and Tokyo Night favorites apply their matching wallpaper, palette, and light or dark mode together. **Super+Alt+R** advances to the next wallpaper.
 
 To add another preset, put the image in `~/Pictures/wallpapers`, select it in the picker, and set the desired palette and mode with the picker's Theme and Colors controls. Star the active image to save those settings with it. See [Noctalia wallpaper favorites](https://docs.noctalia.dev/noctalia/v5.8.0/desktop/wallpaper/#favorites).
 

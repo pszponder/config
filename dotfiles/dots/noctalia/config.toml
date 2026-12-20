@@ -101,6 +101,18 @@ theme_mode = "dark"
 palette_source = "builtin"
 builtin_palette = "Gruvbox"
 
+[[wallpaper.favorite]]
+path = "~/Pictures/wallpapers/tokyo-day.jpeg"
+theme_mode = "light"
+palette_source = "builtin"
+builtin_palette = "Tokyo-Night"
+
+[[wallpaper.favorite]]
+path = "~/Pictures/wallpapers/tokyo-night.jpeg"
+theme_mode = "dark"
+palette_source = "builtin"
+builtin_palette = "Tokyo-Night"
+
 [shell]
 font_family = "CaskaydiaCove Nerd Font"
 
