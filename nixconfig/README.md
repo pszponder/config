@@ -10,6 +10,10 @@ Follow the [minimal USB installation guide](docs/install.md) to connect to the n
 
 **A fresh install erases the entire selected disk.** Back up your data first. For an existing installation, see [Updating an installed system](#updating-an-installed-system).
 
+## Install remotely
+
+Follow the [remote installation guide](docs/install-remote.md) to inspect a Linux machine, boot a temporary installer or use a minimal ISO, and install with nixos-anywhere. The controller builds the selected host before disk erasure.
+
 ## First boot
 
 Enter the LUKS passphrase to unlock the disk. **Anyone who unlocks it enters the desktop automatically as `piotr`.** Follow the [first boot guide](docs/first-boot.md) to verify encryption, review the saved configuration and change login settings.
@@ -39,7 +43,7 @@ Edit the relevant [configuration files](#configuration-reference) and add any ne
 | `just update`   | Refresh the locked inputs. Review the diff and rebuild to apply updates. |
 | `just upgrade`  | Refresh the locked inputs, then prompt to activate as the boot default.  |
 
-Build and activation recipes default to the local hostname. Pass a name to select another configuration. Activation always affects the local machine.
+The commands above activate on the local machine, even when you pass another hostname. To manage a remote NixOS system over SSH, follow [remote maintenance](docs/maintenance.md#update-a-remote-machine). Start with `just diff-remote HOST`.
 
 See [maintenance and recovery](docs/maintenance.md) for the full update and rollback procedure.
 
@@ -56,7 +60,8 @@ Start with [kamigawa](hosts/kamigawa/default.nix) or [tpx1](hosts/tpx1/default.n
 | To change… | Start here |
 | --- | --- |
 | Host discovery and package sources | [flake.nix](flake.nix) selects nixos-unstable. [flake.lock](flake.lock) pins the revisions. |
-| Settings shared by both hosts | [workstation.nix](profiles/workstation.nix) selects the latest kernel package set, NetworkManager, PipeWire and the Denver time zone. |
+| Shared configuration | [common.nix](profiles/common.nix) defines shared boot, storage and account settings. [server.nix](profiles/server.nix) adds headless administration with SSH keys. |
+| Settings shared by both workstations | [workstation.nix](profiles/workstation.nix) selects the latest kernel package set, NetworkManager, PipeWire and the Denver time zone. |
 | Boot disk and encryption | [disk.nix](modules/disk.nix) defines the layout. Each host’s generated `disk.nix` selects the physical drive. |
 | User permissions | [piotr.nix](users/piotr.nix) grants access to sudo and NetworkManager. |
 | Applications | [Command-line tools](modules/packages.nix), [desktop packages](modules/desktop-packages.nix), [browser policies](modules/browsers) and [Chrome web apps](modules/webapps/default.nix) are shared. |
@@ -68,6 +73,7 @@ Start with [kamigawa](hosts/kamigawa/default.nix) or [tpx1](hosts/tpx1/default.n
 | Guide | Use it to |
 | --- | --- |
 | [USB installation](docs/install.md) | Install from a minimal NixOS USB. |
+| [Server storage and access](docs/server-access.md) | Choose console or SSH unlock, configure key-only administration and sign updates. |
 | [First boot](docs/first-boot.md) | Check storage, passwords and the saved checkout. |
 | [Maintenance and recovery](docs/maintenance.md) | Update dependencies, rebuild and roll back. |
 | [Reading Nix](docs/reading-nix.md) | Follow a configuration from the flake to the desktop. |

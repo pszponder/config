@@ -17,6 +17,26 @@ default:
 bootstrap-hardware host disk:
     bash scripts/bootstrap-hardware.sh "$1" "$2"
 
+# Show OS, UEFI, kexec and disk IDs without changing the target
+inspect-remote host target:
+    bash scripts/remote.sh inspect "$1" "$2"
+
+# Reboot compatible Linux into a temporary NixOS installer (interrupts service)
+boot-remote host target:
+    bash scripts/remote.sh boot "$1" "$2"
+
+# Generate local hardware files from a live installer without formatting
+prepare-remote host target disk:
+    bash scripts/remote.sh prepare "$1" "$2" "$3"
+
+# Build and install onto the configured disk (erases data after confirmation)
+install-remote host target:
+    bash scripts/remote.sh install "$1" "$2"
+
+# Reboot a completed installation from the live environment
+reboot-remote host target:
+    bash scripts/remote.sh reboot "$1" "$2"
+
 # Exercise encrypted boot on a disposable UEFI VM (requires KVM)
 test-disk:
     nix build -L --no-link .#checks.x86_64-linux.disk

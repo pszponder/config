@@ -65,6 +65,17 @@
       # with "inherit hosts" meaning "hosts = hosts" and likewise for the others.
       checks.x86_64-linux = import ./tests { inherit inputs hosts mkHost; };
 
+      # Build from the same Git-visible inputs as a regular local rebuild.
+      packages.x86_64-linux = {
+        remote-installer = import ./scripts/installer.nix { inherit inputs; };
+      }
+      // nixpkgs.lib.mapAttrs' (
+        name: machine:
+        nixpkgs.lib.nameValuePair "install-${name}" (
+          import ./scripts/remote-build.nix { inherit inputs machine name; }
+        )
+      ) inputs.self.nixosConfigurations;
+
       # genAttrs makes one entry per ready host. For example, a ready tpx1
       # becomes nixosConfigurations.tpx1, selected with .#tpx1 when rebuilding.
       nixosConfigurations = nixpkgs.lib.genAttrs (builtins.filter ready hosts) (

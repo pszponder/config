@@ -1,4 +1,4 @@
-# Add a workstation
+# Add a host
 
 The installer lists host templates. The flake exposes a buildable system once Git sees the template and both generated files. This example uses `sora` as the new hostname.
 
@@ -11,18 +11,31 @@ mkdir hosts/sora && cp hosts/kamigawa/default.nix hosts/sora/default.nix
 cat hosts/sora/default.nix
 ```
 
-Choose its desktop and optional features. The templates assume a fresh 26.11 installation. Keep the original `system.stateVersion` when adopting an existing system.
+For a workstation, choose its desktop and optional features. The templates assume a fresh 26.11 installation. Keep the original `system.stateVersion` when adopting an existing system.
 
 Compare [kamigawa](../hosts/kamigawa/default.nix) with [tpx1](../hosts/tpx1/default.nix) for optional imports. The directory name supplies the hostname.
 
+For a headless server, replace the copied template with the following and place your SSH **public** key in `hosts/sora/admin.pub`. Add that file to Git alongside the template. Keep the private key on your administration machine.
+
+```nix
+{
+  imports = [ ../../profiles/server.nix ];
+  users.users.piotr.openssh.authorizedKeys.keyFiles = [ ./admin.pub ];
+  system.stateVersion = "26.11";
+}
+```
+
+Both profiles require UEFI. Servers default to console-unlocked LUKS2. See [server storage and access](server-access.md) to configure SSH unlock, plain disks or signed updates. The server allows SSH as `piotr` on TCP port 22. The USB installer sets the initial sudo password. For controller-driven provisioning, follow the [remote installation guide](install-remote.md).
+
 ```sh
 git add hosts/sora/default.nix
+if test -f hosts/sora/admin.pub; then git add hosts/sora/admin.pub; fi
 git diff --cached -- hosts/sora
 just validate
 git ls-files hosts/sora
 ```
 
-Expect only `hosts/sora/default.nix` at this stage. Commit the reviewed template before installing. The installer clones committed files and requires a clean local checkout.
+Expect `default.nix` and, for the server example, `admin.pub` at this stage. Commit the reviewed template before installing. The installer clones committed files and requires a clean local checkout.
 
 ## 2. Choose how to generate hardware files
 
