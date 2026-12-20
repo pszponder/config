@@ -7,6 +7,14 @@
 - **Container shells.** Run `dsh` to pick a running Podman or Docker container with fzf. Canceling or finding no containers opens a new local shell. Run `exit` to return to the previous shell.
 - **Bat.** The Linux profile installs Bat through mise. Bootstrap builds the theme cache after installation. On any profile, `mise dot apply` rebuilds the cache when the theme is present and `bat` or `batcat` is available. Run it after editing the theme.
 
+## Noctalia colors
+
+Choose a palette in Noctalia Settings. The [template list](../dots/noctalia/config.toml) connects Ghostty, btop, Luciole, Umbriel, Firefox, VS Code, Atuin and LazyVim. Bat and Delta use the terminal's ANSI colors. The wallpaper hook selects Latte or Mocha only for the built-in Catppuccin palette.
+
+On a new desktop, install the VS Code extension with `code --install-extension noctalia.noctaliatheme@0.0.5`. The community template writes to that version's extension directory. After linking the dotfiles, run `noctalia msg config-reload` and `noctalia msg templates-apply`. The first run downloads the VS Code and Pywalfox templates.
+
+The NixOS Firefox policy installs Pywalfox. Restart Firefox after applying the policy and templates so the extension can connect to Noctalia. Reopen Neovim to read the generated palette. If VS Code still shows the previous colors, run **Developer: Reload Window**.
+
 ## System updates
 
 Run `update` or its shell alias `up`. On NixOS, the command refreshes `flake.lock` in `~/repos/github/pszponder/config/nixconfig` and then asks before rebuilding and activating the configuration named after the local hostname. If you decline, the lock file stays updated.
