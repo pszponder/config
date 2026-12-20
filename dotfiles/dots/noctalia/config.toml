@@ -70,6 +70,10 @@ community_ids = ["pywalfox"]
 input_path = "templates/atuin.toml"
 output_path = "$XDG_CONFIG_HOME/atuin/themes/noctalia.toml"
 
+[theme.templates.user.nvim]
+input_path = "templates/nvim.json"
+output_path = "$XDG_CONFIG_HOME/nvim-lazyvim/noctalia.json"
+
 [hooks]
 started = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpaper.sh"'
 theme_mode_changed = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpaper.sh"'
