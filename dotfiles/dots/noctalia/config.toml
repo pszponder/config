@@ -62,7 +62,11 @@ sync_color_scheme = true
 
 [theme.templates]
 enable_builtin_templates = true
-builtin_ids = ["luciole", "umbriel"]
+builtin_ids = ["btop", "ghostty", "luciole", "umbriel"]
+
+[theme.templates.user.atuin]
+input_path = "templates/atuin.toml"
+output_path = "$XDG_CONFIG_HOME/atuin/themes/noctalia.toml"
 
 [hooks]
 started = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpaper.sh"'

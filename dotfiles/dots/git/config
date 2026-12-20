@@ -86,14 +86,13 @@
     autoStash = true # auto stash before merge
     # tool = default-mergetool # use 'git mergetool' to resolve conflicts
 
-[include]
-    path = ../delta/themes/catppuccin.gitconfig
-
 [delta]
-    features = catppuccin-mocha
-    dark = true
+    syntax-theme = ansi
+    minus-style = red normal
+    plus-style = green normal
+    minus-emph-style = bold red normal
+    plus-emph-style = bold green normal
     hyperlinks = true # enable hyperlinks
-    # syntax-theme = Dracula
     line-numbers = true # show line numbers
     side-by-side = true # show diffs side-by-side
     navigate = true # allow navigating between hunks
