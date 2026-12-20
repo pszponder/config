@@ -14,5 +14,5 @@ head -c24 /dev/urandom | base64 >"$work/password"
 	printf 'ERASE probe %s\n' "$disk"
 	cat "$work/luks" "$work/luks" "$work/password" "$work/password"
 } | just install-remote probe "$target"
-ssh -F /dev/null -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$work/nixconfig-probe/known_hosts" -o HostKeyAlias=nixos-installer-probe -i "$work/nixconfig-probe/admin" -p "$REMOTE_PORT" "$target" 'test ! -e /run/nixconfig/disk.key && test -e /mnt/etc/NIXOS'
+ssh -F /dev/null -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$XDG_RUNTIME_DIR/nixconfig-probe/known_hosts" -o HostKeyAlias=nixos-installer-probe -i "$XDG_RUNTIME_DIR/nixconfig-probe/admin" -p "$REMOTE_PORT" "$target" 'test ! -e /run/nixconfig/disk.key && test -e /mnt/etc/NIXOS'
 printf "REBOOT probe %s\n" "$target" | just reboot-remote probe "$target"

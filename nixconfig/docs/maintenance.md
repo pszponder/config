@@ -56,6 +56,8 @@ The shortcut `just upgrade` updates all inputs and prompts to switch. Use the se
 
 Use `just history` to inspect system generations and `just gc-roots` to see what keeps builds alive, including a build’s `result` link.
 
+The systemd-boot menu keeps up to five generations. Older retained profiles can still exist in the Nix store. Weekly store optimization is scheduled for Tuesday at 03:45 local time to deduplicate identical files.
+
 `just gc-preview` and `just gc` default to the same 30-day cutoff as [weekly garbage collection](../modules/maintenance.nix). For a one-time seven-day cutoff, run `just gc-preview 7d` first, then `just gc 7d` to confirm cleanup. This can prune generations across multiple profiles and reclaim unreferenced store paths. You lose the option to roll back to deleted generations.
 
 ## Update a remote machine

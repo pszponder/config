@@ -13,3 +13,19 @@ devenv.local.yaml
 # pre-commit
 .pre-commit-config.yaml
 *.local.toml
+
+# Local credentials and private keys. Keep public certificates and .pub files.
+.env
+.env.*
+!.env.example
+*.key
+*.sec
+*.p12
+*.pfx
+*.agekey
+id_rsa
+id_ed25519
+id_ecdsa
+ssh_host_*_key
+/nixconfig/secrets-local/
+/nixconfig/hosts/*/secrets-local/

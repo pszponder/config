@@ -38,11 +38,11 @@
     # the text comparisons in the script independent of the desktop language.
     path = [ pkgs.cups ];
     environment.LC_ALL = "C";
-    # Run the setup script once and retry a minute later if it fails.
+    # Run the setup script once and retry 30 minutes later if it fails.
     serviceConfig = {
       Type = "oneshot";
       Restart = "on-failure";
-      RestartSec = "1min";
+      RestartSec = "30min";
     };
     script = ''
       printer=HL-L2350DW-2

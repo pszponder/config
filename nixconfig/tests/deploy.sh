@@ -2,6 +2,7 @@
 set -euo pipefail
 umask 077
 work=$(mktemp -d /tmp/deploy-test.XXXXXXXX)
+runtime=
 vm=
 cleanup() {
 	if [[ -n $vm ]]; then
@@ -9,9 +10,11 @@ cleanup() {
 		wait "$vm" || true
 	fi
 	rm -rf "$work"
+	if [[ -n $runtime ]]; then rm -rf "$runtime"; fi
 }
 trap cleanup EXIT
-export XDG_RUNTIME_DIR=$work REMOTE_PORT=$((20000 + RANDOM)) REMOTE_IDENTITY=$work/key REMOTE_KNOWN_HOSTS=$work/known_hosts
+runtime=$(mktemp -d "${XDG_RUNTIME_DIR:?}/nixconfig-test.XXXXXXXX")
+export XDG_RUNTIME_DIR=$runtime REMOTE_PORT=$((20000 + RANDOM)) REMOTE_IDENTITY=$work/key REMOTE_KNOWN_HOSTS=$work/known_hosts
 ssh-keygen -q -t ed25519 -N '' -f "$work/key"
 # Start a Linux guest with kexec-tools and the controller's public key.
 nix build --impure --out-link "$work/live" --expr 'import ./tests/live.nix { inherit (builtins.getFlake (toString ./.)) inputs; }'

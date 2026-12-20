@@ -17,6 +17,7 @@ let
     }).config;
   live = guest [
     (nixpkgs + "/nixos/modules/installer/netboot/netboot-minimal.nix")
+    ../scripts/netboot.nix
     ({ lib, ... }: {
       boot.kernelModules = [ "qemu_fw_cfg" ];
       services.openssh = {

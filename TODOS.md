@@ -27,6 +27,40 @@
   - [ ] Use AI to review third-party flakes for security issues before adopting them.
   - [ ] Explore Firefox CSS for a minimal layout with a toggle to auto-hide the address bar.
 
+### NixOS security review (2026-12-20)
+
+Betterleaks found no leaks in the locally available Git history for `nixconfig/`. Both [devenv hooks](devenv.nix) were installed for staged changes and pushed history. The cache verification keys, printer certificate and SSH fixture key are public. The fixed VM passphrase is test-only. The review found no production credentials requiring rotation.
+
+#### Phase 1 — Immediate security and reliability
+
+- [ ] **High** — Remove permanent [libvirtd membership](nixconfig/modules/virtualisation.nix) for `piotr`. Polkit grants system VM management without authentication, giving applications in the automatic desktop session root-equivalent privileges. Verify that system VM management prompts for authentication or use session VMs.
+- [x] **Medium** — Move the [remote installer's](nixconfig/scripts/remote.sh) plaintext LUKS key, account hash, private keys and any images containing them out of disk-backed `/tmp`. Verify private memory-backed storage, available space and cleanup on failure.
+- [ ] Before publishing, decide whether to keep the [disk serial number](nixconfig/hosts/tpx1/disk.nix) and [printer network details](nixconfig/modules/printing/default.nix) public. Preserve stable disk selection and review generated hardware files before staging.
+- [x] Add targeted [ignore rules](.gitignore) for local credentials, private keys and signing keys. Keep public keys and certificates trackable.
+- [x] Extend [security checks](nixconfig/tests/security.nix) to cover passwordless sudo rules, automatic login only with console LUKS, loopback trust and the workstation Podman DNS exception.
+- [ ] Add a libvirt privilege regression check when changing VM authorization.
+- [x] Limit systemd-boot to five generations on the 1 GiB EFI partition.
+- [ ] Verify boot menu rollback after activation.
+- [x] Schedule weekly Nix store optimization alongside [garbage collection](nixconfig/modules/maintenance.nix).
+- [x] Increase the [printer setup](nixconfig/modules/printing/default.nix) retry interval to 30 minutes.
+- [ ] Check printer certificate expiry before renewal is due.
+
+#### Phase 2 — Authentication and supply-chain hardening
+
+- [ ] **Medium** — Revisit the [local installer's](nixconfig/install.sh) shared initial LUKS and account password. Offer separate credentials as the remote installer does. Document how this affects automatic login, keyring unlock and password changes.
+- [ ] **Medium** — Replace the [remote bootstrap command](nixconfig/docs/install.md) that runs mutable `main` as root and fetches it again. Verify one reviewed revision and run the installer from that checkout.
+- [ ] **Medium** — Replace the [greetd patch](nixconfig/modules/noctalia/greeter.nix) targeting a generic `false` argument with a contextual patch while waiting for upstream support. Review the [nixos-anywhere SSH patch](nixconfig/scripts/anywhere.nix) for similar upgrade risks.
+- [ ] Test automatic login, missing or expired boot credentials, keyring access and interactive authentication after logout in a disposable VM.
+- [ ] Review system-wide trust in third-party caches. Centralize URLs and public keys shared by [base.nix](nixconfig/modules/base.nix) and [install.sh](nixconfig/install.sh). Document key verification and rotation.
+
+#### Phase 3 — Longer-term improvements
+
+- [ ] **Medium** — Evaluate Secure Boot with signed kernel and initrd images for `tpx1`. The unencrypted boot partition leaves the unlock prompt vulnerable to offline tampering. Test recovery and rollback before rollout.
+- [ ] Separate development tools and optional services from the workstation baseline. Review per-host kernel choices and unfree package permissions.
+- [ ] Automate lockfile update proposals, security checks, builds and closure comparisons. Keep activation manual.
+- [ ] Document and rehearse recovery from LUKS header damage, boot failure, lost SSH access and signing key loss. Test restoring user data from backups.
+- [ ] Measure boot times and closure sizes before changing service defaults or dependency pins.
+
 ## Dotfiles
 
 - [ ] during bootstrap, access a list of repos to clone down?

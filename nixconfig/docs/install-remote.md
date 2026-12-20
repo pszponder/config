@@ -8,6 +8,8 @@ Run these commands from `nixconfig/` on the controller, for example tpx1. The ta
 
 Use a trusted controller with Nix flakes, Just, Bash, OpenSSH, jq, GNU coreutils, tar, cpio and mkpasswd. Keep private keys outside the repository. Confirm the SSH host fingerprint using the target console or provider before accepting it in your SSH client. The commands require key-based login and strict host verification.
 
+The controller needs a private, user-owned `XDG_RUNTIME_DIR` on tmpfs (mode `0700`). Keep enough free space for the kernel and initrd during kexec. The installer checks available space before boot confirmation and removes its temporary workspace on exit. Session keys remain until reboot or manual cleanup.
+
 The following example uses a fictional address. Replace it with Kamigawa's address. Use a hostname, SSH alias or IPv4 address. Connections default to TCP 22. Set `REMOTE_PORT` for another port, `REMOTE_KNOWN_HOSTS` for a separate verified host file, or `REMOTE_IDENTITY` for a dedicated unencrypted temporary client key. For passphrase-protected keys, use your SSH agent.
 
 ```sh

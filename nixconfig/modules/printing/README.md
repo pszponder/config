@@ -36,7 +36,7 @@ These checks confirm the local configuration. An existing queue can still appear
 
 ## Troubleshoot setup
 
-At boot, `setup-brother-printer.service` creates or corrects the queue and sets it as the default. It runs once and can show as inactive after success. If setup fails, systemd retries every minute while CUPS continues running.
+At boot, `setup-brother-printer.service` creates or corrects the queue and sets it as the default. It runs once and can show as inactive after success. If setup fails, systemd retries every 30 minutes while CUPS continues running.
 
 ```sh
 lpstat -t

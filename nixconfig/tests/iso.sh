@@ -6,6 +6,7 @@ role=${2:-server}
 [[ $method == local || $method == remote ]] && [[ $role == server || $role == workstation ]] || exit 2
 work=$(mktemp -d /tmp/iso-test.XXXXXXXX)
 echo "Testing $method $role in $work"
+runtime=
 vm=
 cleanup() {
 	if [[ -n $vm ]]; then
@@ -13,9 +14,14 @@ cleanup() {
 		wait "$vm" || true
 	fi
 	rm -rf "$work"
+	if [[ -n $runtime ]]; then rm -rf "$runtime"; fi
 }
 trap cleanup EXIT
-export REMOTE_PORT=$((20000 + RANDOM)) REMOTE_IDENTITY=$work/key REMOTE_KNOWN_HOSTS=$work/known_hosts XDG_RUNTIME_DIR=$work
+if [[ $method == remote ]]; then
+	runtime=$(mktemp -d "${XDG_RUNTIME_DIR:?}/nixconfig-test.XXXXXXXX")
+	export XDG_RUNTIME_DIR=$runtime
+fi
+export REMOTE_PORT=$((20000 + RANDOM)) REMOTE_IDENTITY=$work/key REMOTE_KNOWN_HOSTS=$work/known_hosts
 ssh-keygen -q -t ed25519 -N '' -f "$work/key"
 nix build --impure --out-link "$work/live" --expr 'import ./tests/iso.nix { inherit (builtins.getFlake (toString ./.)) inputs; }'
 mkdir -p "$work/repo/nixconfig/hosts/probe" "$work/share"

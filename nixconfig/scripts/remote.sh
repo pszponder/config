@@ -12,8 +12,13 @@ target=${3:?Specify user@machine}
 [[ $target =~ ^[a-z_][a-z0-9_-]*@[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || die "Expected user@hostname or user@IPv4."
 port=${REMOTE_PORT:-22}
 [[ $port =~ ^[1-9][0-9]{0,4}$ && $port -le 65535 ]] || die "Invalid SSH port."
-work=$(mktemp -d /tmp/nixos-remote.XXXXXXXX)
-state=${XDG_RUNTIME_DIR:?Set XDG_RUNTIME_DIR}/nixconfig-$host
+# The staged initrd also contains a private host key. Keep the entire
+# workspace on tmpfs, including temporary files created by nixos-anywhere.
+runtime=${XDG_RUNTIME_DIR:?Set XDG_RUNTIME_DIR}
+[[ $runtime == /* && -d $runtime && -O $runtime && $(stat -Lc %a "$runtime") == 700 && $(stat -f -c %T "$runtime") == tmpfs ]] ||
+	die "XDG_RUNTIME_DIR must be a private, user-owned directory on tmpfs (mode 0700)."
+work=$(mktemp -d "$runtime/nixos-remote.XXXXXXXX")
+state=$runtime/nixconfig-$host
 trap 'rm -rf "$work"' EXIT
 options=(BatchMode=yes StrictHostKeyChecking=yes ConnectTimeout=10 ControlPath=none)
 identity=${REMOTE_IDENTITY:-}
@@ -68,6 +73,10 @@ test ! -e /sys/kernel/kexec_loaded || test "$(cat /sys/kernel/kexec_loaded)" = 0
 CHECK
 	[[ ! -e $state ]] || die "Previous session exists at $state. Review it before starting over."
 	nix build --no-write-lock-file --out-link "$work/image" .#remote-installer
+	local required available
+	required=$(du -Lb --total "$work/image/initrd.gz" "$work/image/bzImage" | tail -1 | cut -f1)
+	available=$(df -B1 --output=avail "$work" | tail -1)
+	((available >= required + 1024 * 1024)) || die "Insufficient runtime space for installer images and keys."
 	echo "This will stop the running OS. Ensure backups, wired DHCP and recovery console access."
 	confirm "BOOT $host $target"
 	mkdir "$state" "$work/installer"
@@ -175,7 +184,7 @@ unset secret
 check_disk
 remote 'mkdir -m700 /run/nixconfig' </dev/null
 trap 'remote "rm -f /run/nixconfig/disk.key; rmdir /run/nixconfig" </dev/null || true; rm -rf "$work"' EXIT
-"$build/anywhere/bin/nixos-anywhere" --target-host "$target" "${any_args[@]}" \
+TMPDIR=$work "$build/anywhere/bin/nixos-anywhere" --target-host "$target" "${any_args[@]}" \
 	--phases disko,install --no-substitute-on-destination \
 	--store-paths "$build/disko" "$build/system" "${disk_args[@]}" --extra-files "$work/extra" </dev/null
 remote "nixos-enter --root /mnt --command 'chpasswd -e' && sync && touch /run/nixconfig-installed-$host" <"$work/account"

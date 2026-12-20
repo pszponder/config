@@ -39,7 +39,26 @@ let
             && lib.hasInfix "ForceCommand /bin/systemd-tty-ask-password-agent --query" early.extraConfig
           else
             !early.enable;
-        passwordProtectedSudo = c.security.sudo.enable && c.security.sudo.wheelNeedsPassword;
+        passwordProtectedSudo =
+          c.security.sudo.enable
+          && c.security.sudo.wheelNeedsPassword
+          && !lib.hasInfix "NOPASSWD" c.security.sudo.configFile;
+        consoleAutoLogin =
+          c.services.displayManager.autoLogin.enable
+          -> (!server && c.machine.storage == "console" && root.type == "luks" && root.askPassword);
+        bootMenu = c.boot.loader.systemd-boot.configurationLimit == 5;
+        firewallInterfaces =
+          firewall.trustedInterfaces == [ "lo" ]
+          &&
+            firewall.interfaces == lib.optionalAttrs (!server) {
+              # Podman serves DNS only on its container bridges.
+              "podman+" = {
+                allowedTCPPorts = [ 53 ];
+                allowedUDPPorts = [ 53 ];
+                allowedTCPPortRanges = [ ];
+                allowedUDPPortRanges = [ ];
+              };
+            };
         firewallEnabled =
           firewall.enable
           && firewall.allowedTCPPorts == lib.optional c.machine.remoteAccess 22
