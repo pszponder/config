@@ -58,6 +58,7 @@ smart_auto_hide = true
 builtin = "Catppuccin"
 shell_mode = "follow"
 source = "builtin"
+sync_color_scheme = true
 
 [theme.templates]
 enable_builtin_templates = true
