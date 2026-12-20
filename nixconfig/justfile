@@ -41,6 +41,10 @@ reboot-remote host target:
 test-disk:
     nix build -L --no-link .#checks.x86_64-linux.disk
 
+# Test a disposable UEFI VM with ssh, console or plain storage (requires KVM)
+test-remote storage="ssh":
+    bash tests/remote.sh "$1"
+
 # Format tracked and new files
 fmt:
     git ls-files --cached --others --exclude-standard -z -- {{ nix_files }} | xargs -0 -r nixfmt
