@@ -19,57 +19,52 @@ in
 
   # Add shared command-line tools here. Each list item is a package,
   # so write git without quotes. Nix lists use whitespace between items.
-  environment.systemPackages = with pkgs; [
-    dnsutils
-    git
-    jq
-    less
-    openssh
-    ripgrep
-    util-linux
-    wget
-    atuin
-    bashInteractive
-    bat
-    bash-completion
-    bash-language-server
-    bubblewrap
-    clang-tools
-    llmAgents.claude-code
-    cmake-language-server
-    llmAgents.codex
-    delta
-    devenv
-    direnv
-    eza
-    fd
-    fzf
-    gawk
-    gcc
-    gh
-    llmAgents.herdr
-    llmAgents.herdr-core
-    jujutsu
-    just
-    mise
-    nix-direnv
-    nix-zsh-completions
-    nixd
-    llmAgents.opencode2
-    llmAgents.pi
-    llmAgents.sandbox-runtime
-    starship
-    stow
-    tmux
-    tree-sitter
-    vim
-    zoxide
-    # Installing plugins makes their files available. Your shell startup
-    # configuration determines which ones are loaded.
-    zsh-autosuggestions
-    zsh-completions
-    zsh-fzf-tab
-    zsh-syntax-highlighting
-    zsh-vi-mode
-  ];
+  environment.systemPackages =
+    with pkgs;
+    (import ./cli-tools.nix pkgs)
+    ++ [
+      atuin
+      bashInteractive
+      bat
+      bash-completion
+      bash-language-server
+      bubblewrap
+      clang-tools
+      llmAgents.claude-code
+      cmake-language-server
+      llmAgents.codex
+      delta
+      devenv
+      direnv
+      eza
+      fd
+      fzf
+      gawk
+      gcc
+      gh
+      llmAgents.herdr
+      llmAgents.herdr-core
+      jujutsu
+      just
+      mise
+      nix-direnv
+      nix-zsh-completions
+      nixd
+      llmAgents.opencode2
+      llmAgents.pi
+      llmAgents.sandbox-runtime
+      starship
+      stow
+      tmux
+      tree-sitter
+      vim
+      zoxide
+      # Installing plugins makes their files available. Your shell startup
+      # configuration determines which ones are loaded.
+      zsh-autosuggestions
+      zsh-completions
+      zsh-fzf-tab
+      zsh-syntax-highlighting
+      zsh-vi-mode
+    ];
 }
