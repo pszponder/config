@@ -268,11 +268,9 @@ natural_scroll = true
 "Mod+Ctrl+L" = "window-consume-or-expel-right"
 
 # Window state and layout
-"Mod+T" = { action = "window-toggle-floating", repeat = false }
-"Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
+"Mod+Ctrl+T" = { action = "window-toggle-floating", repeat = false }
 "Mod+P" = { action = "window-toggle-pinned", repeat = false }
 "Mod+M" = { action = "window-cycle-primary-extent", repeat = false }
-"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
 "Mod+Alt+F" = { action = "window-toggle-windowed-fullscreen", repeat = false }
 "Mod+R" = "window-cycle-primary-extent"
@@ -426,6 +424,12 @@ blur = true
 [[window_rule]]
 match.is_focused = false
 opacity = 0.95
+
+# Use amber borders to distinguish floating windows from tiled windows.
+[[window_rule]]
+match.is_floating = true
+border_color_focused = "#E5C07BFF"
+border_color_unfocused = "#B88A42FF"
 
 # Ignore client blur requests for one application and its popups.
 # [[window_rule]]

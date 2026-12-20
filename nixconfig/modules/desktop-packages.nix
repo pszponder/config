@@ -11,6 +11,15 @@ let
   llmAgents = inputs.llm-agents.packages.${system};
 in
 {
+  systemd.user.services.xdg-user-dirs = {
+    description = "Update standard XDG user directories";
+    wantedBy = [ "graphical-session.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.xdg-user-dirs}/bin/xdg-user-dirs-update";
+    };
+  };
+
   # These graphical apps are available on both desktops.
   environment.systemPackages = with pkgs; [
     anomaly-hex
@@ -19,6 +28,7 @@ in
     ghostty
     glib.bin
     xdg-terminal-exec
+    xdg-user-dirs
     xdg-utils
     llmAgents.herdr-app
     libreoffice

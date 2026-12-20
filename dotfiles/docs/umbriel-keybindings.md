@@ -15,7 +15,7 @@ Press **Mod+/** to open Umbriel’s cheatsheet for the active bindings. The shor
 | Mod+Shift+W | Cycle to the next tab |
 | Mod+Ctrl+J / K | Move the active tab later / earlier in the group |
 | Mod+M | Cycle the focused column between half and full width |
-| Mod+Shift+F | Toggle fullscreen |
+| Mod+Ctrl+T | Toggle the focused window between tiled and floating |
 | Mod+Q | Close the focused window |
 
 To stack two side-by-side windows, focus the right window and press **Mod+Ctrl+H**. Both windows are visible in the same column. Press **Mod+W** to show them as tabs, and press it again to restore the visible rows. To pull one tab out above or below its group, focus it and press **Mod+Shift+K** or **Mod+Shift+J**.

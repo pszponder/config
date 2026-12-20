@@ -1,0 +1,4 @@
+{% set home_uri = env.HOME | urlencode_strict | replace(from="%2F", to="/") -%}
+file://{{ home_uri }}/repos repos
+file://{{ home_uri }}/resources resources
+file://{{ home_uri }}/scratch scratch

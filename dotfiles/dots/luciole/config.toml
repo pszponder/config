@@ -1,2 +1,3 @@
 [browser]
+show_hidden = true
 terminal_command = "ghostty"
