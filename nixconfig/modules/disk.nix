@@ -1,8 +1,19 @@
 { inputs, config, ... }:
+let
+  encrypted = config.machine.storage != "plain";
+  root = {
+    type = "filesystem";
+    format = "ext4";
+    mountpoint = "/";
+  };
+in
 {
   # Disko defines the disko.devices options and generates filesystem
   # and boot settings from the layout below.
-  imports = [ inputs.disko.nixosModules.disko ];
+  imports = [
+    inputs.disko.nixosModules.disko
+    ./remote-unlock.nix
+  ];
   # Swap lives in compressed RAM. There is no disk swap for hibernation.
   zramSwap.enable = true;
 
@@ -27,27 +38,27 @@
             mountOptions = [ "umask=0077" ];
           };
         };
-        # Use the remaining space for one encrypted root, including /home and /nix.
+        # Use the remaining space for one root filesystem, including /home and /nix.
         system = {
           size = "100%";
-          type = "8309";
-          content = {
-            # The ext4 filesystem below sits inside this encryption layer.
-            type = "luks";
-            # Disko prompts at installation. The initrd asks again at boot.
-            # config reads the merged NixOS settings. For tpx1 the unlocked
-            # device appears at /dev/mapper/tpx1-crypt.
-            name = "${config.networking.hostName}-crypt";
-            extraFormatArgs = [
-              "--type"
-              "luks2"
-            ];
-            content = {
-              type = "filesystem";
-              format = "ext4";
-              mountpoint = "/";
-            };
-          };
+          type = if encrypted then "8309" else "8300";
+          content =
+            if !encrypted then
+              root
+            else
+              {
+                # The ext4 filesystem below sits inside this encryption layer.
+                type = "luks";
+                # Disko prompts at installation. The initrd asks again at boot.
+                # config reads the merged NixOS settings. For tpx1 the unlocked
+                # device appears at /dev/mapper/tpx1-crypt.
+                name = "${config.networking.hostName}-crypt";
+                extraFormatArgs = [
+                  "--type"
+                  "luks2"
+                ];
+                content = root;
+              };
         };
       };
     };

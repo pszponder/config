@@ -1,0 +1,4 @@
+# Resolve shared installer helpers from the repository root and nixconfig/.
+external-sources=true
+source-path=SCRIPTDIR
+source-path=SCRIPTDIR/..

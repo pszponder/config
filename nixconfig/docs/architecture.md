@@ -1,6 +1,6 @@
 # Architecture
 
-Both workstations share one system profile. Each host chooses its desktop and hardware features. **Start with the smallest scope that needs the change.** A new terminal for both machines belongs in the shared desktop package list. An Umbriel shortcut belongs in the Noctalia module.
+Each host imports either the [workstation](../profiles/workstation.nix) or [server](../profiles/server.nix) profile. Both use the [common profile](../profiles/common.nix) for UEFI boot, storage, Nix settings, maintenance and the administrator account. Select hardware features separately for each physical or virtual machine. **Start with the smallest scope that needs the change.** A new terminal for both machines belongs in the shared desktop package list. An Umbriel shortcut belongs in the Noctalia module.
 
 [Find a file](#where-do-i-make-this-change) · [Extend the configuration](#extend-the-configuration) · [Update a workstation](maintenance.md) · [Choose checks](testing.md) · [Recover](maintenance.md#troubleshooting-and-recovery)
 
@@ -22,9 +22,13 @@ flowchart TD
     T --> C["Kanata and fingerprint support"]
     K --> W["profiles/workstation.nix"]
     T --> W
-    W --> S["Disko layout and encrypted login"]
-    W --> A["Packages, services and maintenance"]
-    W --> U["users/piotr.nix"]
+    W --> S["Desktop login after disk unlock"]
+    W --> P["profiles/common.nix"]
+    R["profiles/server.nix"] --> P
+    R --> SSH["Key-only SSH for piotr"]
+    P --> L["UEFI, Disko and maintenance"]
+    W --> A["Workstation packages and services"]
+    P --> U["users/piotr.nix"]
     F --> Q["tests/default.nix"]
     Q -.-> B["Security settings for every host template"]
     Q -.-> V["Storage VM using modules/disk.nix"]
@@ -48,7 +52,7 @@ The shared [disk module](../modules/disk.nix) describes what goes on that drive.
 | --- | --- | --- |
 | Select a desktop or override a shared default | [kamigawa](../hosts/kamigawa/default.nix) or [tpx1](../hosts/tpx1/default.nix) | One host |
 | Change kernel selection, audio, networking or time zone | [Workstation profile](../profiles/workstation.nix) | Both |
-| Configure fonts, locale or Nix caches | [Base module](../modules/base.nix) | Both |
+| Configure workstation fonts or Nix caches | [Base module](../modules/base.nix) | Both |
 | Install tools, desktop applications or launchers | [CLI packages](../modules/packages.nix), [desktop packages](../modules/desktop-packages.nix), [web apps](../modules/webapps/default.nix) | Both |
 | Change boot appearance or login behavior | [Encrypted login](../modules/encrypted-login.nix) | Hosts with an interactive encrypted root |
 | Change account permissions | [User module](../users/piotr.nix) | Both |
@@ -63,7 +67,7 @@ The shared [disk module](../modules/disk.nix) describes what goes on that drive.
 
 ### Add a package or service
 
-For a shared command, add its package name to the existing list in `modules/packages.nix`. For a service, look for a NixOS module that configures the daemon, its files and startup behavior. Installing the executable alone may leave the service disabled.
+For a command needed on every machine, edit `modules/cli-tools.nix`. Workstation tools live in `modules/packages.nix`. For a service, look for a NixOS module that configures the daemon, its files and startup behavior. Installing the executable alone may leave the service disabled.
 
 For example, to enable the firmware update service on one host, create `modules/firmware.nix` with the following contents.
 
@@ -81,11 +85,11 @@ Follow [GNOME’s entry point](../modules/gnome/default.nix) for a desktop with 
 
 ### Add a host
 
-Follow [Add a workstation](adding-a-host.md) to create a template, generate hardware files and verify the build.
+Follow [Add a host](adding-a-host.md) to create a template, generate hardware files and verify the build.
 
 ## Security decisions to revisit when maintaining hosts
 
 - **Disk and login.** The EFI partition is unencrypted. LUKS2 protects root, including home directories and the Nix store, while the disk is locked. With automatic login enabled, anyone who unlocks the disk can enter Piotr’s desktop. See [passwords and automatic login](first-boot.md#changing-passwords-or-disabling-automatic-login) for independent password changes and the host override.
 - **Credentials.** Keep passwords and private keys out of Nix expressions and repository assets. Referenced files can end up in the Nix store, where local users can read them. The VM passphrase in the disk test is disposable.
 - **Binary caches.** [base.nix](../modules/base.nix) adds Numtide’s cache and its public signing key for prebuilt tools. Review changes to the cache URL and trusted keys together. Verify a replacement key independently before trusting it.
-- **Services.** The security checks expect password-protected sudo, disabled SSH service, no globally opened firewall ports, local printing and rootless Podman. Review the intended exposure before changing these defaults. Keep the [printer certificate renewal instructions](../modules/printing/README.md#renew-the-printer-certificate) with the operational checks.
+- **Services.** Both profiles require password-protected sudo. Servers allow key-only SSH for Piotr on TCP port 22. Workstations default to SSH disabled and no globally opened firewall ports. Checks cover the selected SSH policy, local printing and rootless Podman. Review the intended exposure before changing these defaults. Keep the [printer certificate renewal instructions](../modules/printing/README.md#renew-the-printer-certificate) with the operational checks.

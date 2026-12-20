@@ -1,7 +1,4 @@
-{ lib, pkgs, ... }: {
-  # mkDefault gives this setting lower priority than an ordinary assignment.
-  i18n.defaultLocale = lib.mkDefault "en_US.UTF-8";
-
+{ pkgs, ... }: {
   # with makes names like jetbrains-mono available here as shorthand
   # for pkgs.nerd-fonts.jetbrains-mono.
   fonts.packages = with pkgs.nerd-fonts; [
@@ -13,10 +10,6 @@
 
   # These settings configure Nix itself on the installed machine.
   nix.settings = {
-    experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
     # Keep these caches and signing keys in sync with install.sh.
     extra-substituters = [
       "https://cache.numtide.com"

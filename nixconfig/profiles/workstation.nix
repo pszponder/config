@@ -4,23 +4,20 @@
   # Both hosts share these features. Each host chooses its own desktop.
   # Paths are relative to this file. Importing a directory loads default.nix.
   imports = [
-    ../modules/disk.nix
+    ./common.nix
     ../modules/encrypted-login.nix
     ../modules/base.nix
     ../modules/packages.nix
-    ../modules/maintenance.nix
     ../modules/desktop-packages.nix
     ../modules/browsers
     ../modules/webapps
     ../modules/podman.nix
     ../modules/virtualisation.nix
     ../modules/printing
-    ../users/piotr.nix
   ];
 
+  machine.role = "workstation";
   boot = {
-    loader.systemd-boot.enable = true;
-    loader.efi.canTouchEfiVariables = true;
     # The latest kernel package set comes from the revision in flake.lock.
     kernelPackages = pkgs.linuxPackages_latest;
   };
