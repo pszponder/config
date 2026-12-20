@@ -10,6 +10,12 @@
 
 ## NixOS
 
+- [ ] Use trusted binary caches for as much of each NixOS build as possible.
+  - [ ] Audit cache coverage from a fresh store for `tpx1` and for `kamigawa` once its host configuration is complete. Repeat after lockfile updates and distinguish source compilation from wrapping and system assembly.
+  - [ ] Test the upstream nixpkgs pins for Noctalia, Noctalia Greeter, Umbriel and its portal, and Luciole. Verify exact output paths against Noctalia Cachix and compare closure size before changing the pins.
+  - [ ] Investigate the `librsvg` cache miss and check whether a compatible pin with a cached build resolves it.
+  - [ ] Preserve encrypted-root auto-login while checking for an upstream replacement for the local `greetd` patch. Evaluate publishing the patched output and other custom outputs to a signed cache such as Cachix.
+  - [ ] Review local packaging for Firefox, Neovim, VS Code, Discord, and Obsidian. Use cached outputs where they preserve the configured behavior, and consider publishing the full host closures for repeat installs.
 - [ ] Evaluate [ROM](https://github.com/manic-systems/rom) for NixOS builds, rebuilds and switches.
 - [ ] Configure Firefox.
   - [ ] Restore previous tabs on startup.
