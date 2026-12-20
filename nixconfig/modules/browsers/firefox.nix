@@ -79,6 +79,37 @@
           "browser.crashReports.unsubmittedCheck.enabled" = false;
 
           # Peskyfox
+          # Firefox 162's vertical-tabs layout. Keep saved profile layouts editable.
+          "browser.uiCustomization.state" = builtins.toJSON {
+            currentVersion = 28;
+            newElementCount = 1; # Reserve spring1.
+            placements = {
+              nav-bar = [
+                "sidebar-button"
+                "back-button"
+                "forward-button"
+                "stop-reload-button"
+                "customizableui-special-spring1"
+                "vertical-spacer"
+                "alltabs-button"
+                "urlbar-container"
+                "privatebrowsing-button"
+                "mini-window-button"
+                "screenshot-button"
+                "developer-button"
+                "downloads-button"
+                "reset-pbm-toolbar-button"
+                "unified-extensions-button"
+                "smartwindow-group-tabs-button"
+                "ai-window-toggle"
+                "addon_darkreader_org-browser-action"
+                "_446900e4-71c2-419f-a6a7-df9c091e268b_-browser-action" # Bitwarden
+              ];
+              widget-overflow-fixed-list = [ "fxa-toolbar-menu-button" ];
+              TabsToolbar = [ ];
+              vertical-tabs = [ "tabbrowser-tabs" ];
+            };
+          };
           "extensions.getAddons.showPane" = false;
           "extensions.htmlaboutaddons.recommendations.enabled" = false;
           "browser.discovery.enabled" = false;
