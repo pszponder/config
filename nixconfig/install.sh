@@ -29,10 +29,19 @@ main() {
 		command -v "$tool" >/dev/null || die "Missing $tool"
 	done
 	export NIX_CONFIG="${NIX_CONFIG:-}
-extra-experimental-features = nix-command flakes
+extra-experimental-features = nix-command flakes"
+	# A local checkout may use a prepopulated, signed file cache on offline media.
+	if [[ $1 == local && -n ${NIXOS_INSTALL_CACHE:-} ]]; then
+		[[ $NIXOS_INSTALL_CACHE =~ ^/[a-zA-Z0-9_./-]+$ && -f $NIXOS_INSTALL_CACHE/nix-cache-info ]] || die "Invalid local binary cache."
+		export NIX_CONFIG="$NIX_CONFIG
+always-allow-substitutes = true
+substituters = file://$NIXOS_INSTALL_CACHE"
+	else
+		export NIX_CONFIG="$NIX_CONFIG
 extra-substituters = https://cache.numtide.com https://noctalia.cachix.org
 extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-	curl -fsS --max-time 15 https://cache.nixos.org/nix-cache-info >/dev/null || die "Check network access and system time."
+		curl -fsS --max-time 15 https://cache.nixos.org/nix-cache-info >/dev/null || die "Check network access and system time."
+	fi
 	work=$(mktemp -d)
 	trap 'rm -rf -- "$work"' EXIT
 	if [[ $1 == remote ]]; then
