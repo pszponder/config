@@ -53,6 +53,29 @@ ok: fmt validate
 build host=`hostname`:
     nix build .#nixosConfigurations.{{ quote(host) }}.config.system.build.toplevel --out-link ./result
 
+# Compare the target's active system with a local build without uploading it
+diff-remote host target="":
+    bash scripts/maintain.sh diff "$1" "$2"
+
+# Copy the signed configuration and show planned activation changes
+preview-remote host target="":
+    bash scripts/maintain.sh preview "$1" "$2"
+
+# Temporarily activate the remote configuration, keeping its boot default
+[confirm("Temporarily activate the remote configuration? [y/N]")]
+test-remote-config host target="":
+    bash scripts/maintain.sh test "$1" "$2"
+
+# Activate the configuration remotely and change the boot default
+[confirm("Switch the remote system and its boot default? [y/N]")]
+switch-remote host target="":
+    bash scripts/maintain.sh switch "$1" "$2"
+
+# Activate the remote system profile's previous generation
+[confirm("Roll back the remote system and boot default? [y/N]")]
+rollback-remote host target="":
+    bash scripts/maintain.sh rollback "$1" "$2"
+
 # Build and compare packages with the currently running local system
 diff host=`hostname`: (build host)
     nix store diff-closures /run/current-system ./result
