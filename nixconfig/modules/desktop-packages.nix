@@ -32,6 +32,7 @@ in
     xdg-utils
     llmAgents.herdr-app
     libreoffice
+    loupe
     obsidian
     llmAgents.opencode2-desktop
     # VS Code cannot auto-detect GNOME Keyring under Umbriel.
