@@ -12,6 +12,7 @@
 
 ## Repository
 
+- [ ] root README.md mentions installation of just, doesn't just already get installed through the setup.sh / bootstrap process?
 - [ ] F4 — Test successful SSH key creation with a mock ssh-keygen, including arguments and file permissions.
 - [ ] F5 — Test profile precedence across bootstrap, miserc.toml and the smoke check, including conflicting markers.
 - [ ] F6 — Provide a portable container test image with mise and jq for hosts without Nix-installed tools.

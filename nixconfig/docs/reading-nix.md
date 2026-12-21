@@ -11,7 +11,10 @@ For help deciding where a change belongs or how to roll it out, see [Architectur
 3. The profile imports smaller modules for shared features like packages and printing. Noctalia imports its shell, greeter, compositor and file manager. Following `imports` tells you which machines an edit will affect.
 4. NixOS combines the settings from those modules. For example, the shared desktop package list installs Ghostty and Umbriel launches it with Super+Return on Kamigawa.
 
-A host can appear in the installer before you can build it by name. The flake’s `ready` function also looks for `hardware-configuration.nix` and `disk.nix` in that host’s directory. The first describes the machine’s hardware. The second supplies the device for the [shared disk layout](../modules/disk.nix). See the [installation instructions](install.md) for how these files are created.
+The installer lists host templates. The flake’s `ready` check also requires two [generated files](install.md).
+
+- `hardware-configuration.nix` describes the hardware.
+- `disk.nix` selects the drive for the [shared layout](../modules/disk.nix).
 
 ## Read a module
 
@@ -43,7 +46,13 @@ in
 
 **Add a command to both hosts.** Put a package name such as `htop` on its own line inside the existing list in [packages.nix](../modules/packages.nix). NixOS combines contributions to `environment.systemPackages` from several modules. The desktop apps and web launchers stay in the result.
 
-**Find where a value comes from.** In [encrypted-login.nix](../modules/encrypted-login.nix), `config` gives access to the merged settings. The module reads the disk layout and uses `lib.mkIf` to include automatic login and the boot theme only when the root filesystem meets all three checks. To keep the theme and disable automatic login on one machine, set `services.displayManager.autoLogin.enable = false;` in its host file.
+In [encrypted-login.nix](../modules/encrypted-login.nix), `config` exposes the merged settings. A `lib.mkIf` condition gates automatic login and the boot theme on three root filesystem checks.
+
+To keep the theme but disable automatic login, add this to the host module.
+
+```nix
+services.displayManager.autoLogin.enable = false;
+```
 
 ## Know when code runs
 

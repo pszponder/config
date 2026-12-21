@@ -25,7 +25,7 @@ For a headless server, replace the copied template with the following and place 
 }
 ```
 
-Both profiles require UEFI. Servers default to console-unlocked LUKS2. See [server storage and access](server-access.md) to configure SSH unlock, plain disks or signed updates. The server allows SSH as `piotr` on TCP port 22. The USB installer sets the initial sudo password. For controller-driven provisioning, follow the [remote installation guide](install-remote.md).
+Both profiles require UEFI. Servers default to console-unlocked LUKS2 and SSH on TCP 22 as `piotr`. The USB installer sets the initial sudo password. Review [server options](server-access.md) before [remote provisioning](install-remote.md).
 
 ```sh
 git add hosts/sora/default.nix
@@ -48,7 +48,7 @@ The flake exposes a host for builds once Git can see all three files. Until then
 
 ### Fresh USB installation
 
-Follow the [USB guide](install.md). The direct command fetches `main`, so the template must already be on that branch. For a template on another published branch, use the review method and substitute the branch name in the clone command. Select `sora` from the menu. After installation, [review the staged files](first-boot.md#review-the-saved-configuration).
+Follow the [USB guide](install.md) and select `sora`. The direct installer fetches `main`. For another published branch, use the review method and change the clone command. After installation, [review the staged files](first-boot.md#review-the-saved-configuration).
 
 ### Prepare on the target without formatting
 

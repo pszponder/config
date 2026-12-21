@@ -2,10 +2,14 @@
 
 ## Shell and tools
 
-- **Shell and editor.** Open a new Bash, Zsh, or Fish session to load vi bindings and integrations for mise, Starship, Atuin, and zoxide when those commands are available. The shell sets `NVIM_APPNAME=nvim-lazyvim`. LazyVim downloads plugins on first launch.
-- **Vim.** Mise links files from `dots/vim/` into `~/.vim/`. Vim checks `~/.vimrc` first, then [`~/.vim/vimrc`](../dots/vim/vimrc). The repo config sets four-space indentation, smart-case search, and line numbers. Press Esc twice to clear search highlighting. LazyVim stays the default editor.
-- **Container shells.** Run `dsh` to pick a running Podman or Docker container with fzf. Canceling or finding no containers opens a new local shell. Run `exit` to return to the previous shell.
-- **Bat.** The Linux profile installs Bat through mise. Bootstrap builds the theme cache after installation. On any profile, `mise dot apply` rebuilds the cache when the theme is present and `bat` or `batcat` is available. Run it after editing the theme.
+Open a new Bash, Zsh or Fish session to load vi bindings and available integrations.
+
+| Tool | Behavior |
+| --- | --- |
+| Neovim | `NVIM_APPNAME=nvim-lazyvim` selects LazyVim. First launch downloads plugins. |
+| Vim | `~/.vimrc` takes priority over [~/.vim/vimrc](../dots/vim/vimrc). Press Esc twice to clear search highlighting. |
+| Bat | Bootstrap builds the theme cache. After editing a theme, run `mise dot apply` with `bat` or `batcat` available. |
+| Container shell | `dsh` opens a local shell on cancellation or when no containers are running. Use `exit` to return. |
 
 ## Colors
 
@@ -15,26 +19,55 @@ Noctalia uses its built-in Catppuccin theme. Press Super+Alt+T to switch modes a
 
 ## System updates
 
-Run `update` or its shell alias `up`. On NixOS, the command refreshes `flake.lock` in `~/repos/github/pszponder/config/nixconfig` and then asks before rebuilding and activating the configuration named after the local hostname. If you decline, the lock file stays updated.
+On NixOS, `update` (alias `up`) refreshes the shared flake lock before asking to activate the local host. Declining activation leaves the lock file changed. See [NixOS maintenance](../../nixconfig/docs/maintenance.md).
 
-On other systems, `update` runs [Topgrade](https://github.com/topgrade-rs/topgrade) and forwards any arguments. The mise Linux profile installs Topgrade. On other platforms, install Topgrade and put it on your `PATH`. Run `update --dry-run` to preview the upgrades Topgrade would run.
+Other systems use [Topgrade](https://github.com/topgrade-rs/topgrade). The Linux profile installs it. Preview upgrades with this command on non-NixOS systems only.
+
+```sh
+update --dry-run
+```
 
 ## Nerd Fonts
 
-Bootstrap installs Caskaydia Code, Caskaydia Mono, JetBrains Mono, and Symbols Only for the current user on non-NixOS Linux. Each run checks the [latest stable Nerd Fonts release](https://github.com/ryanoasis/nerd-fonts/releases/latest). It verifies the archive checksums and installs each new release in its own directory under `${XDG_DATA_HOME:-$HOME/.local/share}/fonts`.
+Non-NixOS Linux workstations get Caskaydia Code, Caskaydia Mono, JetBrains Mono and Symbols Only. The installer verifies [release](https://github.com/ryanoasis/nerd-fonts/releases/latest) checksums and stores each version under `${XDG_DATA_HOME:-$HOME/.local/share}/fonts`.
 
-To install the fonts separately from a checkout, run `mise run --skip-tools bootstrap-fonts`. The installer uses Bash, curl, GNU coreutils, jq, tar, and xz. It refreshes the font cache when `fc-cache` is available. On apt-based Linux, `mise bootstrap packages apply` installs curl, xz, and fontconfig. On Fedora, bootstrap installs xz and fontconfig and uses the system’s curl or curl-minimal. Run `mise install jq` to install jq separately.
+To repeat just the font step, ensure Bash, curl, GNU coreutils, jq, tar and xz are available. The installer refreshes the cache when `fc-cache` is present.
+
+```sh
+cd ~/repos/github/pszponder/config
+just dots bootstrap nerdfonts
+```
 
 ## Git and SSH
 
-- **Git and SSH.** To generate missing keys separately, run `mise run bootstrap-ssh` from the checkout. Register `~/.ssh/github/pszponder/personal.pub` with GitHub. The managed Git config automatically selects that key for repos under `~/repos/github/pszponder/`. Run `just remote-ssh` from the repository root to switch this checkout’s origin to SSH once SSH authentication is configured for it. Existing `~/.gitconfig` settings can override the managed Git config. [SSH client setup](ssh-setup.md) · [Git with multiple SSH keys](git-ssh-setup.md)
+Generate missing keys from the repository root. Existing key paths are skipped. Check incomplete pairs before retrying.
 
-  The helper skips existing keys. For a server connection, select the default key with `ssh -i ~/.ssh/default user@host`. To verify GitHub setup from a repo under `~/repos/github/pszponder/`, use these checks.
+```sh
+cd ~/repos/github/pszponder/config
+just dots bootstrap ssh
+cat ~/.ssh/github/pszponder/personal.pub
+```
 
-  ```sh
-  git config --show-origin --get core.sshCommand
-  ssh -T -i ~/.ssh/github/pszponder/personal -o IdentitiesOnly=yes git@github.com
-  ```
+Register only the public key with GitHub. Repositories under `~/repos/github/pszponder/` use this identity. Check for overrides in `~/.gitconfig` and verify the account before changing the remote.
+
+```sh
+git config --show-origin --get core.sshCommand
+ssh -T -i ~/.ssh/github/pszponder/personal -o IdentitiesOnly=yes git@github.com
+```
+
+Once GitHub identifies the expected account, switch this checkout to SSH.
+
+```sh
+just remote-ssh
+```
+
+For a server connection, substitute your username and hostname.
+
+```sh
+ssh -i ~/.ssh/default user@host
+```
+
+[SSH client setup](ssh-setup.md) · [Multiple Git identities](git-ssh-setup.md) · [SSH server setup](ssh-setup-server.md)
 
 ## Personal commands
 
@@ -49,8 +82,16 @@ Mise links [these commands](../dots/bin) into `~/.local/bin`. Keep the checkout 
 | `terminal` | Workstation | Start the preferred terminal with xdg-terminal-exec. |
 | `files` | Noctalia | Pass file or directory arguments to Luciole. |
 
-For an additional identity, try `sshkeygen -t ed25519 -n id_project -A -q`. The default directory is `~/.ssh`. Use `-d` to choose another, `-a` to load the key into a running agent, or omit `-q` to allow copying the public key. Run `sshkeygen -h` for all options. The interactive command refuses occupied paths. The bootstrap SSH task skips existing pairs, including incomplete pairs. Inspect both files before retrying.
+Create an additional identity under `~/.ssh` without loading it into an agent or copying its public key.
+
+```sh
+sshkeygen -t ed25519 -n id_project -A -q
+```
+
+Use `-d` for another directory, `-a` to load the key into an agent, or omit `-q` for clipboard support. Run `sshkeygen -h` for all options.
 
 ## Shell startup order
 
-Bash and Zsh read [env.sh](../dots/shell/env.sh) before the interactive check. Interactive shells then load tool integrations, shared aliases, optional eza and bat aliases, and [functions.sh](../dots/shell/functions.sh). Fish sets its environment in [config.fish](../dots/fish/config.fish), reads the shared alias definitions and uses native functions. When changing an exported default, check both env.sh and config.fish. All three use [fzf.opts](../dots/shell/fzf.opts).
+- Bash and Zsh read [env.sh](../dots/shell/env.sh) before checking for an interactive session. Interactive sessions load mise, then [functions.sh](../dots/shell/functions.sh) and its aliases.
+- Fish sets defaults in [config.fish](../dots/fish/config.fish) and imports the shared aliases as Fish aliases or abbreviations.
+- All three use [fzf.opts](../dots/shell/fzf.opts). When changing environment variables, check both startup paths.

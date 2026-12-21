@@ -1,32 +1,36 @@
 # Repository Git hooks
 
-### Betterleaks Git hooks
+Betterleaks scans staged changes before commits and history before pushes. Choose one setup from the repository root.
 
-The hooks scan staged changes before commits and history before pushes. Use the setup command for your development environment.
-
-#### Nix with devenv
-
-From the repository root, start the development shell.
+## Development shell
 
 ```sh
 devenv shell
 ```
 
-Entering the shell installs both Git hooks and provides Betterleaks through Nix. See [the README](../README.md) for the development setup.
+This installs the hooks and supplies Betterleaks. If you previously used standalone hooks, [check their links](#switch-or-remove-hooks) first.
 
-If you previously installed the standalone hooks, remove their symlinks before starting devenv. If devenv already installed its hooks, prek may have preserved the standalone symlinks as `pre-commit.legacy` and `pre-push.legacy`. Remove those symlinks if they point to this repository's `scripts/check-betterleaks.sh` or its old path under `dotfiles/scripts/`.
+## Standalone hooks
 
-#### Standalone hooks with mise
+Use this option when devenv is unavailable.
 
 ```sh
 just setup-git-hooks
 ```
 
-If `devenv` is on your PATH, the task exits early and directs you to `devenv shell`. Otherwise it installs Betterleaks through mise and adds the standalone hooks. It stops if either hook belongs to another installer or Git uses a custom `core.hooksPath`. To disable the standalone hooks, remove the `pre-commit` and `pre-push` symlinks created by the task from the directory reported at setup.
+The [installer](../scripts/setup-git-hooks.sh) uses mise to install Betterleaks. It stops if devenv is available, another installer owns the hooks or Git uses a custom `core.hooksPath`.
 
-#### Manual scans
+## Switch or remove hooks
 
-Betterleaks is available in the devenv shell and through the mise Linux profile. To scan the history of a Git checkout, run this from its root:
+Inspect the Git hooks directory before removing any links.
+
+```sh
+ls -l "$(git rev-parse --git-path hooks)"
+```
+
+Remove only `pre-commit` and `pre-push` symlinks pointing to this repository’s [standalone hook](../scripts/check-betterleaks.sh) or its former location under `dotfiles/scripts/`. Check for copies with the `.legacy` suffix if prek has already run.
+
+## Manual scans
 
 ```sh
 betterleaks git --redact .

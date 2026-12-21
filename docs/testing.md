@@ -1,8 +1,23 @@
 # Testing changes
 
-Run commands from the repository root in `devenv shell`. Start with the smallest suite covering your change. Before merging, run `just test-all`. On a machine configured from this checkout, follow with `just smoke`.
+From the repository root, enter the [development shell](development.md). Check the host mise version before running profile tests.
 
-Install mise on the host before entering the shell. NixOS supplies it through the system configuration. The portable bootstrap also installs it when missing. Check that `mise bootstrap --help` lists `--prune-dotfiles` (tested with 2026.11.6). If an older development shell shadows the host binary, exit it and start `devenv shell` again. Use `type -a mise` to inspect PATH order.
+```sh
+type -a mise
+mise --version
+mise bootstrap --help | grep -F -- --prune-dotfiles
+```
+
+The last command must print the flag. Version 2026.11.6 works. If an older development shell shadows the host binary, exit and re-enter it.
+
+Before merging, complete [container setup](#container-setup) and run the suite. Run the separate smoke check only on a machine configured from this checkout.
+
+```sh
+just test-all
+just smoke
+```
+
+## Choose a check
 
 | Command | What a pass means |
 | --- | --- |
@@ -16,16 +31,29 @@ Install mise on the host before entering the shell. NixOS supplies it through th
 
 ## Container setup
 
-Install Podman or Docker on the host. The default test uses the local Ubuntu 24.04 image and the Nix store dependencies of mise and jq (both executables must resolve into the Nix store). Fetch the image once if needed.
+Choose one runtime. The default Ubuntu image uses read-only mounts for Nix-installed mise and jq. Pull the image once before testing offline.
+
+**Podman**
 
 ```sh
 podman pull docker.io/library/ubuntu:24.04
 just test-containers
 ```
 
-For Docker, use `docker pull docker.io/library/ubuntu:24.04` and `CONTAINER_ENGINE=docker just test-containers`. To use a local image with its own Bash, GNU utilities, mise and jq, set `TEST_IMAGE` to its name. This skips the Nix store mounts. The image must support an unprivileged user and an executable temporary filesystem.
+**Docker**
 
-The container receives the dotfiles directory and any tool mounts read-only. It writes to temporary storage and exits after the tests. The suite selects only dotfile and relevant hook stages. It does not install distribution packages, launch a desktop or boot NixOS. See [NixOS testing](../nixconfig/docs/testing.md) for VM and installer tests.
+```sh
+docker pull docker.io/library/ubuntu:24.04
+CONTAINER_ENGINE=docker just test-containers
+```
+
+If either tool is outside the Nix store, use a local image containing Bash, GNU utilities, mise and jq. It must support an unprivileged user and executable temporary storage.
+
+```sh
+TEST_IMAGE=my-local-image just test-containers
+```
+
+The checkout is read-only. Tests install dotfiles in temporary homes and skip distribution packages and desktop startup. See [NixOS testing](../nixconfig/docs/testing.md) for VM and installer coverage.
 
 ## Investigating failures
 

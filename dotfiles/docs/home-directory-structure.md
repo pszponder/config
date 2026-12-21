@@ -1,8 +1,12 @@
 # Home directory layout
 
-Bootstrap creates `~/repos/github`, `~/resources`, and `~/scratch`. To run just the directory setup, run `mise run bootstrap-dirs` from the dotfiles checkout. Existing contents stay in place.
+Bootstrap creates the top-level paths below and leaves existing contents intact. To repeat this step from the repository root, use the directory task.
 
-On the NixOS workstations, graphical login creates and registers standard XDG folders such as Documents, Downloads, Music, and Pictures. On other Linux desktops, the desktop session may already handle this. If the folders are missing, install `xdg-user-dirs` with the system package manager and run `xdg-user-dirs-update` as your regular user.
+```sh
+just dots bootstrap dirs
+```
+
+NixOS graphical login also registers the standard XDG folders. On other desktops with missing folders, install `xdg-user-dirs` and run `xdg-user-dirs-update` as your regular user.
 
 ```text
 ~/

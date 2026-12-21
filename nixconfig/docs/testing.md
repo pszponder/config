@@ -24,7 +24,11 @@ The storage VM imports the shared disk module directly. It skips the interactive
 
 ## Security checks
 
-`just validate` evaluates [security settings](../tests/security.nix) for every host. Missing hardware files are replaced with test settings for evaluation only. Checks cover LUKS2, sudo and firewall ports. Workstations default to disabled SSH and require matching firewall settings, local printing and rootless containers. A separate headless server fixture verifies key-only SSH without granting Piotr Nix daemon trust.
+The [security assertions](../tests/security.nix) run during `just validate`. Incomplete hosts use test hardware.
+
+- All hosts — storage layout, sudo and firewall ports.
+- Workstations — SSH policy, local printing and rootless containers.
+- Server fixtures — key-only SSH without Nix daemon trust for Piotr.
 
 ## Test the storage layout
 
@@ -46,23 +50,36 @@ If both lines appear, run the [storage test](../tests/disk.nix).
 just test-disk && echo 'Storage check passed'
 ```
 
-Expect `Storage check passed` on success. Nix may reuse a cached result. Disko installs a minimal system on a disposable virtual disk, boots it via UEFI, enters a VM-only passphrase, checks the mounts and zram, and switches generations. It uses the shared disk module and a shared Nix store. The test works before any host has generated files.
+Nix may reuse a cached result. The VM tests UEFI boot, LUKS unlock, mounts, zram and persistence after switching generations. It uses a disposable disk and shared Nix store. No host hardware files are required.
 
 ## Test remote installation
 
-Run `just test-remote` from `nixconfig/` on x86_64 Linux with KVM, QEMU, OpenSSH, `mkpasswd` and `nixos-rebuild`. Allow 6 GiB of guest RAM and space for a sparse 12 GiB disk under `/tmp`.
+Requires x86_64 Linux, KVM, QEMU, OpenSSH, mkpasswd and nixos-rebuild. Allow 6 GiB of guest RAM and a sparse 12 GiB disk under `/tmp`.
 
-The [test runner](../tests/remote.sh) boots a minimal NixOS installer with a temporary SSH key and checks the virtual disk serial before running nixos-anywhere. The [VM configurations](../tests/remote.nix) use the locked Nixpkgs and install the server profile with the shared Disko layout. SSH listens through a loopback forward. The guest has no outbound internet access.
+Each command starts with a blank virtual disk. Choose the mode you changed.
 
-Run `just test-remote ssh` (the default) to verify that initrd SSH rejects the admin key and accepts the unlock key with a pinned host key, `just test-remote console` for serial LUKS unlock or `just test-remote plain` for unencrypted ext4. Each run starts from a blank virtual disk.
+```sh
+just test-remote ssh      # Default. Reject the admin key and verify the unlock key.
+just test-remote console  # Unlock LUKS over the serial console.
+just test-remote plain    # Boot unencrypted ext4.
+```
 
-The test checks the account password through sudo, verifies storage, rejects an unsigned update and imports a signed closure with the [copy helper](../scripts/copy-signed.sh). A persistent file must survive both switch and rollback. Credentials, the signing cache and the virtual disk are temporary. The test skips kexec and does not change workstation SSH settings.
+The [runner](../tests/remote.sh) checks the disk serial before installing the [server fixture](../tests/remote.nix). SSH uses loopback. The guest has no outbound network access.
+
+Expect sudo and storage checks, rejection of unsigned updates, [signed transfer](../scripts/copy-signed.sh) and persistence across switch and rollback. This test skips kexec.
 
 ## Test the remote commands
 
-Run `just test-deploy` on x86_64 Linux with KVM and at least 7 GiB of guest RAM. The [deployment test](../tests/deploy.sh) starts a Linux VM with kexec-tools, boots the pinned installer with a new SSH identity, prepares hardware files in a temporary checkout and tests overwrite refusal and cancellation. It then installs a server, reboots, unlocks LUKS and verifies SSH and sudo. The source guest runs NixOS. This test does not exercise a specific Arch kernel or physical firmware.
+Requires x86_64 Linux, KVM and 7 GiB of guest RAM.
 
-The [maintenance test](../tests/maintain.sh) runs in the same guest after installation. It rejects a mismatched hostname, compares generations, previews a signed update and tests it without changing the boot default. It then switches and rolls back with the signing key unavailable, verifying the running version, system profile and persistent file.
+```sh
+just test-deploy
+```
+
+1. The [deployment test](../tests/deploy.sh) starts a NixOS VM and boots the installer with kexec. It verifies overwrite refusal and cancellation, installs a server, reboots and checks LUKS, SSH and sudo.
+2. The [maintenance test](../tests/maintain.sh) rejects a mismatched hostname, previews a signed update and verifies temporary activation. It switches and rolls back without the signing key, checking persistent data.
+
+Physical firmware and other distributions’ kernels require separate testing.
 
 ## Test the full installer
 
@@ -75,9 +92,16 @@ just test-iso remote server
 just test-iso remote workstation
 ```
 
-The [runner](../tests/iso.sh) boots a [minimal UEFI ISO](../tests/iso.nix) with a temporary SSH key, serial console and read-only file share. The VM has no outbound network access. Both paths reject a mounted control disk, install to the target by stable ID and check the control disk checksum before booting without the ISO. After console unlock, the test checks LUKS2 and sudo. The [workstation fixture](../tests/iso-host.nix) tests automatic login, Umbriel and Noctalia with SSH enabled for inspection and large application bundles omitted. The server check expects no graphical login.
+The [runner](../tests/iso.sh) boots a [UEFI ISO](../tests/iso.nix) with a read-only share and no outbound network. Both paths reject a mounted control disk, verify its checksum and boot the target without the ISO.
 
-The [local test](../tests/iso-local.sh) drives the interactive installer from a clean checkout using a temporary signed cache. It cancels once, verifies the target is still blank and then installs. It checks that the source stays clean and the installed checkout has both generated files staged. The remote test runs `just prepare-remote` and `just install-remote` against the ISO. Run `just test-deploy` separately for the kexec path.
+| Scenario | Expected behavior |
+| --- | --- |
+| [Local](../tests/iso-local.sh) | A cancelled run leaves the disk blank. Installation uses a signed cache. The source stays clean and the installed checkout has both generated files staged. |
+| Remote | The controller prepares and installs against the ISO. Test kexec separately with `just test-deploy`. |
+| [Workstation](../tests/iso-host.nix) | Automatic login, Umbriel and Noctalia. SSH is enabled for inspection. Large application bundles are omitted. |
+| Server | No graphical login. |
+
+Both roles check LUKS2 and sudo after console unlock.
 
 ### Manual test with a stock ISO
 

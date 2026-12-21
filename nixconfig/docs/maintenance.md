@@ -6,59 +6,73 @@ For local changes, run these commands on the workstation you intend to change. F
 cd ~/repos/github/pszponder/config
 devenv shell
 cd nixconfig
-just
+
+hostname
+git status --short
 ```
 
-Check `hostname` and `git status --short` before editing. A clean checkout prints no status lines. Review any [files staged during installation](first-boot.md#review-the-saved-configuration) first. Stage new configuration files so the flake can see them.
+Review any [files staged during installation](first-boot.md#review-the-saved-configuration). Stage new configuration files so the flake can see them.
+
+**Activation is local.** A hostname argument selects a configuration. To change another machine, use [remote maintenance](#update-a-remote-machine).
 
 ## Update a workstation
 
-For a configuration-only edit, skip step 1.
+Skip the lock update for configuration-only edits. Both workstations share the lock file. Refreshing nixpkgs can change the kernel.
 
-1. **Select revisions.** Run `just update nixpkgs` to refresh the package source or `just update` for all flake inputs. Inspect `git diff -- flake.lock`. Both hosts share this lock file. The profile selects the latest kernel available in the pinned package set, so an update may change the kernel too.
-2. **Evaluate.** Run `just validate`. Nix combines module settings and evaluates the checks. Fix conflicts before building.
-3. **Build.** Run `just diff` to build the local configuration into the Nix store and compare its packages with the running system. The `result` symlink points to the build. Use `just build NAME` to check another ready host without activating it.
-4. **Preview and try.** Run `just preview` to inspect the activation plan. Then use `just test` if you want to try it. This changes live services and may interrupt your session. The previous boot default remains available.
-5. **Activate and verify.** Run `just switch` to activate and set the boot default. Reboot to verify a new kernel, early disk unlock or login manager. Check `systemctl --failed` and exercise the feature you changed. Review and commit the working configuration and any intentional lock file changes.
+```sh
+just update nixpkgs
+git diff -- flake.lock
+```
 
-**Activation is local.** A hostname argument selects a configuration. Running `just switch tpx1` on kamigawa would apply tpx1’s configuration to kamigawa. Roll out shared updates on each machine from the same reviewed revision.
+Use `just update` without an input to refresh all dependencies. The `just upgrade` shortcut also prompts for activation.
 
 ### Example configuration change
 
-Run each command after reviewing the previous result.
+Review changes, validate the flake and compare the build with the running system. Run the preview in a terminal so sudo can prompt.
 
 ```sh
 git diff HEAD
 just validate
 just diff
 just preview
+```
+
+Inspect package changes and service restarts. To build another ready host without activating it, use `just build NAME`.
+
+Temporary activation can interrupt your session. The boot default stays unchanged.
+
+```sh
 just test
 ```
 
-Validation should exit successfully. Look for package changes in the diff and services scheduled for restart in the preview. At the temporary activation prompt, enter `y` only when ready to interrupt those services. Without Just, use `sudo nixos-rebuild test --flake .`.
+Verify the changed feature before choosing a persistent activation.
 
-After verifying the change, make it the boot default.
+| Command       | Effect                                                         |
+| ------------- | -------------------------------------------------------------- |
+| `just switch` | Activate now and set the boot default.                         |
+| `just boot`   | Set the next boot default without changing the running system. |
+
+After activation, check for failed services. A healthy result lists zero units.
 
 ```sh
-just switch
 systemctl --failed --no-pager
 ```
 
-A healthy system should report a summary like this after activation and again after reboot.
-
-```text
-0 loaded units listed.
-```
-
-The shortcut `just upgrade` updates all inputs and prompts to switch. Use the separate steps above when you want to inspect the lock file and test before activation.
+Reboot to verify kernel, early unlock or login changes. Commit the reviewed configuration and any intentional lock updates.
 
 ### Keep rollback options available
 
-Use `just history` to inspect system generations and `just gc-roots` to see what keeps builds alive, including a build’s `result` link.
+Inspect retained generations and preview the default 30-day cleanup.
 
-The systemd-boot menu keeps up to five generations. Older retained profiles can still exist in the Nix store. Weekly store optimization is scheduled for Tuesday at 03:45 local time to deduplicate identical files.
+```sh
+just history
+just gc-roots
+just gc-preview
+```
 
-`just gc-preview` and `just gc` default to the same 30-day cutoff as [weekly garbage collection](../modules/maintenance.nix). For a one-time seven-day cutoff, run `just gc-preview 7d` first, then `just gc 7d` to confirm cleanup. This can prune generations across multiple profiles and reclaim unreferenced store paths. You lose the option to roll back to deleted generations.
+The boot menu keeps up to five generations. Older profiles can remain in the store. [Scheduled maintenance](../modules/maintenance.nix) also deduplicates store files.
+
+**Deleted generations cannot be restored through rollback.** Cleanup can affect multiple profiles. Only run `just gc` after reviewing the preview. For a custom cutoff, use the same age for both commands, for example `just gc-preview 7d` and `just gc 7d`.
 
 ## Update a remote machine
 
@@ -104,3 +118,13 @@ Neither rollback nor a reboot restores application data. Back up stateful servic
 | The new default fails to boot | Select a known working generation in the systemd-boot menu. The configured timeout is only one second. |
 
 After a bad switch, if the previous generation is the one you want, run `sudo nixos-rebuild switch --rollback` from a working system. Check `just history`, correct the source files or restore the known working Git revision, and validate before switching again. A generation rollback leaves the checkout, home files, application databases and disk layout in place.
+
+## Rootless containers
+
+Run Podman and Compose as your regular user. Expect `true` from the rootless check.
+
+```sh
+podman info --format '{{.Host.Security.Rootless}}'
+```
+
+The system Podman socket is disabled. Before migrating from Docker, back up persistent data. Podman uses separate storage. Recreate containers, check socket clients and Compose projects, then log out and back in to refresh group membership.

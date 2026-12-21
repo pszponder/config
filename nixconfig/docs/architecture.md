@@ -1,6 +1,8 @@
 # Architecture
 
-Each host imports either the [workstation](../profiles/workstation.nix) or [server](../profiles/server.nix) profile. Both use the [common profile](../profiles/common.nix) for UEFI boot, storage, Nix settings, maintenance and the administrator account. Select hardware features separately for each physical or virtual machine. **Start with the smallest scope that needs the change.** A new terminal for both machines belongs in the shared desktop package list. An Umbriel shortcut belongs in the Noctalia module.
+Each host selects a [workstation](../profiles/workstation.nix) or [server](../profiles/server.nix) profile. Both import [common settings](../profiles/common.nix) for UEFI boot, storage, Nix, maintenance and the administrator account.
+
+Keep hardware choices in the host directory. Put shared desktop packages in the workstation modules and user shortcuts in [Umbriel’s configuration](../../dotfiles/dots/umbriel/config.toml).
 
 [Find a file](#where-do-i-make-this-change) · [Extend the configuration](#extend-the-configuration) · [Update a workstation](maintenance.md) · [Choose checks](testing.md) · [Recover](maintenance.md#troubleshooting-and-recovery)
 
@@ -92,7 +94,7 @@ Follow [Add a host](adding-a-host.md) to create a template, generate hardware fi
 - **Disk and login.** The EFI partition is unencrypted. LUKS2 protects root, including home directories and the Nix store, while the disk is locked. With automatic login enabled, anyone who unlocks the disk can enter Piotr’s desktop. See [passwords and automatic login](first-boot.md#changing-passwords-or-disabling-automatic-login) for independent password changes and the host override.
 - **Credentials.** Keep passwords and private keys out of Nix expressions and repository assets. Referenced files can end up in the Nix store, where local users can read them. The VM passphrase in the disk test is disposable.
 - **Binary caches.** [base.nix](../modules/base.nix) adds Numtide’s cache and its public signing key for prebuilt tools. Review changes to the cache URL and trusted keys together. Verify a replacement key independently before trusting it.
-- **Services.** Both profiles require password-protected sudo. Servers allow key-only SSH for Piotr on TCP port 22. Workstations default to SSH disabled and no globally opened firewall ports. Checks cover the selected SSH policy, local printing and rootless Podman. Review the intended exposure before changing these defaults. Keep the [printer certificate renewal instructions](../modules/printing/README.md#renew-the-printer-certificate) with the operational checks.
+- **Services.** Both profiles require password-protected sudo. Servers allow key-only SSH for Piotr on TCP port 22. Workstations default to SSH disabled and no globally opened firewall ports. Checks cover the selected SSH policy, local printing and rootless Podman. Review the intended exposure before changing these defaults. Keep the [printer certificate renewal instructions](../modules/printing/maintenance.md#renew-the-printer-certificate) with the operational checks.
 
 ## Maintaining desktop overrides
 

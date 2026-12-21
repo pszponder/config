@@ -1,14 +1,47 @@
-# Mise configuration
+# Manage dotfiles with mise
+
+Run commands from the trusted dotfiles checkout unless a step specifies otherwise.
+
+```sh
+cd ~/repos/github/pszponder/config/dotfiles
+mise config ls
+mise dot status
+```
+
+## Machine roles
+
+[Choose a profile](../README.md#choose-a-profile) during bootstrap. The same selection applies locally and over SSH.
+
+- [Shared](../dots/mise/config.toml) supplies shell configuration and CLI tools.
+- [Workstation](../dots/mise/config.workstation.toml) adds Ghostty, VS Code, app defaults and launchers.
+- [Noctalia](../dots/mise/config.noctalia.toml) adds Umbriel, Luciole, GTK bookmarks and wallpapers.
+- Omarchy retains its own Bash, btop and desktop settings.
+
+## How layers combine
+
+The base configuration always loads. [miserc.toml](../dots/mise/miserc.toml) selects the OS independently of the role.
+
+| Selected role         | repo-shell | workstation | noctalia |
+| --------------------- | ---------- | ----------- | -------- |
+| Server or no defaults | yes        | no          | no       |
+| Generic workstation   | yes        | yes         | no       |
+| Noctalia workstation  | yes        | yes         | yes      |
+| Omarchy workstation   | no         | no          | no       |
+
+The first match wins.
+
+1. Explicit bootstrap flags set `DOTFILES_PROFILE` for the run. Otherwise mise uses the existing variable if set.
+2. Local markers in `${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles` take precedence in this order — `server`, `workstation`, `omarchy`, `noctalia`.
+3. System markers in `/etc/dotfiles` select Noctalia before workstation.
+4. Without a match, only CLI settings apply.
+
+Bootstrap saves an explicit selection after success. Remove the local marker to follow system defaults again.
 
 ## Profiles and packages
 
-| Task | Where or how |
-| --- | --- |
-| Change NixOS settings | Put OS-specific dotfiles in [the NixOS profile](../dots/mise/config.nixos.toml). Manage packages and runtimes in your NixOS system configuration. |
-| Override settings on one machine | Use `config.local.toml` or `miserc.local.toml` under `$XDG_CONFIG_HOME/mise` (normally `~/.config/mise`). |
-| Check which profile loaded | Run `mise config ls`. [Profile selection](../dots/mise/miserc.toml) automatically selects `nixos` on NixOS and `linux` on other Linux distributions. To select one explicitly, use `MISE_ENV` or run a command such as `mise -E linux config ls`. |
+On NixOS, manage packages in [NixOS modules](../../nixconfig/docs/architecture.md). Reserve [config.nixos.toml](../dots/mise/config.nixos.toml) for OS-specific user files.
 
-In the [Linux profile](../dots/mise/config.linux.toml), add mise-managed tools under `[tools]` and system packages under `[bootstrap.packages]`. The profile declares `apt:` packages for Debian and Ubuntu and `dnf:` packages for Fedora. Mise skips entries whose package manager is unavailable. For example, declare Vim as follows and run `mise bootstrap packages apply`.
+On other Linux systems, edit [config.linux.toml](../dots/mise/config.linux.toml). Use `[tools]` for mise tools and `[bootstrap.packages]` for system packages. Mise skips unavailable package managers.
 
 ```toml
 [bootstrap.packages]
@@ -16,9 +49,40 @@ In the [Linux profile](../dots/mise/config.linux.toml), add mise-managed tools u
 "dnf:vim-enhanced" = "latest"
 ```
 
-If you previously selected `ubuntu` explicitly, switch to `linux`. Run `mise dot apply` to link the new profile. To preview cleanup of the old managed link, run `mise dot apply --prune --dry-run`.
+Install newly declared packages and tools together.
 
-For a shell config whose contents vary by OS, set its dotfile entry to `mode = "template"` and check the active profile in the Tera source.
+```sh
+mise bootstrap --only packages,tools
+```
+
+| Task                               | Command                         |
+| ---------------------------------- | ------------------------------- |
+| Install declared tools             | `mise install`                  |
+| Upgrade within version constraints | `mise up`                       |
+| Install only system packages       | `mise bootstrap packages apply` |
+| List project tasks                 | `mise tasks ls`                 |
+| Inspect the Linux layer explicitly | `mise -E linux config ls`       |
+
+Use `config.local.toml` or `miserc.local.toml` under `~/.config/mise` for machine-specific overrides. If you set `MISE_ENV=ubuntu`, switch to `linux`.
+
+## Managing dotfiles
+
+| Change | Action |
+| --- | --- |
+| Edit a symlink | Edit the source under `dots/` and reload the app. |
+| Edit a writable template | Edit the source, preview the diff and apply. |
+| Add a command | Make the file executable under `dots/bin/` and apply to link it into `~/.local/bin/`. |
+| Add a file to a managed directory | For `symlink-each`, add the file and apply. Other local files can coexist. |
+
+For a new app, put its files in `dots/myapp/` and add this entry to the existing `[dotfiles]` table in the [shared profile](../dots/mise/config.toml).
+
+```toml
+"myapp" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/myapp" },
+] }
+```
+
+For OS-specific content, use `mode = "template"` and check the active layer in the Tera source.
 
 ```jinja
 {% if mise_env is defined and "linux" in mise_env %}
@@ -26,51 +90,60 @@ alias update-tools="mise up"
 {% endif %}
 ```
 
-## Machine roles
+### From the repository root
 
-[miserc.toml](../dots/mise/miserc.toml) selects the package source and adds the following layers.
+Use these shortcuts with a trusted mise configuration.
 
-- [Shared](../dots/mise/config.toml) covers the CLI, including shell configuration and terminal tools. This is the server configuration.
-- [Workstation](../dots/mise/config.workstation.toml) adds Ghostty, VS Code, application defaults and graphical launchers.
-- [Noctalia](../dots/mise/config.noctalia.toml) adds Umbriel bindings, Luciole, GTK bookmarks, wallpapers and the shell templates.
-- Omarchy uses the shared CLI tools. It skips the generic workstation layer so the installed desktop can manage Bash, Ghostty, btop, VS Code, launchers and session startup.
+| Task                   | Command                         |
+| ---------------------- | ------------------------------- |
+| Preview bootstrap      | `just dots bootstrap --dry-run` |
+| Run full setup         | `just dots bootstrap`           |
+| Review managed files   | `just dots status`              |
+| Preview changes        | `just dots diff`                |
+| Apply reviewed changes | `just dots apply`               |
 
-See [layer selection and recovery](#how-layers-combine) for marker priority and profile changes. Remove the selected local marker to follow the system defaults again. SSH logins use the same profile as local sessions.
+### Sync another machine
 
-## Managing dotfiles
+After pushing changes, run these commands from `dotfiles/` on the other machine. Symlinked files change as soon as Git updates the checkout.
 
-- **Edit a symlinked config.** Change its file under `dots/`, such as [Starship’s config](../dots/starship/starship.toml). The installed link already points there. Reload the app if needed, then review the change with `git diff`.
-- **Add a file to a managed app/tool.** Put it in the app’s directory under `dots/` and run `mise dot apply`. Entries using `symlink-each` link the included files individually, so other local files can coexist.
-- **Add a new app/tool.** For example, put its settings in `dots/myapp/config.toml`, then add the following line under `[dotfiles]` in [the shared profile](../dots/mise/config.toml) and run `mise dot apply`. This installs the file at `$XDG_CONFIG_HOME/myapp/config.toml` (normally `~/.config/myapp/config.toml`).
+```sh
+git pull --ff-only
+mise dot diff
+```
 
-  ```toml
-  "myapp" = { mode = "symlink-each", variants = [{ default = true, target = "{{ xdg_config_home }}/myapp" }] }
-  ```
+Back up local edits before applying.
 
-- **Remove a file or app.** Delete its source under `dots/`. Remove its profile entry if you’re retiring the whole app or an explicitly mapped file. On each machine, use `mise dot apply --prune --dry-run` to preview cleanup of orphaned files managed by mise, then run `mise dot apply --prune` if the preview matches what you want to remove. To keep a local copy, copy the contents before deleting the source, then replace the link with that copy.
+```sh
+mise dot apply
+mise dot status
+```
 
-To deploy a new command, add it as an executable under `dots/bin/` and run `mise dot apply`. Mise links each file into `~/.local/bin/`.
+### Retire managed files
 
-Edit [Umbriel's config](../dots/umbriel/config.toml) for global shortcuts and compositor settings, and [Noctalia's config](../dots/noctalia/config.toml) for shared shell preferences. Mise deploys both under `$XDG_CONFIG_HOME`. Umbriel selects the user config before system defaults at session startup. Noctalia's Settings UI saves per-machine overrides under `$XDG_STATE_HOME/noctalia/settings.toml`, which take precedence over the shared shell preferences.
+Save any local copy before deleting its source. Remove the profile mapping if you retire an entire app or explicitly mapped file. Preview cleanup on each machine.
 
-See [Umbriel and Noctalia keybindings](umbriel-keybindings.md) for everyday shortcuts and examples of working with columns and tabs.
+```sh
+mise dot apply --prune --dry-run
+```
 
-## How layers combine
+Run `mise dot apply --prune` only after checking the proposed removals.
 
-The base configuration always loads. NixOS selects `nixos`, other Linux systems select `linux`. The following layers are additional.
+### Desktop overrides
 
-| Selected profile     | repo-shell | workstation | noctalia |
-| -------------------- | ---------- | ----------- | -------- |
-| No marker or server  | yes        | no          | no       |
-| Generic workstation  | yes        | yes         | no       |
-| Noctalia workstation | yes        | yes         | yes      |
-| Omarchy workstation  | no         | no          | no       |
-
-Omarchy retains its own Bash, btop and desktop settings. For a single run, an explicit role and desktop set `DOTFILES_PROFILE`. Otherwise [miserc.toml](../dots/mise/miserc.toml) checks that variable, then markers under `$XDG_CONFIG_HOME/dotfiles` (normally `~/.config/dotfiles`) in order of server, workstation, Omarchy and Noctalia, then system defaults under `/etc/dotfiles` for Noctalia and workstation. Only an explicit profile selection through bootstrap persists a new marker.
+Edit [Umbriel](../dots/umbriel/config.toml) for [shortcuts](umbriel-keybindings.md) and [Noctalia](../dots/noctalia/config.toml) for shared shell preferences. Noctalia’s Settings UI writes local overrides to `$XDG_STATE_HOME/noctalia/settings.toml`. Those values take priority.
 
 ## Preview and recovery
 
-1. From a trusted dotfiles checkout, run `./bootstrap.sh --role server --dry-run --only dotfiles` or substitute the intended workstation flags. A missing mise can still trigger an installation prompt. Preview reports CLI conflicts and obsolete links. It skips the shell and mise backup steps.
-2. On apply, bootstrap checks marker paths, handles conflicting mise files, locates mise and checks CLI and shell files. Review the proposed backup paths before consenting. It installs the global mise links first so subsequent tasks resolve the selected layers.
-3. An explicit profile change asks mise to prune retired entries. Bootstrap also checks individual old links against the repository before unlinking them. It records the new marker after bootstrap succeeds.
-4. If setup stops, inspect `mise dot status` and the printed backup directories. Compare saved originals with the destination before restoring any file. A failed run can leave changed links even when the previous marker remains. Resolve conflicts and repeat the same preview before retrying.
+Preview a role change without installing packages. Substitute the [flags for your machine](../README.md#choose-a-profile).
+
+```sh
+./bootstrap.sh --role workstation --only dotfiles --dry-run
+```
+
+Preview can prompt to install mise. It reports CLI conflicts and obsolete links but skips shell and mise backups.
+
+On apply, bootstrap checks marker paths and mise compatibility before offering backups. It links mise first, applies the selected layers and prunes retired links on explicit profile changes.
+
+If interrupted, check `mise dot status` and the printed backup directories. Links may have changed even if the previous marker remains. Compare the originals before restoring files, then repeat the preview.
+
+For more options, see the [mise CLI reference](https://mise.jdx.dev/cli/).

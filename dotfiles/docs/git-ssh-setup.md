@@ -1,21 +1,15 @@
 # Git authentication with multiple SSH keys
 
-This guide configures separate personal and work Git identities and SSH keys, selected automatically by repository location. It covers GitHub and Bitbucket examples; the same approach works with other Git hosts that support SSH.
+The [bootstrap guide](machine-configuration.md#git-and-ssh) covers the existing personal GitHub identity. Use this guide to add accounts selected by repository location. You need Git and an [OpenSSH client](ssh-setup.md).
 
-For key generation, passphrases, agents, permissions, and remote server access, see [SSH client setup](ssh-setup.md). This guide assumes Git and the OpenSSH client are installed.
-
-This repo already deploys the personal `pszponder` profile under Git's XDG directory. Follow the [repo bootstrap](machine-configuration.md#git-and-ssh) to create and register the personal key. Use the examples below to add other accounts.
-
-Two settings serve different purposes:
-
-- `user.name` and `user.email` determine the author identity recorded in commits. The name can be your full name; it need not be a hosting username.
-- `core.sshCommand` selects the SSH command and authentication key for fetch, pull, and push. It does not configure commit signing or ordinary interactive SSH sessions.
+| Setting | Purpose |
+| --- | --- |
+| `user.name`, `user.email` | Author recorded in commits |
+| `core.sshCommand` | Key for Git transfers, independent of commit signing and interactive SSH |
 
 ## 1. Create and register account keys
 
-Follow the [key generation procedure](ssh-setup.md#2-generate-a-key-pair) for each account. For the examples in this guide:
-
-> **NOTE:** If you want to create keys in sub-directories within `~/.ssh`, you need to make sure that those sub-directories are created first w/ `mkdir`
+Follow the [key generation procedure](ssh-setup.md#2-generate-a-key-pair) for each account. Create the directories first. **Skip any key that already exists.**
 
 ```sh
 mkdir -p ~/.ssh/github/pszponder ~/.ssh/github/work-account ~/.ssh/bitbucket/work-account
@@ -82,7 +76,11 @@ Edit your global Git configuration, preserving existing settings. These examples
 
 A trailing slash makes each directory condition recursive. Git matches the repository's Git directory, usually its `.git` directory. Linked worktrees and custom Git directories may require different rules; inspect them with `git rev-parse --absolute-git-dir`.
 
-Git also automatically reads `$XDG_CONFIG_HOME/git/config` (normally `~/.config/git/config`). If both global files exist, `~/.gitconfig` is read later. Put your rules in one place and inspect existing settings with `git config --global --show-origin --list`. Later values normally override earlier ones, including values supplied by conditional includes. Local repository configuration can override global settings too.
+Git reads `~/.gitconfig` after `$XDG_CONFIG_HOME/git/config`. Repository settings can override both. Inspect the source of global settings before adding another rule.
+
+```sh
+git config --global --show-origin --list
+```
 
 With no configured name or email, `user.useConfigOnly` makes a commit fail rather than inventing an identity for an unmatched repository. Existing global or local identities still apply; remove unwanted defaults if you want unmatched repositories to require explicit configuration.
 
@@ -120,7 +118,7 @@ Create `~/.config/git/bitbucket_work`:
 
 Use the email you want attributed to commits, such as an account's verified or provider-supplied private email address.
 
-`IdentitiesOnly=yes` prevents unrelated agent keys from being offered. SSH still reads `~/.ssh/config`, and matching `IdentityFile` entries accumulate with `-i`. Keep account-specific keys out of broad matching SSH blocks to avoid offering additional identities. See the [SSH configuration guidance](ssh-setup.md#5-configure-a-reusable-server-alias).
+Use `IdentitiesOnly=yes` to exclude unrelated agent keys. Matching `IdentityFile` entries still accumulate. Keep account keys out of [broad SSH rules](ssh-setup.md#5-configure-a-reusable-server-alias).
 
 This command applies to every SSH remote in a matching repository. If its remotes need different keys, use the host alias approach below and omit `core.sshCommand` for that repository's configuration.
 
@@ -225,7 +223,13 @@ If the wrong account or identity is selected:
 4. Confirm the public key is registered with the intended account and that account has repository access.
 5. Inspect matching SSH identity files with `ssh -G github.com` or `ssh -G github-personal`.
 
-For more detail, run `GIT_TRACE=1 git ls-remote origin`, or add `-v` to a direct SSH test. Review logs before sharing them because they can contain account names, paths, and repository URLs. For agent, permissions, server connection, and key replacement issues, see [SSH troubleshooting and maintenance](ssh-setup.md#6-troubleshoot-and-maintain-keys).
+For more detail, trace Git or add `-v` to the SSH test. Review logs for account names, paths and URLs before sharing.
+
+```sh
+GIT_TRACE=1 git ls-remote origin
+```
+
+See [SSH troubleshooting](ssh-setup.md#6-troubleshoot-and-maintain-keys) for agent and permission problems.
 
 ## References
 
