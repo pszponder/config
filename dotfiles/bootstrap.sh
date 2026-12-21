@@ -4,6 +4,7 @@
 
 set -euo pipefail
 
+# Download the installer into a temporary file and isolate its cleanup trap.
 install_mise() (
 	local mise_path=$1 installer
 	installer=$(mktemp)
@@ -12,6 +13,7 @@ install_mise() (
 	MISE_INSTALL_PATH="$mise_path" sh "$installer"
 )
 
+# Require explicit consent before downloading mise and trusting the checkout.
 confirm_install() {
 	local answer
 	printf 'mise was not found. Install it from https://mise.run and trust this checkout? [y/N] ' >&2
@@ -21,6 +23,7 @@ confirm_install() {
 	fi
 }
 
+# Preserve unrelated mise files and links already pointing to this checkout.
 backup_mise_config() {
 	local source_dir=$1 config_dir file path
 	local -a conflicts=()
@@ -40,6 +43,7 @@ backup_mise_config() {
 	backup_conflicts "mise config" "${config_dir}.backup.XXXXXX" "${conflicts[@]}"
 }
 
+# Collect conflicting startup files, leaving Omarchy in charge of Bash.
 backup_shell_config() {
 	local source_dir=$1 profile=$2 shell path
 	local -a conflicts=()
@@ -55,6 +59,7 @@ backup_shell_config() {
 	backup_conflicts "shell config" "$HOME/.shell-config.backup.XXXXXX" "${conflicts[@]}"
 }
 
+# Move the supplied paths together only after the user approves the list.
 backup_conflicts() {
 	local description=$1 backup_template=$2 backup_dir answer
 	shift 2
@@ -139,14 +144,9 @@ prune_profile_links() {
 	done
 }
 
-main() {
-	local repo_dir mise_bin mise_dir arg preview=false
-	repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-
-	local -a profiles=(server workstation omarchy noctalia)
-	local role="" desktop="" profile="" profile_dir
-	local -a args=()
-	profile_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}/dotfiles
+# Separate profile flags from args passed to mise and recognize preview-only requests.
+parse_options() {
+	local arg role="" desktop=""
 	while (($#)); do
 		arg=$1
 		case "$arg" in
@@ -182,7 +182,6 @@ main() {
 		esac
 		shift
 	done
-	set -- "${args[@]}"
 	if [[ -n $desktop && $role != workstation ]]; then
 		echo "--desktop requires --role workstation" >&2
 		return 2
@@ -195,6 +194,11 @@ main() {
 		export DOTFILES_PROFILE=$profile
 		printf 'Dotfile profile: %s\n' "$profile"
 	fi
+}
+
+# Refuse to replace links or nonempty markers when changing profiles.
+validate_markers() {
+	local arg
 	if [[ $preview == false && -n $profile ]]; then
 		for arg in "${profiles[@]}"; do
 			if [[ -L $profile_dir/$arg || (-e $profile_dir/$arg && (! -f $profile_dir/$arg || -s $profile_dir/$arg)) ]]; then
@@ -203,7 +207,11 @@ main() {
 			fi
 		done
 	fi
+}
 
+# Find or install mise, then check pruning support before backing up user files.
+prepare_mise() {
+	local mise_dir
 	if ! mise_bin=$(command -v mise); then
 		mise_bin=${MISE_INSTALL_PATH:-"$HOME/.local/bin/mise"}
 	fi
@@ -232,10 +240,13 @@ main() {
 		mise_dir=$(cd -- "$(dirname -- "$mise_bin")" && pwd)
 		export PATH="$mise_dir:$PATH"
 	fi
+}
 
+# Use the explicit selection first, then follow the marker order in miserc.toml.
+resolve_shell_profile() {
 	# Only Omarchy owns its own Bash and btop files. Match miserc.toml
 	# precedence even when previewing a transition away from Omarchy.
-	local shell_profile=${DOTFILES_PROFILE:-}
+	shell_profile=${DOTFILES_PROFILE:-}
 	if [[ -z $shell_profile ]]; then
 		for arg in "${profiles[@]}"; do
 			if [[ -e $profile_dir/$arg ]]; then
@@ -244,6 +255,24 @@ main() {
 			fi
 		done
 	fi
+}
+
+# Resolve the requested profile and persist its marker only after a successful apply.
+main() {
+	local repo_dir mise_bin shell_profile arg preview=false
+	repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
+	local -a profiles=(server workstation omarchy noctalia)
+	local profile="" profile_dir
+	local -a args=()
+	profile_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}/dotfiles
+
+	parse_options "$@"
+	set -- "${args[@]}"
+	validate_markers
+	prepare_mise
+	resolve_shell_profile
+
 	backup_cli_config "$repo_dir" "$mise_bin" "$preview" atuin/config.toml
 	if [[ $shell_profile != omarchy ]]; then
 		backup_cli_config "$repo_dir" "$mise_bin" "$preview" btop/btop.conf

@@ -17,8 +17,13 @@ let
           unitConfig.DefaultDependencies = false;
           serviceConfig.Type = "oneshot";
           script = ''
-            mkdir -p /run/installer
-            cp /installer/* /run/installer/
+            # Stage the installer identity on writable runtime storage before SSH starts.
+            main() {
+              mkdir -p /run/installer
+              cp /installer/* /run/installer/
+            }
+
+            main "$@"
           '';
         };
         services.openssh = {

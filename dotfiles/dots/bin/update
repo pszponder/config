@@ -4,6 +4,7 @@
 
 set -euo pipefail
 
+# Forward all options and return the updater's exit status to the caller.
 update_with_topgrade() {
 	if ! command -v topgrade >/dev/null; then
 		printf 'Install Topgrade and make it available on PATH. On Linux, run mise install topgrade.\n' >&2
@@ -13,6 +14,7 @@ update_with_topgrade() {
 	exec topgrade "$@"
 }
 
+# Refresh the lock file unconditionally and request consent only for activation.
 update_nixos() {
 	if (($# != 0)); then
 		printf 'Usage on NixOS: update\n' >&2
@@ -38,6 +40,7 @@ update_nixos() {
 	fi
 }
 
+# Use the host OS marker to select the updater, even inside a development shell.
 main() {
 	if [[ -e /etc/NIXOS ]]; then
 		update_nixos "$@"

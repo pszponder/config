@@ -3,8 +3,8 @@
 # Requires Git and a writable home directory.
 set -euo pipefail
 
-# @description Clone the dotfiles repository into the standard checkout directory.
-# @arg $1 string Path to the new checkout.
+# Clone the dotfiles repository into the standard checkout directory.
+# $1 Path to the new checkout.
 clone_dotfiles() {
 	local checkout=$1
 
@@ -12,8 +12,8 @@ clone_dotfiles() {
 	git clone https://github.com/pszponder/config.git "$checkout"
 }
 
-# @description Restore terminal input for piped installs, then clone, trust, and bootstrap.
-# @arg $@ string Arguments forwarded to bootstrap.sh.
+# Restore terminal input for piped installs, then clone, trust, and bootstrap.
+# $@ Arguments forwarded to bootstrap.sh.
 main() {
 	local checkout="$HOME/repos/github/pszponder/config"
 

@@ -22,18 +22,23 @@
     serviceConfig.Type = "oneshot";
     path = [ pkgs.jq ];
     script = ''
-      chrome="''${XDG_CONFIG_HOME:-$HOME/.config}/google-chrome"
-      [[ ! -L "$chrome/SingletonLock" ]] || exit 0
+      # Update idle Chrome profiles atomically so a running browser cannot overwrite the edit.
+      main() {
+        chrome="''${XDG_CONFIG_HOME:-$HOME/.config}/google-chrome"
+        [[ ! -L "$chrome/SingletonLock" ]] || exit 0
 
-      layout='{"enabled":true,"collapsed_state":true,"expand_on_hover":true}'
-      for prefs in "$chrome"/{Default,Profile\ *}/Preferences; do
-        [[ -f "$prefs" ]] || continue
-        jq -e --argjson layout "$layout" '(.vertical_tabs // {}) | contains($layout)' "$prefs" >/dev/null && continue
-        tmp=$(mktemp "$prefs.XXXXXX")
-        trap 'rm -f "$tmp"' EXIT
-        jq -ce --argjson layout "$layout" '.vertical_tabs += $layout' "$prefs" > "$tmp"
-        mv "$tmp" "$prefs"
-      done
+        layout='{"enabled":true,"collapsed_state":true,"expand_on_hover":true}'
+        for prefs in "$chrome"/{Default,Profile\ *}/Preferences; do
+          [[ -f "$prefs" ]] || continue
+          jq -e --argjson layout "$layout" '(.vertical_tabs // {}) | contains($layout)' "$prefs" >/dev/null && continue
+          tmp=$(mktemp "$prefs.XXXXXX")
+          trap 'rm -f "$tmp"' EXIT
+          jq -ce --argjson layout "$layout" '.vertical_tabs += $layout' "$prefs" > "$tmp"
+          mv "$tmp" "$prefs"
+        done
+      }
+
+      main "$@"
     '';
   };
 }

@@ -24,12 +24,22 @@ check: check-dots
 check-dots:
     #!/usr/bin/env bash
     set -euo pipefail
-    files=(setup.sh scripts/*.sh dotfiles/*.sh dotfiles/scripts/bootstrap-*.sh dotfiles/tests/*.sh dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh,shell/{*.sh,aliases*},claude/*.sh,noctalia/*.sh})
-    shfmt -ln bash -d "${files[@]}"
-    shellcheck -s bash -S warning "${files[@]}"
-    zsh -n dotfiles/dots/zsh/zshrc
-    git ls-files --cached --others --exclude-standard -z -- '*.fish' | xargs -0 -r fish_indent --check
-    git ls-files --cached --others --exclude-standard -z -- '*.md' '*.json' '*.toml' '*.yaml' '*.yml' ':!nixconfig/**' ':!**/lazy-lock.json' | xargs -0 -r oxfmt --check --
+    # Check portable files from the repository root, including untracked additions.
+    main() {
+        local -a files=(
+            setup.sh scripts/*.sh
+            dotfiles/*.sh dotfiles/scripts/bootstrap-*.sh dotfiles/tests/*.sh
+            dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh}
+            dotfiles/dots/{shell/*.sh,shell/aliases*,claude/*.sh,noctalia/*.sh}
+        )
+        shfmt -ln bash -d "${files[@]}"
+        shellcheck -s bash -S warning "${files[@]}"
+        zsh -n dotfiles/dots/zsh/zshrc
+        git ls-files --cached --others --exclude-standard -z -- '*.fish' | xargs -0 -r fish_indent --check
+        git ls-files --cached --others --exclude-standard -z -- '*.md' '*.json' '*.toml' '*.yaml' '*.yml' ':!nixconfig/**' ':!**/lazy-lock.json' | xargs -0 -r oxfmt --check --
+    }
+
+    main "$@"
 
 # Exercise profile transitions with temporary homes and the installed mise
 test-profiles:

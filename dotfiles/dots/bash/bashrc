@@ -8,6 +8,7 @@ case $- in *i*) ;; *) return ;; esac
 set -o vi
 shopt -s histappend
 
+# Source the active startup file in this shell so local changes take effect immediately.
 reload() {
 	local config="$HOME/.bashrc"
 	printf 'Reloading Bash configuration from %s\n' "$config"

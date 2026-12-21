@@ -3,9 +3,9 @@
 # Requires Betterleaks on PATH and Git's hook arguments.
 set -euo pipefail
 
-# @description Scan staged changes with the installed Betterleaks CLI.
-# @arg $1 string Path to Betterleaks.
-# @arg $2 string Betterleaks Git help text used to detect the supported flags.
+# Scan staged changes with the installed Betterleaks CLI.
+# $1 Path to Betterleaks.
+# $2 Betterleaks Git help text used to detect the supported flags.
 scan_staged() {
 	local scanner=$1 git_help=$2
 
@@ -17,10 +17,10 @@ scan_staged() {
 	fi
 }
 
-# @description Scan history reachable from a pushed object, skipping deleted refs.
-# @arg $1 string Path to Betterleaks.
-# @arg $2 string Betterleaks Git help text used to detect the supported flags.
-# @arg $3 string Git object ID supplied by Git.
+# Scan history reachable from a pushed object, skipping deleted refs.
+# $1 Path to Betterleaks.
+# $2 Betterleaks Git help text used to detect the supported flags.
+# $3 Git object ID supplied by Git.
 scan_history() {
 	local scanner=$1 git_help=$2 object_id=$3
 
@@ -39,7 +39,7 @@ scan_history() {
 	fi
 }
 
-# @description Dispatch the installed Git hook and keep findings redacted.
+# Dispatch the installed Git hook and keep findings redacted.
 main() {
 	local hook=${0##*/} scanner git_help object_id
 

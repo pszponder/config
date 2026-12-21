@@ -7,28 +7,32 @@ if command -v opencode2 >/dev/null; then alias oc='opencode2'; fi
 if command -v eza >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-eza"; fi
 if command -v bat >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-bat"; fi
 
+# Return success only for --help so the calling function can stop before launching tools.
 _shell_function_help() {
 	[ "$1" = "--help" ] || return 1
 	printf 'Usage: %s\n%s\n' "$2" "$3"
 	return 0
 }
 
+# Use a shallow default tree to keep large directory listings manageable.
 lt() {
 	_shell_function_help "${1-}" 'lt [level]' \
 		'List the directory tree with Git status. The default depth is 2.' && return 0
 
-	local level=${1:-2} # default to 2 if no argument is passed
+	local level=${1:-2}
 	eza --tree --level="$level" --long --no-user --no-permissions --no-filesize --icons=always --git
 }
 
+# Include hidden entries when inspecting configuration trees.
 lta() {
 	_shell_function_help "${1-}" 'lta [level]' \
 		'List the directory tree with Git status, including hidden files. The default depth is 2.' && return 0
 
-	local level=${1:-2} # default to 2 if no argument is passed
+	local level=${1:-2}
 	eza --tree --level="$level" --long --no-user --no-permissions --no-filesize --icons=always --git --all
 }
 
+# Pass the initial search text to fzf and preview the current file with bat.
 ff() {
 	_shell_function_help "${1-}" 'ff [query ...]' \
 		'Search with fzf and preview the selected file with bat.' && return 0
@@ -65,6 +69,7 @@ fcd() {
 	cd -- "$directory" || return
 }
 
+# Change the current shell's directory only after a Git worktree was selected.
 gwt() {
 	local directory
 	directory=$(git wts) || return

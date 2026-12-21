@@ -1,4 +1,9 @@
 #!/bin/sh
 # Open paths in Luciole from the Noctalia desktop.
 # Requires Luciole on PATH in the Noctalia session.
-exec luciole "$@"
+
+main() {
+	exec luciole "$@"
+}
+
+main "$@"

@@ -4,15 +4,8 @@
 # Child shells expand the quoted assertions in their own environment.
 # shellcheck disable=SC2016
 set -euo pipefail
-cd "$(dirname "$0")/../dots"
-tmp=$(mktemp -d)
-trap 'rm -rf -- "$tmp"' EXIT
-mkdir "$tmp/bin" "$tmp/config"
-cp -R shell fish "$tmp/config/"
-for tool in cat chmod mkdir mv rm uname; do
-	ln -s "$(command -v "$tool")" "$tmp/bin/$tool"
-done
 
+# Run one interpreter with a clean environment and reject unexpected startup errors.
 run_shell() {
 	local shell=$1
 	shift
@@ -28,15 +21,29 @@ run_shell() {
 	fi
 }
 
-# Assert that the interactive section ran, including shared functions and aliases.
-checks='! command -v mise >/dev/null && test "$EDITOR" = nvim && test "$NVIM_APPNAME" = nvim-lazyvim &&
+# Check startup and interactive helpers with optional tools absent from PATH.
+main() {
+	cd "$(dirname "$0")/../dots"
+	tmp=$(mktemp -d)
+	trap 'rm -rf -- "$tmp"' EXIT
+	mkdir "$tmp/bin" "$tmp/config"
+	cp -R shell fish "$tmp/config/"
+	for tool in cat chmod mkdir mv rm uname; do
+		ln -s "$(command -v "$tool")" "$tmp/bin/$tool"
+	done
+
+	# Assert that the interactive section ran, including shared functions and aliases.
+	checks='! command -v mise >/dev/null && test "$EDITOR" = nvim && test "$NVIM_APPNAME" = nvim-lazyvim &&
 	test "$FZF_DEFAULT_OPTS_FILE" = "$XDG_CONFIG_HOME/shell/fzf.opts" &&
 	alias up >/dev/null && type lt >/dev/null && type reload >/dev/null'
-run_shell bash --noprofile --norc -ic "source ./bash/bashrc; $checks"
-# NixOS /etc/zshenv restores the system PATH even under zsh -f.
-run_shell zsh -f -ic "PATH='$tmp/bin'; source ./zsh/zshrc; $checks"
-run_shell fish --no-config -ic 'source ./fish/config.fish
+	run_shell bash --noprofile --norc -ic "source ./bash/bashrc; $checks"
+	# NixOS /etc/zshenv restores the system PATH even under zsh -f.
+	run_shell zsh -f -ic "PATH='$tmp/bin'; source ./zsh/zshrc; $checks"
+	run_shell fish --no-config -ic 'source ./fish/config.fish
 	test "$EDITOR" = nvim; and test "$NVIM_APPNAME" = nvim-lazyvim
 	and test "$FZF_DEFAULT_OPTS_FILE" = "$XDG_CONFIG_HOME/shell/fzf.opts"
 	and abbr -q up; and functions -q reload'
-echo "Shell tests passed"
+	echo "Shell tests passed"
+}
+
+main "$@"

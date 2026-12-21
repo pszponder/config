@@ -4,6 +4,7 @@
 
 set -euo pipefail
 
+# Skip creation if either half exists, including a dangling public link.
 ensure_key() {
 	local key_dir=$1 key_name=$2 comment=$3
 	local key_path="$key_dir/$key_name"
@@ -19,6 +20,7 @@ ensure_key() {
 	) 9<"$key_dir"
 }
 
+# Restrict the key directories before creating the default and GitHub identities.
 main() {
 	local script_dir ssh_dir="$HOME/.ssh" personal_dir
 	script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)

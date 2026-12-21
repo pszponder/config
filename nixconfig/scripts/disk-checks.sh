@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Run on the target in either installation workflow.
 # Source from Bash before provisioning to validate the selected disk.
+
+# Stop both local and streamed installers on a failed disk check.
 die() {
 	echo "$*" >&2
 	exit 1
 }
+
 # Require an idle whole disk. Reject active mappings, swap and live media.
 eligible() {
 	local disk=$1
@@ -16,6 +19,7 @@ eligible() {
 				(.mountpoints | all(. == null)) and .fstype != "iso9660")' >/dev/null
 }
 
+# Revalidate the device, mount point and partition labels immediately before use.
 check_target() {
 	local host=$1 disk=$2 device=$3
 	udevadm settle --timeout=15

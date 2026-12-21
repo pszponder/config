@@ -4,6 +4,7 @@
 
 set -euo pipefail
 
+# Show which flags suppress prompts or disable clipboard and agent integration.
 usage() {
 	cat <<EOF
 Usage: $0 [-t ed25519|rsa] [-d key_dir] [-n key_name] [-c comment] [-a|-A] [-q]
@@ -20,6 +21,7 @@ Options:
 EOF
 }
 
+# Keep track of explicit choices so prompts only fill missing values.
 initialize_defaults() {
 	KEY_TYPE="ed25519"
 	KEY_DIR="$HOME/.ssh"
@@ -33,6 +35,7 @@ initialize_defaults() {
 	COMMENT_PROVIDED=false
 }
 
+# Apply command line overrides and expand a leading tilde in the key directory.
 parse_arguments() {
 	local opt OPTARG OPTIND=1
 	while getopts ":t:d:n:c:aAqh" opt; do
@@ -75,6 +78,7 @@ parse_arguments() {
 	}
 }
 
+# Reject unsupported types before prompting or changing permissions.
 validate_key_type() {
 	if [[ $KEY_TYPE != "ed25519" && $KEY_TYPE != "rsa" ]]; then
 		log_error "Unsupported key type: $KEY_TYPE"
@@ -83,6 +87,7 @@ validate_key_type() {
 	fi
 }
 
+# Collect missing inputs and constrain the key name to a single path component.
 prompt_for_key() {
 	local input_dir
 	if [[ $DIR_PROVIDED == false ]]; then
@@ -106,6 +111,7 @@ prompt_for_key() {
 	KEY_PATH="${KEY_DIR}/${KEY_NAME}"
 }
 
+# Restrict the chosen directory to its owner, including existing directories.
 prepare_directory() {
 	if [[ ! -d $KEY_DIR ]]; then
 		log_info "Creating directory: $KEY_DIR"
@@ -115,6 +121,7 @@ prepare_directory() {
 	chmod 700 "$KEY_DIR"
 }
 
+# Hold the directory lock from the overwrite check through permission changes.
 generate_key() (
 	flock -x 9
 	if key_path_taken "$KEY_PATH"; then
@@ -132,6 +139,7 @@ generate_key() (
 	log_info "Public:  ${KEY_PATH}.pub"
 ) 9<"$KEY_DIR"
 
+# Use the calling shell's agent so the identity remains available after exit.
 add_to_agent() {
 	local add_agent_input
 	if [[ $ADD_AGENT == "ask" ]]; then
@@ -164,6 +172,7 @@ add_to_agent() {
 	fi
 }
 
+# Copy only the public half, falling back to terminal output without a clipboard tool.
 copy_public_key() {
 	if [[ $COPY_CLIPBOARD == false ]]; then
 		return 0
@@ -197,6 +206,7 @@ copy_public_key() {
 	fi
 }
 
+# Resolve libraries through the installed link before gathering input and writing keys.
 main() {
 	local script_dir
 	script_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")

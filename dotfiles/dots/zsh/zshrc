@@ -6,6 +6,7 @@ case $- in *i*) ;; *) return ;; esac
 bindkey -v
 autoload -Uz compinit && compinit
 
+# Source the active startup file in this shell so local changes take effect immediately.
 reload() {
 	local config="${ZDOTDIR-$HOME}/.zshrc"
 	printf 'Reloading Zsh configuration from %s\n' "$config"

@@ -3,8 +3,8 @@
 # Requires curl, jq and GNU archive and checksum tools.
 set -euo pipefail
 
-# @description Fetch the latest stable Nerd Fonts tag and validate the four archive checksums.
-# @stdout Release tag on the first line, followed by one family and SHA-256 checksum per line.
+# Fetch the latest stable Nerd Fonts tag and validate the four archive checksums.
+# Output: Release tag on the first line, followed by one family and SHA-256 checksum per line.
 fetch_release_manifest() {
 	local jq_bin release
 
@@ -31,11 +31,11 @@ fetch_release_manifest() {
 ' <<<"$release"
 }
 
-# @description Download, verify, and extract each font archive before publishing the release directory.
-# @arg $1 string Parent directory for user-installed fonts.
-# @arg $2 string Destination directory for this release.
-# @arg $3 string GitHub download URL for this release.
-# @arg $4 string Newline-separated family names and SHA-256 checksums.
+# Download, verify, and extract each font archive before publishing the release directory.
+# $1 Parent directory for user-installed fonts.
+# $2 Destination directory for this release.
+# $3 GitHub download URL for this release.
+# $4 Newline-separated family names and SHA-256 checksums.
 install_release() (
 	local font_root=$1 target=$2 base_url=$3 archives=$4
 	local stage family checksum archive
@@ -57,7 +57,7 @@ install_release() (
 	mv -nT -- "$stage/fonts" "$target"
 )
 
-# @description Install the latest Nerd Fonts release on non-NixOS Linux and refresh the font cache when available.
+# Install the latest Nerd Fonts release on non-NixOS Linux and refresh the font cache when available.
 main() {
 	local manifest version base_url font_root target
 

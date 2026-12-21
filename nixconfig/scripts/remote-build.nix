@@ -22,12 +22,17 @@ let
       };
   checked = pkgs.writeShellScript "checked-disko" ''
     set -euo pipefail
-    source ${./disk-checks.sh}
-    host=${pkgs.lib.escapeShellArg name}
-    disk=${pkgs.lib.escapeShellArg disk}
-    device=$(readlink -f "$disk")
-    check_target "$host" "$disk" "$device"
-    exec ${installer.config.system.build.diskoScript}
+    # Recheck the live disk immediately before handing control to Disko.
+    main() {
+      source ${./disk-checks.sh}
+      host=${pkgs.lib.escapeShellArg name}
+      disk=${pkgs.lib.escapeShellArg disk}
+      device=$(readlink -f "$disk")
+      check_target "$host" "$disk" "$device"
+      exec ${installer.config.system.build.diskoScript}
+    }
+
+    main "$@"
   '';
 in
 assert builtins.attrNames disks == [ "main" ];

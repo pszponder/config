@@ -45,14 +45,19 @@
       RestartSec = "30min";
     };
     script = ''
-      printer=HL-L2350DW-2
-      uri=ipps://printer.home.arpa:443/ipp/print
-      if [ "$(lpstat -v "$printer")" != "device for $printer: $uri" ]; then
-        lpadmin -p "$printer" -E -v "$uri" -m everywhere -D 'Brother HL-L2350DW'
-      fi
-      if [ "$(lpstat -d)" != "system default destination: $printer" ]; then
-        lpadmin -d "$printer"
-      fi
+      # Only update the queue or default when CUPS reports a different value.
+      main() {
+        printer=HL-L2350DW-2
+        uri=ipps://printer.home.arpa:443/ipp/print
+        if [ "$(lpstat -v "$printer")" != "device for $printer: $uri" ]; then
+          lpadmin -p "$printer" -E -v "$uri" -m everywhere -D 'Brother HL-L2350DW'
+        fi
+        if [ "$(lpstat -d)" != "system default destination: $printer" ]; then
+          lpadmin -d "$printer"
+        fi
+      }
+
+      main "$@"
     '';
   };
 }

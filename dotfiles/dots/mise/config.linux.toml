@@ -48,7 +48,12 @@ zoxide = "latest"
 [bootstrap.hooks.post-tools]
 description = "Build the Bat theme cache after installing Linux tools"
 run = '''
-if [ -f "${BAT_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/bat}/themes/Catppuccin Mocha.tmTheme" ]; then
-    bat_bin=$(mise which bat) && "$bat_bin" cache --build
-fi
+# Resolve Bat through mise before the new tool is on the shell path.
+main() {
+    if [ -f "${BAT_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/bat}/themes/Catppuccin Mocha.tmTheme" ]; then
+        bat_bin=$(mise which bat) && "$bat_bin" cache --build
+    fi
+}
+
+main
 '''

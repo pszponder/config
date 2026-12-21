@@ -53,4 +53,12 @@ Keep Just recipes as short command entry points. Put declarative installation in
 
 Run `just check` for static checks, `just test-all` for the full automated suite, and `just smoke` to inspect installed links. See the [testing guide](docs/testing.md) for container prerequisites, focused tests, manual checks and rollback.
 
-Follow the [hook configuration](devenv.nix) for formatting. Use shfmt with Bash syntax and tabs for shared scripts, fish_indent for Fish, nixfmt for Nix and Oxfmt for Markdown, JSON, YAML and plain TOML. Keep template directives intact and leave generated lockfiles to their owning tools. Document prerequisites at the top of new scripts and explain any unusual fallback or compatibility constraint where it occurs.
+Follow the [hook configuration](devenv.nix) for formatting. Use shfmt with Bash syntax and tabs for shared scripts, fish_indent for Fish, nixfmt for Nix and Oxfmt for Markdown, JSON, YAML and plain TOML. Keep template directives intact and leave generated lockfiles to their owning tools.
+
+## Script conventions
+
+Start each standalone script with its purpose and prerequisites. Define helpers before a short `main` function that coordinates the steps. Call `main "$@"` once at the end of a shell command to preserve argument boundaries. Keep prompts, destructive actions and exit conditions visible in the control flow.
+
+Document what each helper expects and what it returns or changes. Explain unusual flags, shared state and cleanup requirements where they matter. For example, an `EXIT` trap that runs after `main` returns needs access to its cleanup paths.
+
+Sourced libraries expose named helpers. Shell startup files and plugin modules use their host's loading conventions. Keep those entry points out of the interactive shell's global `main` namespace. Use Fish's `--description` for autoloaded functions.
