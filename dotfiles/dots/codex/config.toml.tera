@@ -1,4 +1,5 @@
 [tui]
+theme = "catppuccin-mocha"
 # All options available through /statusline
 status_line = [
   "current-dir",

@@ -31,12 +31,13 @@ alias update-tools="mise up"
 [miserc.toml](../dots/mise/miserc.toml) selects the package source and adds the following layers.
 
 - [Shared](../dots/mise/config.toml) covers the CLI, including shell configuration and terminal tools. This is the server configuration.
-- [Workstation](../dots/mise/config.workstation.toml) adds Ghostty, VS Code, application defaults and graphical launchers. Mise renders Ghostty and VS Code settings on apply so generic workstations can use their own themes.
-- [Noctalia](../dots/mise/config.noctalia.toml) adds Umbriel bindings, Luciole, GTK bookmarks, wallpapers and the shell templates. It also enables the Noctalia theme in Ghostty and VS Code.
+- [Workstation](../dots/mise/config.workstation.toml) adds Ghostty, VS Code, application defaults and graphical launchers.
+- [Noctalia](../dots/mise/config.noctalia.toml) adds Umbriel bindings, Luciole, GTK bookmarks, wallpapers and the shell templates.
+- Omarchy uses the shared CLI tools. It skips the generic workstation layer so the installed desktop can manage Bash, Ghostty, btop, VS Code, launchers and session startup.
 
-[Bootstrap flags](../README.md#choose-a-profile) override system defaults and persist a marker named `server`, `workstation` or `noctalia` under `$XDG_CONFIG_HOME/dotfiles` (normally `~/.config/dotfiles`). Remove the selected marker to follow the system again. NixOS workstation and Noctalia modules provide defaults under `/etc/dotfiles`. An SSH login uses the same settings as a local session.
+[Bootstrap flags](../README.md#choose-a-profile) override system defaults and persist a marker named `server`, `workstation`, `omarchy` or `noctalia` under `$XDG_CONFIG_HOME/dotfiles` (normally `~/.config/dotfiles`). Remove the selected marker to follow the system again. NixOS workstation and Noctalia modules provide defaults under `/etc/dotfiles`. An SSH login uses the same settings as a local session.
 
-Check `mise config ls` after setup. To change roles without reinstalling packages, pass the new role to bootstrap with `--only dotfiles`. Previously installed files remain in place. Review `mise dot apply --prune --dry-run` before pruning any obsolete links. Generated themes and other application data may need separate cleanup.
+Check `mise config ls` after setup. To change roles without reinstalling packages, pass the new role to bootstrap with `--only dotfiles`. Preview explicit profile changes with `--dry-run`. Bootstrap prunes inactive dotfile groups and removes known obsolete links that still point into this checkout. Back up edited settings first.
 
 Run `bash tests/profiles.sh` from `dotfiles/` to exercise the profile resolver in temporary homes with simulated platform markers.
 

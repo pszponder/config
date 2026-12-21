@@ -7,6 +7,8 @@ auto_env = false
 {% set profile = "server" %}
 {% elif (config ~ "/dotfiles/workstation") is exists %}
 {% set profile = "workstation" %}
+{% elif (config ~ "/dotfiles/omarchy") is exists %}
+{% set profile = "omarchy" %}
 {% elif (config ~ "/dotfiles/noctalia") is exists or "/etc/dotfiles/noctalia" is exists %}
 {% set profile = "noctalia" %}
 {% elif "/etc/dotfiles/workstation" is exists %}
@@ -19,6 +21,9 @@ env = [
   "nixos",
 {% elif os() == "linux" %}
   "linux",
+{% endif %}
+{% if profile != "omarchy" %}
+  "repo-shell",
 {% endif %}
 {% if profile == "workstation" or profile == "noctalia" %}
   "workstation",

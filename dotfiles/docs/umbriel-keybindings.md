@@ -20,16 +20,9 @@ Press **Mod+/** to open Umbriel’s cheatsheet for the active bindings. The shor
 
 To stack two side-by-side windows, focus the right window and press **Mod+Ctrl+H**. Both windows are visible in the same column. Press **Mod+W** to show them as tabs, and press it again to restore the visible rows. To pull one tab out above or below its group, focus it and press **Mod+Shift+K** or **Mod+Shift+J**.
 
-## Themes and wallpapers
+## Appearance
 
-| Shortcut       | Action                                                          |
-| -------------- | --------------------------------------------------------------- |
-| Mod+Ctrl+W     | Open the [theme menu](machine-configuration.md#noctalia-colors) |
-| Mod+Ctrl+Alt+W | Browse wallpapers in the selected collection                    |
-| Mod+Ctrl+Alt+R | Scan for new images and cycle within a collection               |
-| Mod+Alt+W      | Open the native wallpaper picker                                |
-| Mod+Alt+R      | Advance to the next wallpaper globally                          |
-| Mod+Alt+T      | Toggle light and dark mode                                      |
+Press Mod+Alt+T to toggle Noctalia between Catppuccin Mocha and Latte.
 
 ## Apps and workspaces
 

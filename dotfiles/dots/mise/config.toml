@@ -3,15 +3,15 @@
 root = "{{ config_source | canonicalize | dirname | dirname }}"
 
 [dotfiles]
-# Link files within each app directory so local files can coexist.
-"atuin" = { mode = "symlink-each", variants = [
-  { default = true, target = "{{ xdg_config_home }}/atuin" },
+# Keep local application settings writable outside the checkout.
+"atuin/config.toml" = { mode = "template", variants = [
+  { default = true, target = "{{ xdg_config_home }}/atuin/config.toml" },
 ] }
 "bat" = { mode = "symlink-each", variants = [
   { default = true, target = "{{ xdg_config_home }}/bat" },
 ] }
-"btop" = { mode = "symlink-each", variants = [
-  { default = true, target = "{{ xdg_config_home }}/btop" },
+"btop/btop.conf" = { mode = "template", variants = [
+  { profile = "repo-shell", target = "{{ xdg_config_home }}/btop/btop.conf" },
 ] }
 "delta" = { mode = "symlink-each", variants = [
   { default = true, target = "{{ xdg_config_home }}/delta" },
@@ -77,22 +77,12 @@ if [ -f "${BAT_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/bat}/themes/Catppuc
         batcat cache --build
     fi
 fi
-{% if mise_env is defined and "noctalia" in mise_env %}
-seed="${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/seed-themes.sh"
-if [ -f "$seed" ] && [ -d "$HOME/Pictures/wallpapers" ]; then
-    bash "$seed" dotfiles
-fi
-{% endif %}
 '''
 
-# Seed writable copies. Noctalia can replace them without writing through a
-# symlink into the checkout, and repeated applies preserve generated colors.
-[dotfiles."atuin/themes/catppuccin-mocha-teal.toml"]
-mode = "copy"
-create_if_missing = true
-variants = [{ default = true, target = "{{ xdg_config_home }}/atuin/themes/noctalia.toml" }]
+[dotfiles."atuin/themes"]
+mode = "symlink-each"
+variants = [{ default = true, target = "{{ xdg_config_home }}/atuin/themes" }]
 
-[dotfiles."btop/themes/catppuccin_mocha.theme"]
-mode = "copy"
-create_if_missing = true
-variants = [{ default = true, target = "{{ xdg_config_home }}/btop/themes/noctalia.theme" }]
+[dotfiles."btop/themes"]
+mode = "symlink-each"
+variants = [{ profile = "repo-shell", target = "{{ xdg_config_home }}/btop/themes" }]

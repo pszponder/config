@@ -1,16 +1,14 @@
 # TODOs
 
-## Portable CLI and desktop themes
+## Portable CLI and desktop profiles
 
 - [x] Keep mise's Linux/NixOS package selection independent of machine role. Persist server or workstation and optional Noctalia integration locally. Default unknown hosts to CLI only.
-- [x] Keep shared CLI dotfiles usable without a desktop. Prefer ANSI colors and provide fallbacks for Atuin, btop and LazyVim when generated themes are missing.
+- [x] Use Catppuccin Mocha for shared CLI tools.
 - [x] Scope graphical apps and font installation to workstations. Keep wallpaper deployment, Umbriel bindings and Noctalia templates out of server installs.
 - [x] Test isolated server, generic workstation and Noctalia installs, including repeated applies and dry runs.
 - [x] Exercise CLI and desktop dotfiles in an Ubuntu 24.04 container. Check the tpx1 installation and evaluate the Kamigawa and server NixOS fixtures.
 - [ ] Verify full installation on Ubuntu Server and Ubuntu Desktop and on Kamigawa when hardware is available.
-- [x] Enable Theme Switcher, seed its editable catalog once and keep native favorites for curated light/dark modes. Include a Dynamic m3-tonal-spot collection and shortcuts for browsing and cycling within a theme.
-- [x] Verify live light/dark palette outputs on tpx1 and confirm picker thumbnail generation after the rebuild. Use the active background for Pywalfox.
-- [x] Detect Dynamic image brightness, discover new wallpapers, share collections through Git and let fzf follow terminal colors.
+- [x] Extend `dotfiles/bootstrap.sh`, installer argument handling and mise profile selection for `./bootstrap.sh --role workstation --desktop omarchy`. Persist the choice, reject desktop flags on servers and preserve NixOS defaults, generic workstations and CLI-only unknown hosts. Keep package selection independent.
 
 ## Repository
 
@@ -116,7 +114,7 @@ Keep physical machines running their current systems during this phase. Do not r
 Review these projects for ideas to adopt.
 
 - [ ] [butterrepo](https://justaguy.dev/drew/butterrepo) -> Part of [Butterbian](https://butterbian.org/)
-- [ ] [Omarchy](https://github.com/omacom/omarchy)
+- [x] [Omarchy](https://github.com/omacom/omarchy) workstation profile
 - [ ] [TheBlackDon - donnix](https://github.com/theblack-don/donnix)
 
 ## Completed
@@ -230,7 +228,7 @@ Completed the local installation workflow in a two-disk UEFI VM with a minimal h
   - [x] JetBrains Mono
   - [x] Symbols Only
 - [x] Review the old Stow justfile and document how to run setup tasks from devenv
-- [x] Use the terminal’s ANSI palette for fzf
+- [x] Use Catppuccin Mocha for fzf
 - [x] [fzf combos](https://www.youtube.com/watch?v=L11kfdAtj3I)
 - [x] Symlink catppuccin light and dark background image
 - [x] Review aliases from old dotfiles

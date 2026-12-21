@@ -1,14 +1,5 @@
-{
-  inputs,
-  lib,
-  pkgs,
-  ...
-}:
-{
+{ inputs, lib, ... }: {
   imports = [ inputs.noctalia.nixosModules.default ];
-
-  # Theme Switcher uses magick for wallpaper picker thumbnails.
-  environment.systemPackages = [ pkgs.imagemagick ];
 
   programs.noctalia = {
     enable = true;

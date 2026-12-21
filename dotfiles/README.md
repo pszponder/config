@@ -25,6 +25,9 @@ New machines default to CLI only. Bootstrap selects the package source separatel
 | Ubuntu Server or other CLI-only host | `./bootstrap.sh --role server` |
 | Ubuntu Desktop or other graphical workstation | `./bootstrap.sh --role workstation` |
 | Workstation running Noctalia and Umbriel | `./bootstrap.sh --role workstation --desktop noctalia` |
+| Existing Omarchy installation | `./bootstrap.sh --role workstation --desktop omarchy` |
+
+[Catppuccin Mocha](docs/machine-configuration.md#colors) is the default for shared tools.
 
 The same flags work with the installer using `bash -s -- --role workstation` at the end of the pipeline. The desktop layers deploy configuration files. Install the desktop applications separately on non-NixOS systems.
 
