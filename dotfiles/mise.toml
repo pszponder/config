@@ -15,8 +15,10 @@ source = "dots/zsh/zshrc"
 source = "dots/.claude/statusline-command.sh"
 
 [tasks.bootstrap]
-description = "Set up SSH keys after the machine configuration is applied"
+description = "Set up SSH keys and the repository development environment"
 depends = ["bootstrap-ssh"]
+raw = true
+run = "bash scripts/bootstrap-devenv.sh"
 
 [tasks.bootstrap-ssh]
 description = "Generate the default and personal GitHub SSH keys"

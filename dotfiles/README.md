@@ -67,7 +67,9 @@ On Linux outside NixOS, run `mise bootstrap --only packages,tools` to install ne
 
 ## Development setup
 
-With Nix and [devenv](https://devenv.sh/) installed, run `devenv shell` from the repository root to load the development tools and install the Git hooks. Install mise on the host to run bootstrap and dotfile tasks from this shell. For standalone hooks, run `just setup-git-hooks` from the repository root. See [Git hooks](../docs/git-hooks.md) for prerequisites and manual scans.
+On non-NixOS hosts, the full bootstrap installs Nix with flakes enabled and installs [devenv](https://devenv.sh/) in your Nix profile if needed. It loads the repository's development environment to install the Git hooks and allows this checkout to auto-activate in shells configured with the devenv hook. Open a new login session after a fresh Nix installation so your shell picks up the Nix profile. To run just the development environment setup from `dotfiles/`, use `bash scripts/bootstrap-devenv.sh`.
+
+On NixOS, run `devenv shell` from the repository root to load the development tools and install the Git hooks. See [Git hooks](../docs/git-hooks.md) for standalone setup and manual scans.
 
 ## Configuration guides
 
