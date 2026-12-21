@@ -74,6 +74,7 @@ On NixOS, run `devenv shell` from the repository root to load the development to
 ## Configuration guides
 
 - [Mise profiles, packages, and dotfiles](docs/mise-configuration.md)
+- [Changing default apps](docs/default-apps.md)
 - [Shell, tools, updates, fonts, and SSH](docs/machine-configuration.md)
 - [Codex and Claude Code](docs/coding-agents.md)
 - [Tmux and Herdr keybindings](docs/multiplexer-bindings.md)
