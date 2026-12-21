@@ -60,8 +60,16 @@ run_profile ./bootstrap.sh --role server --only dotfiles
 
 home=$tmp/desktop
 config=$home/.config
-mkdir "$home"
+mkdir -p "$config" "$home/.claude"
+ln -s "$PWD/dots/.claude/statusline-command.sh" "$home/.claude/statusline-command.sh"
+ln -s "$PWD/dots/mimeapps.list" "$config/mimeapps.list"
+ln -s "$PWD/dots/xdg-terminals.list" "$config/xdg-terminals.list"
+printf '%s\n' '{"includeCoAuthoredBy":false}' >"$home/.claude/settings.json"
 run_profile ./bootstrap.sh --role workstation --only dotfiles
+[[ $home/.claude/statusline-command.sh -ef dots/claude/statusline-command.sh ]]
+[[ $config/mimeapps.list -ef dots/xdg/mimeapps.list ]]
+[[ $config/xdg-terminals.list -ef dots/xdg/xdg-terminals.list ]]
+jq -e '.includeCoAuthoredBy == false and .statusLine.type == "command"' "$home/.claude/settings.json" >/dev/null
 [[ -f $config/ghostty/config.ghostty && -f $config/Code/User/settings.json ]]
 [[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
 if grep -qi noctalia "$config/ghostty/config.ghostty" "$config/Code/User/settings.json"; then
@@ -70,6 +78,7 @@ fi
 run_profile mise config ls
 grep -q config.workstation.toml "$tmp/log"
 run_profile ./bootstrap.sh --role workstation --desktop noctalia --only dotfiles
+[[ -s $config/gtk-3.0/bookmarks && ! -e $config/luciole/bookmarks.tera && ! -L $config/luciole/bookmarks.tera ]]
 run_profile mise config ls
 grep -q config.noctalia.toml "$tmp/log"
 home=$tmp/nixos
@@ -85,6 +94,7 @@ grep -q "Catppuccin Mocha" "$config/Code/User/settings.json"
 run_profile mise config ls
 grep -q config.nixos.toml "$tmp/log"
 run_profile ./bootstrap.sh --role server --only dotfiles
+[[ ! -L $config/mimeapps.list && ! -L $config/xdg-terminals.list ]]
 run_profile mise config ls
 if grep -Eq 'config\.(workstation|noctalia)\.toml' "$tmp/log"; then
 	exit 1

@@ -12,7 +12,11 @@ variants = [{ profile = "repo-shell" }]
 source = "dots/zsh/zshrc"
 
 [dotfiles."~/.claude/statusline-command.sh"]
-source = "dots/.claude/statusline-command.sh"
+source = "dots/claude/statusline-command.sh"
+[dotfiles."~/.claude/settings.json/statusline"]
+source = "dots/claude/settings.json"
+merge = true
+permissions = "0600"
 
 [tasks.bootstrap]
 description = "Set up SSH keys and the repository development environment"

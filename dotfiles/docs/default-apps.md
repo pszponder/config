@@ -5,7 +5,7 @@ Edit the files under `dotfiles/dots/` in this checkout. The [Mise workstation pr
 ## Browser and file associations
 
 1. Install the new app and find its exact desktop file name, such as `firefox.desktop` or `org.gnome.Loupe.desktop`. Look under the `applications/` subdirectory of `${XDG_DATA_HOME:-$HOME/.local/share}` and each directory in `XDG_DATA_DIRS`. Package sources can use different desktop IDs for the same app.
-2. Edit `[Default Applications]` in [mimeapps.list](../dots/mimeapps.list). When switching browsers, update `x-scheme-handler/http`, `x-scheme-handler/https`, and `text/html` together. For a file viewer, change or add the relevant MIME type, such as `image/png` or `application/pdf`. Keep the trailing semicolon on each app list. Use `xdg-mime query filetype ./example.pdf` if you need to identify a file's MIME type.
+2. Edit `[Default Applications]` in [mimeapps.list](../dots/xdg/mimeapps.list). When switching browsers, update `x-scheme-handler/http`, `x-scheme-handler/https`, and `text/html` together. For a file viewer, change or add the relevant MIME type, such as `image/png` or `application/pdf`. Keep the trailing semicolon on each app list. Use `xdg-mime query filetype ./example.pdf` if you need to identify a file's MIME type.
 3. Query the active defaults and try opening a matching link or file.
 
    ```sh
@@ -19,7 +19,7 @@ Umbriel's `Mod+Shift+Enter` runs the [browser launcher](../dots/bin/browser), wh
 
 ## Terminal
 
-Put the new terminal's desktop ID first in [xdg-terminals.list](../dots/xdg-terminals.list). The terminal must be supported by `xdg-terminal-exec`. Run `xdg-terminal-exec` to verify the selection, or press `Mod+Enter` in Umbriel. For software that reads the `TERMINAL` environment variable from the systemd user environment, also update the executable name in [60-applications.conf](../dots/environment.d/60-applications.conf). Run `systemctl --user daemon-reload`, check the value with `systemctl --user show-environment`, and restart any affected user service. See [systemd environment.d](https://www.freedesktop.org/software/systemd/man/latest/environment.d.html).
+Put the new terminal's desktop ID first in [xdg-terminals.list](../dots/xdg/xdg-terminals.list). The terminal must be supported by `xdg-terminal-exec`. Run `xdg-terminal-exec` to verify the selection, or press `Mod+Enter` in Umbriel. For software that reads the `TERMINAL` environment variable from the systemd user environment, also update the executable name in [60-applications.conf](../dots/environment.d/60-applications.conf). Run `systemctl --user daemon-reload`, check the value with `systemctl --user show-environment`, and restart any affected user service. See [systemd environment.d](https://www.freedesktop.org/software/systemd/man/latest/environment.d.html).
 
 ## Editor and pager
 

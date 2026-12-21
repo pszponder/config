@@ -123,7 +123,9 @@ prune_profile_links() {
 		links+=(
 			"$config/Code/User/keybindings.json" Code/User/keybindings.json
 			"$config/mimeapps.list" mimeapps.list
+			"$config/mimeapps.list" xdg/mimeapps.list
 			"$config/xdg-terminals.list" xdg-terminals.list
+			"$config/xdg-terminals.list" xdg/xdg-terminals.list
 			"$HOME/.local/bin/browser" bin/browser
 			"$HOME/.local/bin/terminal" bin/terminal
 		)

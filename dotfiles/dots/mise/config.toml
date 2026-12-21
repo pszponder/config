@@ -48,10 +48,6 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
 ] }
 "vim" = { mode = "symlink-each", variants = [{ default = true, target = "~/.vim" }] }
 
-[dotfiles."~/.claude/settings.json/statusline"]
-merge = true
-permissions = "0600"
-
 [dotfiles."codex/config.toml.tera"]
 mode = "template"
 create_if_missing = true

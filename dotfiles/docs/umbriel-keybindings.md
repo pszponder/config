@@ -30,7 +30,7 @@ Press Mod+Alt+T to toggle Noctalia between Catppuccin Mocha and Latte.
 | --- | --- |
 | Mod+Space | Open Noctalia Launcher |
 | Mod+Enter | Open the default terminal |
-| Mod+Shift+Enter | Open the default HTTPS browser from [mimeapps.list](../dots/mimeapps.list) |
+| Mod+Shift+Enter | Open the default HTTPS browser from [mimeapps.list](../dots/xdg/mimeapps.list) |
 | Mod+F | Open Luciole Files |
 | Mod+N | Open Obsidian |
 | Alt+Tab / Alt+Shift+Tab | Cycle through recently used windows forward / backward |
