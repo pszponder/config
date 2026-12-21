@@ -1,6 +1,6 @@
 # Umbriel and Noctalia keybindings
 
-Press **Mod+/** to open Umbriel’s cheatsheet for the active bindings. The shortcuts are defined in [Umbriel’s config](../dots/umbriel/config.toml).
+Press **Mod+?** (**Mod+Shift+/**) to open Umbriel’s keyboard shortcut menu. The shortcuts are defined in [Umbriel’s config](../dots/umbriel/config.toml).
 
 ## Windows, columns, and tabs
 
@@ -32,6 +32,7 @@ Press Mod+Alt+T to toggle Noctalia between Catppuccin Mocha and Latte.
 | Mod+Enter | Open the default terminal |
 | Mod+Shift+Enter | Open the default HTTPS browser from [mimeapps.list](../dots/mimeapps.list) |
 | Mod+F | Open Luciole Files |
+| Mod+N | Open Obsidian |
 | Alt+Tab / Alt+Shift+Tab | Cycle through recently used windows forward / backward |
 | Mod+1–9 | Switch to a numbered workspace on the current output |
 | Mod+Shift+1–9 | Move the focused window to a numbered workspace on the current output |

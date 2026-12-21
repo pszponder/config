@@ -223,12 +223,13 @@ natural_scroll = true
 "Mod+Return" = { action = "spawn ~/.local/bin/terminal", repeat = false }
 "Mod+Shift+Return" = { action = "spawn ~/.local/bin/browser", repeat = false }
 "Mod+F" = { action = "spawn ~/.local/bin/files", repeat = false }
+"Mod+N" = { action = "spawn obsidian", repeat = false }
 "Alt+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = false }
 "Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
-"Mod+Slash" = { action = "cheatsheet-toggle", repeat = false }
+"Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
 "Mod+Alt+T" = { action = "spawn noctalia msg theme-mode-toggle", repeat = false }
 "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
 
