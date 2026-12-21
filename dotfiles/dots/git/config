@@ -12,10 +12,7 @@
 
 [core]
     editor = nvim
-    # excludesfile = ~/.gitignore      # not needed: git auto-reads ~/.config/git/ignore (XDG default)
     autocrlf = input # convert CRLF to LF on commit
-    # pager = delta --dark # use delta for paging
-    # pager = less
     compression = 9 # maximum compression for git objects
     whitespace = error # highlight whitespace errors
     preloadindex = true # speed up git operations by preloading index
@@ -48,18 +45,12 @@
     untracked = cyan
 
 [status]
-    # To show long status, run 'git status --long'
-    # short = true # show short status
     branch = true # show branch name
     showUntrackedFiles = all # show untracked files
     showStash = true
 
 [help]
-    # autoCorrect = immediate # autocorrect typos immediately
     autoCorrect = prompt # prompt before autocorrecting typos
-
-[pager]
-    # status = true # use less for paging
 
 [diff]
     colorMoved = default
@@ -68,8 +59,6 @@
     interHunkContext = 3
     renames = copies # detect renames and copies
     context = 5 # show 5 lines of context
-    # noprefix = true
-    # tool = default-difftool # use 'git difftool' to see changes
 
 [interactive]
     diffFilter = "if command -v delta >/dev/null 2>&1; then exec delta --color-only; else exec cat; fi"
@@ -80,13 +69,11 @@
     abbreviateCommands = true # abbreviate rebase commands
     updateRefs = true # update branch refs after rebase
     autoSquash = true # auto squash commits
-    # tool = default-mergetool # use 'git mergetool' to resolve conflicts
     missingCommitsCheck = warn # warn about missing commits during rebase
 
 [merge]
     conflictStyle = zdiff3
     autoStash = true # auto stash before merge
-    # tool = default-mergetool # use 'git mergetool' to resolve conflicts
 
 [include]
     path = ../delta/themes/catppuccin.gitconfig
@@ -95,7 +82,6 @@
     features = catppuccin-mocha
     dark = true
     hyperlinks = true # enable hyperlinks
-    # syntax-theme = Dracula
     line-numbers = true # show line numbers
     side-by-side = true # show diffs side-by-side
     navigate = true # allow navigating between hunks
@@ -106,7 +92,6 @@
     followTags = true # push tags when pushing commits
 
 [pull]
-    # rebase = interactive # rebase instead of merge when pulling (and allow interactive rebase)
     rebase = true # rebase instead of merge when pulling
 
 [credential]
@@ -140,8 +125,8 @@
     # Ex. git u '*.py' '*.md' to stage all changes to python and markdown files
     u = "!f() { git add --update \"$@\" && git status; }; f"
 
-    # Add a main alias for master to legacy repsoitories
-    # Usage: git master-as-main
+    # Add a main alias for master to legacy repositories
+    # Usage: git alias-master-as-main
     alias-master-as-main = !git symbolic-ref refs/heads/main refs/heads/master && git symbolic-ref refs/remotes/origin/main refs/remotes/origin/master && git switch main
 
     # Select and switch branches w/ fzf

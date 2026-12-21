@@ -1,17 +1,13 @@
 // Workstation preferences rendered by mise into the VS Code user directory.
 // Edit this template to keep changes across profile applications.
 {
-  // =============================================
-  // ================ GENERAL ====================
-  // =============================================
+  // General
   "breadcrumbs.enabled": true,
   "zenMode.hideLineNumbers": false,
   "files.trimTrailingWhitespace": true,
   "security.workspace.trust.untrustedFiles": "open",
   "workbench.sideBar.location": "right",
-  // =============================================
-  // ================ EDITOR =====================
-  // =============================================
+  // Editor
   "editor.fontSize": 16,
   "editor.fontFamily": "'CaskaydiaCove Nerd Font', 'Cascadia Code NF', 'Liga ComicCode Nerd Font', SymbolsNerdFont",
   "editor.fontLigatures": "'ss01', 'ss02', 'ss03', 'ss04', 'ss05', 'ss06', 'ss07', 'ss08', 'calt', 'dlig', 'liga'",
@@ -23,13 +19,8 @@
   "editor.formatOnSave": true,
   "editor.suggest.insertMode": "replace",
   "editor.linkedEditing": true,
-  //   "editor.minimap.autohide": true,
   "editor.mouseWheelZoom": true,
-  "editor.codeActionsOnSave": {
-    // "source.fixAll": "explicit",
-    // "source.sortImports": "explicit",
-    // "source.organizeImports": "explicit"
-  },
+  "editor.codeActionsOnSave": {},
   "editor.bracketPairColorization.enabled": true,
   "editor.lineHeight": 25,
   "editor.letterSpacing": 0.5,
@@ -42,12 +33,9 @@
   "editor.stickyScroll.enabled": true,
   "editor.cursorSurroundingLines": 8,
   // SEE LANGUAGE SPECIFIC SETTINGS FOR TAB SIZE
-  // =============================================
-  // ================ TERMINAL ===================
-  // =============================================
+  // Terminal
   "terminal.integrated.fontSize": 16,
   "terminal.integrated.shellIntegration.enabled": true,
-  //   "terminal.integrated.enableMultiLinePasteWarning": false,
   "terminal.integrated.scrollback": 10000, // Amount of lines to keep in terminal
   "terminal.integrated.smoothScrolling": true,
   "terminal.integrated.profiles.linux": {
@@ -60,56 +48,34 @@
       "icon": "terminal-bash"
     }
   },
-  //   "terminal.external.linuxExec": "which $ZSH",
   "terminal.integrated.defaultProfile.linux": "bash",
-  // =============================================
-  // ================ WORKBENCH ==================
-  // =============================================
+  // Workbench
   "workbench.colorTheme": "Catppuccin Mocha",
   "workbench.iconTheme": "catppuccin-mocha",
   "workbench.activityBar.location": "top",
   "@azure.argTenant": "",
   "workbench.editor.titleScrollbarSizing": "large",
-  //   "workbench.statusBar.visible": false,
-  //   "workbench.activityBar.visible": false,
-  // =============================================
-  // ================ EXPLORER ===================
-  // =============================================
+  // Explorer
   "explorer.confirmDragAndDrop": true,
-  // =============================================
-  // ================== GIT ======================
-  // =============================================
+  // Git
   "git.autofetch": true,
-  // =============================================
-  // ================ WINDOW =====================
-  // =============================================
+  // Window
   "window.menuBarVisibility": "toggle",
   "window.commandCenter": true,
   "window.titleBarStyle": "custom",
-  // =============================================
-  // ================ NOTEBOOK ====================
-  // =============================================
+  // Notebook
   "notebook.formatOnSave.enabled": true,
   "notebook.output.wordWrap": true,
-  //   "notebook.codeActionsOnSave": {
-  //     "notebook.source.fixAll": true,
-  //     "notebook.source.organizeImports": true
-  //   },
-  // =============================================
-  // ============= GITHUB COPILOT ================
-  // =============================================
+  // Github Copilot
   "github.copilot.enable": {
     "*": true,
     "plaintext": false,
     "markdown": false,
     "scminput": false
   },
-  // =============================================
-  // ================ VIM SETTINGS ===============
-  // =============================================
+  // Vim Settings
   "vim.handleKeys": {
     // Enable / Disable specific VIM Bindings in VSCode
-    // "<C-w>": false, // Disable VIM binding for "Close Window"
     "<C-f>": false // Disable VIM binding for "Find in File"
   },
   "vim.leader": "<Space>",
@@ -126,16 +92,6 @@
       "before": ["j", "j"],
       "after": ["<Esc>"]
     }
-    // // "jk" in Insert Mode => Go to Normal Mode
-    // {
-    //   "before": ["j", "k"],
-    //   "after": ["<Esc>"]
-    // },
-    // // "kj" in Insert Mode => Go to Normal Mode
-    // {
-    //   "before": ["k", "j"],
-    //   "after": ["<Esc>"]
-    // }
   ],
   "vim.normalModeKeyBindingsNonRecursive": [
     // NAVIGATION
@@ -149,8 +105,6 @@
       "commands": [":bnext"]
     },
     // splits
-    // { "before": ["leader", "v"], "commands": [":vsplit"] },
-    // { "before": ["leader", "s"], "commands": [":split"] },
     {
       "before": ["leader", "\\"],
       "commands": [":vsplit"]
@@ -169,22 +123,18 @@
     },
     // panes / window navigation
     {
-      // "before": ["leader", "h"],
       "before": ["<C-h>"],
       "commands": ["workbench.action.focusLeftGroup"]
     },
     {
-      // "before": ["leader", "j"],
       "before": ["<C-j>"],
       "commands": ["workbench.action.focusBelowGroup"]
     },
     {
-      // "before": ["leader", "k"],
       "before": ["<C-k>"],
       "commands": ["workbench.action.focusAboveGroup"]
     },
     {
-      // "before": ["leader", "l"],
       "before": ["<C-l>"],
       "commands": ["workbench.action.focusRightGroup"]
     },
@@ -325,32 +275,19 @@
   "vim.surround": true, // Enable surround.vim -- https://github.com/VSCodeVim/Vim#vim-surround
   "vim.surround.suppressSurroundingSpaces": true, // Don't add spaces when surrounding with quotes
   "vim.commentary": true, // Enable commentary.vim -- https://github.com/VSCodeVim/Vim#vim-commentary
-  // =============================================
-  // ============== LANGUAGE SPECIFIC ============
-  // =============================================
+  // Language Specific
   "editor.insertSpaces": true, // Default to tabs
   "editor.tabSize": 4, // Default to 4 spaces
   "editor.detectIndentation": true, // Auto detect indentation
-  "[javascript]": {
-    // "editor.tabSize": 4
-  },
+  "[javascript]": {},
   "js/ts.updateImportsOnFileMove.enabled": "always",
-  "[typescriptreact]": {
-    // "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[typescript]": {
-    // "editor.tabSize": 4
-  },
+  "[typescriptreact]": {},
+  "[typescript]": {},
   "[css]": {
     "editor.suggest.insertMode": "replace"
   },
-  "[json]": {
-    // "editor.tabSize": 4
-  },
-  "[csharp]": {
-    // "editor.defaultFormatter": "ms-dotnettools.csharp"
-    // "editor.tabSize": 4
-  },
+  "[json]": {},
+  "[csharp]": {},
   "[python]": {
     "editor.tabSize": 4,
     "editor.insertSpaces": true,
@@ -363,7 +300,6 @@
   },
   "python.analysis.typeCheckingMode": "strict",
   "python.analysis.autoImportCompletions": true,
-  // "python.defaultInterpreterPath": "${env:HOME}/.pixi/bin/python",
   "[go]": {
     "editor.tabSize": 4,
     "editor.insertSpaces": false
@@ -384,9 +320,7 @@
     },
     "editor.defaultFormatter": "yzhang.markdown-all-in-one"
   },
-  // =============================================
-  // ================ EXTENSIONS =================
-  // =============================================
+  // Extensions
   "markdown.extension.list.indentationSize": "inherit",
   "markdown.extension.tableFormatter.normalizeIndentation": true,
   "sonarlint.pathToNodeExecutable": "${env:HOME}/.local/share/mise/shims/node",
@@ -517,9 +451,7 @@
     "#_("
   ],
   "cSpell.userWords": [],
-  "[jsonc]": {
-    // "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
+  "[jsonc]": {},
   "githubPullRequests.createOnPublishBranch": "never",
   "redhat.telemetry.enabled": true,
   "mermaid.vscode.aiExportName": false,

@@ -36,6 +36,8 @@ staged = " "
 renamed = "󰁕 "
 deleted = " "
 
+# These symbols customize modules when Starship detects the relevant tools.
+# Keep the Nerd Font glyphs even on hosts without those tools installed.
 [aws]
 symbol = " "
 
