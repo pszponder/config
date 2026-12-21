@@ -29,3 +29,6 @@ id_ecdsa
 ssh_host_*_key
 /nixconfig/secrets-local/
 /nixconfig/hosts/*/secrets-local/
+
+# Neovim diagnostic logs
+nvim.log
