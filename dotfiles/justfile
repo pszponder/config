@@ -25,13 +25,3 @@ bootstrap step="all":
         nerdfonts) mise run --skip-tools bootstrap-fonts ;; \
         ssh) mise run bootstrap-ssh ;; \
     esac
-
-# Keep existing invocations working.
-[private]
-bootstrap-dirs: (bootstrap "dirs")
-
-[private]
-bootstrap-fonts: (bootstrap "nerdfonts")
-
-[private]
-bootstrap-ssh: (bootstrap "ssh")

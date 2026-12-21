@@ -35,11 +35,7 @@ alias update-tools="mise up"
 - [Noctalia](../dots/mise/config.noctalia.toml) adds Umbriel bindings, Luciole, GTK bookmarks, wallpapers and the shell templates.
 - Omarchy uses the shared CLI tools. It skips the generic workstation layer so the installed desktop can manage Bash, Ghostty, btop, VS Code, launchers and session startup.
 
-[Bootstrap flags](../README.md#choose-a-profile) override system defaults and persist a marker named `server`, `workstation`, `omarchy` or `noctalia` under `$XDG_CONFIG_HOME/dotfiles` (normally `~/.config/dotfiles`). Remove the selected marker to follow the system again. NixOS workstation and Noctalia modules provide defaults under `/etc/dotfiles`. An SSH login uses the same settings as a local session.
-
-Check `mise config ls` after setup. To change roles without reinstalling packages, pass the new role to bootstrap with `--only dotfiles`. Preview explicit profile changes with `--dry-run`. Bootstrap prunes inactive dotfile groups and removes known obsolete links that still point into this checkout. Back up edited settings first.
-
-Run `bash tests/profiles.sh` from `dotfiles/` to exercise the profile resolver in temporary homes with simulated platform markers.
+See [layer selection and recovery](#how-layers-combine) for marker priority and profile changes. Remove the selected local marker to follow the system defaults again. SSH logins use the same profile as local sessions.
 
 ## Managing dotfiles
 
@@ -70,7 +66,7 @@ The base configuration always loads. NixOS selects `nixos`, other Linux systems 
 | Noctalia workstation | yes        | yes         | yes      |
 | Omarchy workstation  | no         | no          | no       |
 
-Omarchy retains its own Bash, btop and desktop settings. For a single run, an explicit role and desktop set `DOTFILES_PROFILE`. Otherwise [miserc.toml](../dots/mise/miserc.toml) checks that variable, then local markers in order of server, workstation, Omarchy and Noctalia, then system defaults for Noctalia and workstation. Only an explicit profile selection through bootstrap persists a new marker.
+Omarchy retains its own Bash, btop and desktop settings. For a single run, an explicit role and desktop set `DOTFILES_PROFILE`. Otherwise [miserc.toml](../dots/mise/miserc.toml) checks that variable, then markers under `$XDG_CONFIG_HOME/dotfiles` (normally `~/.config/dotfiles`) in order of server, workstation, Omarchy and Noctalia, then system defaults under `/etc/dotfiles` for Noctalia and workstation. Only an explicit profile selection through bootstrap persists a new marker.
 
 ## Preview and recovery
 

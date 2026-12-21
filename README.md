@@ -32,19 +32,6 @@ Preview a new machine with `just dots bootstrap --dry-run`, then run `just dots 
 
 Run `just remote-ssh` from the root to switch the GitHub origin to SSH after configuring your key. For standalone [Git hooks](docs/git-hooks.md), run `just setup-git-hooks`.
 
-## Moving from separate checkouts
-
-Keep the old checkouts until you have verified your links. From this directory, review the new mise configuration and preview changes.
-
-```sh
-cd dotfiles
-mise trust
-mise dot diff
-mise dot status
-```
-
-Back up local edits and resolve conflicting links before running `mise dot apply`. Check `mise dot status` again. For a new machine, use [bootstrap](dotfiles/README.md) instead.
-
 ## System changes
 
 From the root, run `just check` and preview activation with `just nix preview`. Use `just nix switch` to activate immediately or `just nix boot` to activate on the next boot. Both default to the local hostname.

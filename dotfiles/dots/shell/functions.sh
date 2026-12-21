@@ -1,5 +1,12 @@
-# Shared interactive helpers for Bash and Zsh.
-# Keep Fish implementations separate because its function syntax differs.
+# Bash and Zsh load this file after mise so aliases see the active tools.
+# Fish reads the same alias files with its own abbreviation parser.
+# shellcheck disable=SC1091
+
+. "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases"
+if command -v opencode2 >/dev/null; then alias oc='opencode2'; fi
+if command -v eza >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-eza"; fi
+if command -v bat >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-bat"; fi
+
 _shell_function_help() {
 	[ "$1" = "--help" ] || return 1
 	printf 'Usage: %s\n%s\n' "$2" "$3"
