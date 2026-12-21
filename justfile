@@ -28,9 +28,28 @@ check-dots:
     shfmt -ln bash -d "${files[@]}"
     shellcheck -s bash -S warning "${files[@]}"
     zsh -n dotfiles/dots/zsh/zshrc
-    git ls-files -z -- '*.fish' | xargs -0 -r fish_indent --check
-    git ls-files -z -- '*.md' '*.json' '*.toml' '*.yaml' '*.yml' ':!nixconfig/**' ':!**/lazy-lock.json' | xargs -0 -r oxfmt --check --
+    git ls-files --cached --others --exclude-standard -z -- '*.fish' | xargs -0 -r fish_indent --check
+    git ls-files --cached --others --exclude-standard -z -- '*.md' '*.json' '*.toml' '*.yaml' '*.yml' ':!nixconfig/**' ':!**/lazy-lock.json' | xargs -0 -r oxfmt --check --
 
 # Exercise profile transitions with temporary homes and the installed mise
 test-profiles:
     bash dotfiles/tests/profiles.sh
+
+# Start interactive shells with isolated homes and optional tools hidden
+test-shells:
+    bash dotfiles/tests/shells.sh
+
+# Exercise user commands without updating the machine or generating keys
+test-scripts:
+    bash dotfiles/tests/scripts.sh
+
+# Repeat the profile suite inside a disposable offline Ubuntu container
+test-containers:
+    bash dotfiles/tests/containers.sh
+
+# Require every automated suite, including container coverage
+test-all: check test-profiles test-shells test-scripts test-containers
+
+# Inspect installed links and dependencies without applying changes
+smoke:
+    bash dotfiles/tests/smoke.sh

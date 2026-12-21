@@ -4,7 +4,7 @@ This guide configures separate personal and work Git identities and SSH keys, se
 
 For key generation, passphrases, agents, permissions, and remote server access, see [SSH client setup](ssh-setup.md). This guide assumes Git and the OpenSSH client are installed.
 
-This repo already deploys the personal `pszponder` profile under Git's XDG directory. Follow the [repo bootstrap](../README.md#git-and-ssh-setup) to create and register the personal key. Use the examples below to add other accounts.
+This repo already deploys the personal `pszponder` profile under Git's XDG directory. Follow the [repo bootstrap](machine-configuration.md#git-and-ssh) to create and register the personal key. Use the examples below to add other accounts.
 
 Two settings serve different purposes:
 

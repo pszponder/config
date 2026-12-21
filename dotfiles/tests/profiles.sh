@@ -2,6 +2,19 @@
 # Exercise the real mise resolver without installing packages or changing HOME.
 # Requires mise on PATH. All profile transitions use temporary homes.
 set -Eeuo pipefail
+# Never enter bootstrap’s interactive installer from a test.
+for tool in mise jq; do
+	command -v "$tool" >/dev/null || {
+		echo "Missing $tool on PATH. See docs/testing.md." >&2
+		exit 1
+	}
+done
+# Check the actual CLI because an older shell package can shadow a working host mise.
+if ! mise bootstrap --help | grep -F -- "--prune-dotfiles" >/dev/null; then
+	printf "Unsupported mise at %s (%s). Need bootstrap --prune-dotfiles.\n" "$(command -v mise)" "$(mise --version)" >&2
+	echo "Use mise 2026.11.6 or another compatible release, then re-enter devenv shell." >&2
+	exit 1
+fi
 root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
@@ -37,6 +50,32 @@ grep -qx 'color_theme = "catppuccin_mocha.theme"' "$config/btop/btop.conf"
 [[ -s $config/atuin/themes/catppuccin-mocha-teal.toml && -s $config/btop/themes/catppuccin_mocha.theme ]]
 run_profile mise config ls
 grep -q config.linux.toml "$tmp/log"
+
+# Declining a backup must leave the original intact. Accepting it once
+# must preserve its contents even after a second apply.
+home=$tmp/conflict
+config=$home/.config
+mkdir -p "$config/mise"
+echo "# local settings" >"$config/mise/config.toml"
+# Even with backup consent, an old mise must fail before moving local files.
+mkdir "$tmp/old-bin"
+printf '%s\n' '#!/bin/sh' 'echo "mise bootstrap --force-dotfiles"' >"$tmp/old-bin/mise"
+chmod +x "$tmp/old-bin/mise"
+if PATH="$tmp/old-bin:$PATH" run_profile ./bootstrap.sh --role server --only dotfiles <<<y; then
+	exit 1
+fi
+grep -Fq 'Unsupported mise' "$tmp/log"
+grep -qx "# local settings" "$config/mise/config.toml"
+if run_profile ./bootstrap.sh --role server --only dotfiles <<<n; then
+	exit 1
+fi
+grep -qx "# local settings" "$config/mise/config.toml"
+run_profile ./bootstrap.sh --role server --only dotfiles <<<y
+run_profile ./bootstrap.sh --only dotfiles </dev/null
+[[ $config/mise/config.toml -ef dots/mise/config.toml ]]
+backups=("$config"/mise.backup.*/config.toml)
+[[ ${#backups[@]} == 1 ]]
+grep -qx "# local settings" "${backups[0]}"
 
 home=$tmp/omarchy
 config=$home/.config

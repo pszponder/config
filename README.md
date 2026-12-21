@@ -51,6 +51,6 @@ Keep Just recipes as short command entry points. Put declarative installation in
 
 ## Checking a change
 
-From the development shell, run `just check` for portable formatting and lint checks plus NixOS validation. After changing profile selection or links, also run `just test-profiles` with mise on PATH. It copies the dotfiles tree and runs offline with temporary homes. Neither command activates a system configuration.
+Run `just check` for static checks, `just test-all` for the full automated suite, and `just smoke` to inspect installed links. See the [testing guide](docs/testing.md) for container prerequisites, focused tests, manual checks and rollback.
 
 Follow the [hook configuration](devenv.nix) for formatting. Use shfmt with Bash syntax and tabs for shared scripts, fish_indent for Fish, nixfmt for Nix and Oxfmt for Markdown, JSON, YAML and plain TOML. Keep template directives intact and leave generated lockfiles to their owning tools. Document prerequisites at the top of new scripts and explain any unusual fallback or compatibility constraint where it occurs.

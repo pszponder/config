@@ -12,12 +12,14 @@ let
 in
 {
   # https://devenv.sh/packages/
+  # Use the host mise from bootstrap. This nixpkgs pin lacks --prune-dotfiles.
   packages = with pkgs; [
     betterleaks
     bubblewrap
     deadnix
     fish
     git
+    jq
     just
     nixfmt
     oxfmt

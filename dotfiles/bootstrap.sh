@@ -195,16 +195,13 @@ main() {
 		export DOTFILES_PROFILE=$profile
 		printf 'Dotfile profile: %s\n' "$profile"
 	fi
-	if [[ $preview == false ]]; then
-		if [[ -n $profile ]]; then
-			for arg in "${profiles[@]}"; do
-				if [[ -L $profile_dir/$arg || (-e $profile_dir/$arg && (! -f $profile_dir/$arg || -s $profile_dir/$arg)) ]]; then
-					printf 'Expected an empty profile marker at %s\n' "$profile_dir/$arg" >&2
-					return 1
-				fi
-			done
-		fi
-		backup_mise_config "$repo_dir/dots/mise"
+	if [[ $preview == false && -n $profile ]]; then
+		for arg in "${profiles[@]}"; do
+			if [[ -L $profile_dir/$arg || (-e $profile_dir/$arg && (! -f $profile_dir/$arg || -s $profile_dir/$arg)) ]]; then
+				printf 'Expected an empty profile marker at %s\n' "$profile_dir/$arg" >&2
+				return 1
+			fi
+		done
 	fi
 
 	if ! mise_bin=$(command -v mise); then
@@ -218,6 +215,16 @@ main() {
 			return 1
 		fi
 		"$mise_bin" -C "$repo_dir" trust
+	fi
+
+	# Only explicit profile changes prune files. Reject incompatible mise
+	# before moving any of the user's existing configuration.
+	if [[ -n $profile ]] && ! "$mise_bin" bootstrap --help | grep -F -- '--prune-dotfiles' >/dev/null; then
+		printf 'Unsupported mise at %s. Profile changes require mise bootstrap --prune-dotfiles. Update mise or check PATH.\n' "$mise_bin" >&2
+		return 1
+	fi
+	if [[ $preview == false ]]; then
+		backup_mise_config "$repo_dir/dots/mise"
 	fi
 
 	# Bootstrap hooks and tasks also invoke mise by name.
