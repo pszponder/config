@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Install the tools for this checkout's development environment on non-NixOS hosts.
+# Run as the account that will use the development shell.
 set -euo pipefail
 
 # @description Append standard Nix profile directories to PATH for non-login shells.

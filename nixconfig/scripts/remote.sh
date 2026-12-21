@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Coordinate remote installation from the NixOS checkout.
+# Verify the target and disk using the remote installation guide first.
 set -euo pipefail
 umask 077
 # shellcheck source=scripts/disk-checks.sh

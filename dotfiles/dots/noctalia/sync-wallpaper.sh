@@ -1,4 +1,6 @@
 #!/bin/sh
+# Match the Noctalia wallpaper to the active light or dark theme.
+# Requires the running shell and the profile's wallpaper links.
 set -eu
 
 case "$(noctalia msg theme-mode-get)" in

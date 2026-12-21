@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Prepare local installation artifacts for the ISO test guest.
+# The ISO harness supplies a temporary workspace and share.
 set -euo pipefail
 work=$1
 nix key generate-secret --key-name iso-test-1 >"$work/signing"

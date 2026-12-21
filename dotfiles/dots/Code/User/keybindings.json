@@ -1,4 +1,5 @@
-// Place your key bindings in this file to override the defaults
+// Workstation shortcuts linked directly into VS Code by mise.
+// Keep context conditions narrow so editor shortcuts work alongside Vim.
 [
   // ====================
   // ==== NAVIGATION ====

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Install the latest stable Nerd Fonts release for the current Linux user.
+# Requires curl, jq and GNU archive and checksum tools.
 set -euo pipefail
 
 # @description Fetch the latest stable Nerd Fonts tag and validate the four archive checksums.

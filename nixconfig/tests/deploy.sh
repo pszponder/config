@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Test remote deployment with a disposable guest.
+# Run from nixconfig with the VM dependencies in docs/testing.md.
 set -euo pipefail
 umask 077
 work=$(mktemp -d /tmp/deploy-test.XXXXXXXX)

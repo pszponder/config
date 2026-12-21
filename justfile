@@ -15,7 +15,22 @@ remote-ssh:
 setup-git-hooks:
     @bash scripts/setup-git-hooks.sh
 
-# Validate NixOS and check the shared development shell
-check:
+# Validate portable files, the development shell and NixOS
+check: check-dots
     nixfmt --check devenv.nix
     cd nixconfig && just validate
+
+# Check the portable scripts and config files without applying user settings
+check-dots:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    files=(setup.sh scripts/*.sh dotfiles/*.sh dotfiles/scripts/bootstrap-*.sh dotfiles/tests/*.sh dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh,shell/{*.sh,aliases*},claude/*.sh,noctalia/*.sh})
+    shfmt -ln bash -d "${files[@]}"
+    shellcheck -s bash -S warning "${files[@]}"
+    zsh -n dotfiles/dots/zsh/zshrc
+    git ls-files -z -- '*.fish' | xargs -0 -r fish_indent --check
+    git ls-files -z -- '*.md' '*.json' '*.toml' '*.yaml' '*.yml' ':!nixconfig/**' ':!**/lazy-lock.json' | xargs -0 -r oxfmt --check --
+
+# Exercise profile transitions with temporary homes and the installed mise
+test-profiles:
+    bash dotfiles/tests/profiles.sh

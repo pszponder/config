@@ -35,3 +35,22 @@ To install the fonts separately from a checkout, run `mise run --skip-tools boot
   git config --show-origin --get core.sshCommand
   ssh -T -i ~/.ssh/github/pszponder/personal -o IdentitiesOnly=yes git@github.com
   ```
+
+## Personal commands
+
+Mise links [these commands](../dots/bin) into `~/.local/bin`. Keep the checkout available because the links and shared libraries resolve back to it.
+
+| Command | Profile | Purpose and dependencies |
+| --- | --- | --- |
+| `dsh` | Base | Pick a Podman or Docker container with fzf, or open a local shell. |
+| `sshkeygen` | Base | Create a named key using OpenSSH, flock and an interactive terminal. |
+| `update` | Base | Run the NixOS Just recipes or pass arguments to Topgrade. |
+| `browser` | Workstation | Resolve the HTTPS desktop entry with xdg-mime and launch it through GIO. |
+| `terminal` | Workstation | Start the preferred terminal with xdg-terminal-exec. |
+| `files` | Noctalia | Pass file or directory arguments to Luciole. |
+
+For an additional identity, try `sshkeygen -t ed25519 -n id_project -A -q`. The default directory is `~/.ssh`. Use `-d` to choose another, `-a` to load the key into a running agent, or omit `-q` to allow copying the public key. Run `sshkeygen -h` for all options. The interactive command refuses occupied paths. The bootstrap SSH task skips existing pairs, including incomplete pairs. Inspect both files before retrying.
+
+## Shell startup order
+
+Bash and Zsh read [env.sh](../dots/shell/env.sh) before the interactive check. Interactive shells then load tool integrations, shared aliases, optional eza and bat aliases, and [functions.sh](../dots/shell/functions.sh). Fish sets its environment in [config.fish](../dots/fish/config.fish), reads the shared alias definitions and uses native functions. When changing an exported default, check both env.sh and config.fish. All three use [fzf.opts](../dots/shell/fzf.opts).

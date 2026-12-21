@@ -50,3 +50,20 @@ Back up local edits and resolve conflicting links before running `mise dot apply
 From the root, run `just check` and preview activation with `just nix preview`. Use `just nix switch` to activate immediately or `just nix boot` to activate on the next boot. Both default to the local hostname.
 
 Keep secrets outside the checkout. Nix can copy tracked files from both directories into the store.
+
+## Where to make changes
+
+| Change | Owner | First check |
+| --- | --- | --- |
+| Packages, services, disks or a host | [NixOS profiles and modules](nixconfig/docs/architecture.md) | `just nix preview` |
+| User links, templates or tools on Linux | [mise layers](dotfiles/docs/mise-configuration.md) | `just dots diff` |
+| Shell startup or personal commands | [Shell and command guide](dotfiles/docs/machine-configuration.md) | `just check-dots` |
+| Checkout tools and Git hooks | [devenv.nix](devenv.nix) and [hook setup](docs/git-hooks.md) | `devenv shell` |
+
+Keep Just recipes as short command entry points. Put declarative installation in mise and prerequisite checks, conflict handling and migration in [bootstrap.sh](dotfiles/bootstrap.sh). On NixOS the system provides packages. Other Linux machines use the Linux mise layer. Machine role and desktop selection are independent of that choice.
+
+## Checking a change
+
+From the development shell, run `just check` for portable formatting and lint checks plus NixOS validation. After changing profile selection or links, also run `just test-profiles` with mise on PATH. It copies the dotfiles tree and runs offline with temporary homes. Neither command activates a system configuration.
+
+Follow the [hook configuration](devenv.nix) for formatting. Use shfmt with Bash syntax and tabs for shared scripts, fish_indent for Fish, nixfmt for Nix and Oxfmt for Markdown, JSON, YAML and plain TOML. Keep template directives intact and leave generated lockfiles to their owning tools. Document prerequisites at the top of new scripts and explain any unusual fallback or compatibility constraint where it occurs.

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Launch the default HTTPS handler without opening a placeholder URL.
+# Uses xdg-mime for selection and GIO to interpret the desktop entry.
 
 desktop_id=$(xdg-mime query default x-scheme-handler/https) || exit
 if [[ -z $desktop_id ]]; then

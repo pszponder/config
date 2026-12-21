@@ -1,2 +1,4 @@
 #!/bin/sh
+# Give desktop shortcuts a stable command across terminal changes.
+# Requires xdg-terminal-exec and the workstation terminal preferences.
 exec xdg-terminal-exec

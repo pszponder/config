@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Scan Git changes before committing or pushing.
+# Requires Betterleaks on PATH and Git's hook arguments.
 set -euo pipefail
 
 # @description Scan staged changes with the installed Betterleaks CLI.

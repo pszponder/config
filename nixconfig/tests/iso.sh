@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Exercise installation from a live ISO in a disposable VM.
+# Run from nixconfig with the VM dependencies in docs/testing.md.
 set -euo pipefail
 umask 077
 method=${1:-local}

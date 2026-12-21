@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Exercise the real mise resolver without installing packages or changing HOME.
+# Requires mise on PATH. All profile transitions use temporary homes.
 set -Eeuo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
@@ -54,6 +55,11 @@ for stock in "$home/.bashrc" "$config/ghostty/config.ghostty" "$config/btop/btop
 	grep -qx stock "$stock"
 done
 mv "$home/.bashrc" "$home/.bashrc.stock"
+# An explicit server preview must override the saved Omarchy marker.
+run_profile ./bootstrap.sh --role server --dry-run --only dotfiles
+grep -Fq "CLI config requires backup before apply: $config/btop/btop.conf" "$tmp/log"
+[[ -f $config/dotfiles/omarchy ]]
+grep -qx stock "$config/btop/btop.conf"
 mv "$config/ghostty/config.ghostty" "$home/ghostty.stock"
 mv "$config/btop/btop.conf" "$home/btop.stock"
 run_profile ./bootstrap.sh --role server --only dotfiles

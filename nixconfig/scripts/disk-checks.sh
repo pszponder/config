@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Run on the target in either installation workflow.
+# Source from Bash before provisioning to validate the selected disk.
 die() {
 	echo "$*" >&2
 	exit 1

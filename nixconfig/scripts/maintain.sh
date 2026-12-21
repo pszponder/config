@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Inspect or activate a remote NixOS configuration.
+# Requires a trusted SSH host key and noninteractive access as piotr.
 set -euo pipefail
 umask 077
 die() {

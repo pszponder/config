@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Switch this checkout's GitHub origin from HTTP(S) to SSH.
+# Requires Git and a configured GitHub SSH key for subsequent fetches.
 
 set -euo pipefail
 

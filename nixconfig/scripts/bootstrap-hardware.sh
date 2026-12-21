@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Prepare host hardware configuration for installation.
+# Run on the target with a stable whole-disk identifier.
 set -euo pipefail
 host=${1:?Usage: bootstrap-hardware.sh HOST /dev/disk/by-id/ID}
 disk=${2:?Specify a whole disk under /dev/disk/by-id/}

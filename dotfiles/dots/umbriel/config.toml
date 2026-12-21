@@ -1,7 +1,5 @@
-# Based on the Umbriel 1.1.0 starting configuration
-#
-# Copy this file to ~/.config/umbriel/config.toml. Most changes apply when the
-# file is saved. Check edits with `umbriel config validate`.
+# Umbriel session settings and shortcuts for the Noctalia profile.
+# Mise links this file directly. Check edits with `umbriel config validate`.
 #
 # Complete reference: https://docs.noctalia.dev/umbriel/
 #

@@ -1,3 +1,5 @@
+# Project tasks and links needed to install the global mise configuration.
+# Run from the trusted dotfiles checkout as the target user.
 # Link mise files individually without parsing the miserc template as a project config.
 [dotfiles."mise"]
 source = "dots/mise"

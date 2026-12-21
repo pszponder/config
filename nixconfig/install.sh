@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Install a selected host from the minimal NixOS live environment.
+# Run as root and verify the target disk before confirming erasure.
 set -euo pipefail
 
 die() {

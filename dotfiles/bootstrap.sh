@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Set up mise and apply this checkout's dotfiles and machine configuration.
+# Run as the target user. Installing a missing mise requires curl and consent.
 
 set -euo pipefail
 
-# @description Download and run the official mise installer, then remove the temporary file.
-# @arg $1 string Executable path to install to.
 install_mise() (
 	local mise_path=$1 installer
 	installer=$(mktemp)
@@ -13,7 +12,6 @@ install_mise() (
 	MISE_INSTALL_PATH="$mise_path" sh "$installer"
 )
 
-# @description Ask for consent to install mise and trust this checkout.
 confirm_install() {
 	local answer
 	printf 'mise was not found. Install it from https://mise.run and trust this checkout? [y/N] ' >&2
@@ -23,8 +21,6 @@ confirm_install() {
 	fi
 }
 
-# @description Back up existing config paths that would block mise from linking this checkout.
-# @arg $1 string Directory containing the repo's mise config.
 backup_mise_config() {
 	local source_dir=$1 config_dir file path
 	local -a conflicts=()
@@ -59,7 +55,6 @@ backup_shell_config() {
 	backup_conflicts "shell config" "$HOME/.shell-config.backup.XXXXXX" "${conflicts[@]}"
 }
 
-# @description Move conflicting paths to a new backup directory with consent.
 backup_conflicts() {
 	local description=$1 backup_template=$2 backup_dir answer
 	shift 2
@@ -144,12 +139,11 @@ prune_profile_links() {
 	done
 }
 
-# @description Find or install mise, then bootstrap from the current checkout.
-# @arg $@ string Arguments forwarded to mise bootstrap.
 main() {
 	local repo_dir mise_bin mise_dir arg preview=false
 	repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
+	local -a profiles=(server workstation omarchy noctalia)
 	local role="" desktop="" profile="" profile_dir
 	local -a args=()
 	profile_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}/dotfiles
@@ -203,7 +197,7 @@ main() {
 	fi
 	if [[ $preview == false ]]; then
 		if [[ -n $profile ]]; then
-			for arg in server workstation noctalia omarchy; do
+			for arg in "${profiles[@]}"; do
 				if [[ -L $profile_dir/$arg || (-e $profile_dir/$arg && (! -f $profile_dir/$arg || -s $profile_dir/$arg)) ]]; then
 					printf 'Expected an empty profile marker at %s\n' "$profile_dir/$arg" >&2
 					return 1
@@ -232,30 +226,39 @@ main() {
 		export PATH="$mise_dir:$PATH"
 	fi
 
+	# Only Omarchy owns its own Bash and btop files. Match miserc.toml
+	# precedence even when previewing a transition away from Omarchy.
+	local shell_profile=${DOTFILES_PROFILE:-}
+	if [[ -z $shell_profile ]]; then
+		for arg in "${profiles[@]}"; do
+			if [[ -e $profile_dir/$arg ]]; then
+				shell_profile=$arg
+				break
+			fi
+		done
+	fi
+	backup_cli_config "$repo_dir" "$mise_bin" "$preview" atuin/config.toml
+	if [[ $shell_profile != omarchy ]]; then
+		backup_cli_config "$repo_dir" "$mise_bin" "$preview" btop/btop.conf
+	fi
+	if [[ -n $profile ]]; then
+		set -- --prune-dotfiles "$@"
+	fi
 	if [[ $preview == true ]]; then
-		backup_cli_config "$repo_dir" "$mise_bin" true atuin/config.toml
-		if [[ ${DOTFILES_PROFILE:-} != omarchy && ! -f $profile_dir/omarchy ]]; then backup_cli_config "$repo_dir" "$mise_bin" true btop/btop.conf; fi
 		if [[ -n $profile ]]; then
 			prune_profile_links "$repo_dir/dots" "$profile" true
-			set -- --prune-dotfiles "$@"
 		fi
 		MISE_CONFIG_DIR="$repo_dir/dots/mise" exec "$mise_bin" -C "$repo_dir" bootstrap "$@"
 	fi
 
-	local shell_profile=${DOTFILES_PROFILE:-}
-	if [[ -z $shell_profile && -f $profile_dir/omarchy && ! -e $profile_dir/server && ! -e $profile_dir/workstation ]]; then
-		shell_profile=omarchy
-	fi
-	backup_cli_config "$repo_dir" "$mise_bin" false atuin/config.toml
-	if [[ $shell_profile != omarchy ]]; then backup_cli_config "$repo_dir" "$mise_bin" false btop/btop.conf; fi
 	backup_shell_config "$repo_dir/dots" "$shell_profile"
 	DOTFILES_PROFILE=server MISE_CONFIG_DIR="$repo_dir/dots/mise" "$mise_bin" -C "$repo_dir" dot apply "${profile_dir%/*}/mise"
 	if [[ -n $profile ]]; then
-		"$mise_bin" -C "$repo_dir" bootstrap --prune-dotfiles "$@"
+		"$mise_bin" -C "$repo_dir" bootstrap "$@"
 		prune_profile_links "$repo_dir/dots" "$profile" false
 		mkdir -p "$profile_dir"
 		touch "$profile_dir/$profile"
-		for arg in server workstation noctalia omarchy; do
+		for arg in "${profiles[@]}"; do
 			if [[ $arg != "$profile" ]]; then
 				rm -f -- "$profile_dir/$arg"
 			fi

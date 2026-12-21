@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Clone the dotfiles checkout and start machine setup.
+# Requires Git and a writable home directory.
 set -euo pipefail
 
 # @description Clone the dotfiles repository into the standard checkout directory.

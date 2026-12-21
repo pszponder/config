@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Exercise maintenance commands against test fixtures.
+# Run from nixconfig so the recipes resolve the test paths.
 set -euo pipefail
 work=$1
 target=piotr@127.0.0.1

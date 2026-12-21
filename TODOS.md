@@ -12,11 +12,7 @@
 
 ## Repository
 
-- [x] Publish the combined repository to GitHub.
-- [x] Migrate tpx1 and kamigawa. Verify dotfile links and rebuild each host from the shared checkout.
-- [x] Archive the old repositories after verifying both migrations.
-- [x] Add charmbracelet/glow as a tool to read markdown files in the cli
-- [ ] Update root README.md
+- [x] Document configuration ownership and validation in the root README.
 
 ## NixOS
 
@@ -121,7 +117,8 @@ Review these projects for ideas to adopt.
 
 ### Repository
 
-- [x] Combine dotfiles and nixconfig in one repository.
+- [x] Combined and published both repositories, migrated tpx1 and kamigawa, verified links and rebuilds, and archived the original repositories.
+- [x] Added Glow for reading Markdown in the terminal.
 
 ### NixOS
 

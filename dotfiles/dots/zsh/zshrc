@@ -1,3 +1,5 @@
+# Load portable defaults before interactive Zsh integration.
+# Shared files are installed by the base mise layer.
 [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh" ] && . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
 case $- in *i*) ;; *) return ;; esac
 

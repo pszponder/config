@@ -58,3 +58,23 @@ To deploy a new command, add it as an executable under `dots/bin/` and run `mise
 Edit [Umbriel's config](../dots/umbriel/config.toml) for global shortcuts and compositor settings, and [Noctalia's config](../dots/noctalia/config.toml) for shared shell preferences. Mise deploys both under `$XDG_CONFIG_HOME`. Umbriel selects the user config before system defaults at session startup. Noctalia's Settings UI saves per-machine overrides under `$XDG_STATE_HOME/noctalia/settings.toml`, which take precedence over the shared shell preferences.
 
 See [Umbriel and Noctalia keybindings](umbriel-keybindings.md) for everyday shortcuts and examples of working with columns and tabs.
+
+## How layers combine
+
+The base configuration always loads. NixOS selects `nixos`, other Linux systems select `linux`. The following layers are additional.
+
+| Selected profile     | repo-shell | workstation | noctalia |
+| -------------------- | ---------- | ----------- | -------- |
+| No marker or server  | yes        | no          | no       |
+| Generic workstation  | yes        | yes         | no       |
+| Noctalia workstation | yes        | yes         | yes      |
+| Omarchy workstation  | no         | no          | no       |
+
+Omarchy retains its own Bash, btop and desktop settings. For a single run, an explicit role and desktop set `DOTFILES_PROFILE`. Otherwise [miserc.toml](../dots/mise/miserc.toml) checks that variable, then local markers in order of server, workstation, Omarchy and Noctalia, then system defaults for Noctalia and workstation. Only an explicit profile selection through bootstrap persists a new marker.
+
+## Preview and recovery
+
+1. From a trusted dotfiles checkout, run `./bootstrap.sh --role server --dry-run --only dotfiles` or substitute the intended workstation flags. A missing mise can still trigger an installation prompt. Preview reports CLI conflicts and obsolete links. It skips the shell and mise backup steps.
+2. On apply, bootstrap checks marker paths, handles conflicting mise files, locates mise and checks CLI and shell files. Review the proposed backup paths before consenting. It installs the global mise links first so subsequent tasks resolve the selected layers.
+3. An explicit profile change asks mise to prune retired entries. Bootstrap also checks individual old links against the repository before unlinking them. It records the new marker after bootstrap succeeds.
+4. If setup stops, inspect `mise dot status` and the printed backup directories. Compare saved originals with the destination before restoring any file. A failed run can leave changed links even when the previous marker remains. Resolve conflicts and repeat the same preview before retrying.

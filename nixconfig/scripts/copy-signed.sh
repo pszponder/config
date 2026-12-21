@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Copy a reviewed system closure without granting the SSH user daemon trust.
+# Requires the target to trust the signing key used for the transfer.
 set -euo pipefail
 umask 077
 target=${1:?Usage: copy-signed.sh USER@HOST SYSTEM_PATH SIGNING_KEY}

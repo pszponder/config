@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Verify remote installation behavior using the test harness.
+# Run from nixconfig with the dependencies listed in docs/testing.md.
 set -euo pipefail
 umask 077
 # shellcheck source=scripts/credentials.sh

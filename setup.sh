@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Dispatch the NixOS USB installer or first-boot user setup.
+# Run install as root and dots as the regular account.
 set -euo pipefail
 
 cd "$(dirname "$0")"

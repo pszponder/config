@@ -93,3 +93,9 @@ Follow [Add a host](adding-a-host.md) to create a template, generate hardware fi
 - **Credentials.** Keep passwords and private keys out of Nix expressions and repository assets. Referenced files can end up in the Nix store, where local users can read them. The VM passphrase in the disk test is disposable.
 - **Binary caches.** [base.nix](../modules/base.nix) adds Numtide’s cache and its public signing key for prebuilt tools. Review changes to the cache URL and trusted keys together. Verify a replacement key independently before trusting it.
 - **Services.** Both profiles require password-protected sudo. Servers allow key-only SSH for Piotr on TCP port 22. Workstations default to SSH disabled and no globally opened firewall ports. Checks cover the selected SSH policy, local printing and rootless Podman. Review the intended exposure before changing these defaults. Keep the [printer certificate renewal instructions](../modules/printing/README.md#renew-the-printer-certificate) with the operational checks.
+
+## Maintaining desktop overrides
+
+- [Encrypted login](../modules/encrypted-login.nix) controls the first login. [The Noctalia greeter](../modules/noctalia/greeter.nix) adapts greetd's initial session handling. When updating greetd, verify the first session after disk unlock and a fresh interactive login after logout before retiring the patch.
+- [Desktop packages](../modules/desktop-packages.nix) owns application packaging. Keep user preferences in the workstation mise layer and browser policy in [the Firefox module](../modules/browsers/firefox.nix).
+- GNOME reads the two Catppuccin images from `nixconfig/assets` inside the flake. Noctalia uses the portable copies under `dotfiles/dots/wallpapers`. Keep both sets identical so a standalone dotfiles checkout and the Nix flake can each resolve their own files.

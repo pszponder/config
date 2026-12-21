@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Exercise installation against the disposable deployment guest.
+# The deploy harness supplies the workspace and SSH destination.
 set -euo pipefail
 work=$1
 target=$2

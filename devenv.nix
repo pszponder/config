@@ -1,3 +1,5 @@
+# Shared development tools and Git checks for both configuration trees.
+# Enter with devenv shell at the repository root.
 {
   pkgs,
   lib,

@@ -1,3 +1,5 @@
+# Base user links and writable templates shared across profiles.
+# miserc.toml selects the additional platform and desktop layers.
 [settings.dotfiles]
 # Resolve dotfile sources under dots/ even when the global config is symlinked.
 root = "{{ config_source | canonicalize | dirname | dirname }}"

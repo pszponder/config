@@ -1,3 +1,5 @@
+# Rendered by mise before profile-specific config files load.
+# Keep local marker priority aligned with bootstrap.sh.
 # Select the package source separately from the desktop layers.
 auto_env = false
 {% set config = get_env(name="XDG_CONFIG_HOME", default=env.HOME ~ "/.config") %}

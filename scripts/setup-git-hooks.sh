@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Link the standalone Betterleaks hooks into this checkout.
+# Use only when devenv does not manage the hooks.
 set -euo pipefail
 
 # @description Check both hook paths before installing either link.
