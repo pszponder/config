@@ -229,6 +229,10 @@ natural_scroll = true
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 "Mod+Slash" = { action = "cheatsheet-toggle", repeat = false }
+# Keep the native picker and global cycle available even when the plugin is offline.
+"Mod+Ctrl+W" = { action = "spawn noctalia msg panel-toggle theblackdon/theme-switcher:carousel", repeat = false }
+"Mod+Ctrl+Alt+W" = { action = "spawn noctalia msg panel-toggle theblackdon/theme-switcher:wallpapers", repeat = false }
+"Mod+Ctrl+Alt+R" = { action = "spawn ~/.local/bin/theme-collection next", repeat = false }
 "Mod+Alt+T" = { action = "spawn noctalia msg theme-mode-toggle", repeat = false }
 "Mod+Alt+W" = { action = "spawn noctalia msg panel-toggle wallpaper", repeat = false }
 "Mod+Alt+R" = { action = "spawn noctalia msg wallpaper-next", repeat = false }
@@ -310,7 +314,6 @@ natural_scroll = true
 # Move the whole workspace, retaining its name, layout, and windows.
 # "Mod+Ctrl+Page_Down" = "workspace-move-to-output-next"
 # "Mod+Ctrl+Page_Up" = "workspace-move-to-output-previous"
-# "Mod+Ctrl+W" = "workspace-move-to-output current WEB"
 # Return a moved workspace (or all moved workspaces) to its home output.
 # "Mod+Ctrl+Shift+H" = "workspace-return-home --all"
 # Swap the active workspace's windows with position 3, keeping their layout. Names stay in place.

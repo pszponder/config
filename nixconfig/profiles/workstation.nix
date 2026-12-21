@@ -3,6 +3,8 @@
 { lib, pkgs, ... }: {
   # Both hosts share these features. Each host chooses its own desktop.
   # Paths are relative to this file. Importing a directory loads default.nix.
+  environment.etc."dotfiles/workstation".text = "";
+
   imports = [
     ./common.nix
     ../modules/encrypted-login.nix

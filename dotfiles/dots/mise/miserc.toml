@@ -1,8 +1,29 @@
-# Select the platform here so NixOS does not also load config.linux.toml.
+# Select the package source separately from the desktop layers.
 auto_env = false
-
-{% if "/etc/NIXOS" is exists %}
-env = ["nixos"]
-{% elif os() == "linux" %}
-env = ["linux"]
+{% set config = get_env(name="XDG_CONFIG_HOME", default=env.HOME ~ "/.config") %}
+{% set profile = get_env(name="DOTFILES_PROFILE", default="") %}
+{% if not profile %}
+{% if (config ~ "/dotfiles/server") is exists %}
+{% set profile = "server" %}
+{% elif (config ~ "/dotfiles/workstation") is exists %}
+{% set profile = "workstation" %}
+{% elif (config ~ "/dotfiles/noctalia") is exists or "/etc/dotfiles/noctalia" is exists %}
+{% set profile = "noctalia" %}
+{% elif "/etc/dotfiles/workstation" is exists %}
+{% set profile = "workstation" %}
 {% endif %}
+{% endif %}
+
+env = [
+{% if "/etc/NIXOS" is exists %}
+  "nixos",
+{% elif os() == "linux" %}
+  "linux",
+{% endif %}
+{% if profile == "workstation" or profile == "noctalia" %}
+  "workstation",
+{% endif %}
+{% if profile == "noctalia" %}
+  "noctalia",
+{% endif %}
+]

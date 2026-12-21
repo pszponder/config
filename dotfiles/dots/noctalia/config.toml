@@ -54,17 +54,29 @@ show_dots = true
 show_instance_count = false
 smart_auto_hide = true
 
+[hooks]
+wallpaper_changed = ['bash "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/wallpaper-mode.sh"']
+
+[plugins]
+enabled = ["theblackdon/theme-switcher"]
+
 [theme]
 builtin = "Catppuccin"
 shell_mode = "follow"
-source = "builtin"
+source = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
 sync_color_scheme = true
 
 [theme.templates]
 enable_builtin_templates = true
 builtin_ids = ["btop", "ghostty", "luciole", "umbriel"]
 enable_community_templates = true
-community_ids = ["pywalfox", "vscode"]
+community_ids = ["vscode"]
+
+[theme.templates.user.pywalfox]
+input_path = "templates/pywalfox.json"
+output_path = "$XDG_CACHE_HOME/wal/colors.json"
+post_action = "firefox-theme"
 
 [theme.templates.user.atuin]
 input_path = "templates/atuin.toml"
@@ -112,6 +124,43 @@ path = "~/Pictures/wallpapers/tokyo-night.jpeg"
 theme_mode = "dark"
 palette_source = "builtin"
 builtin_palette = "Tokyo-Night"
+
+# Dynamic keeps generated colors and pairs each image with its intended mode.
+[[wallpaper.favorite]]
+path = "~/Pictures/wallpapers/dynamic/catppuccin-latte.png"
+theme_mode = "light"
+palette_source = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
+
+[[wallpaper.favorite]]
+path = "~/Pictures/wallpapers/dynamic/catppuccin-mocha.png"
+theme_mode = "dark"
+palette_source = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
+
+[[wallpaper.favorite]]
+path = "~/Pictures/wallpapers/dynamic/gruvbox-light.jpeg"
+theme_mode = "light"
+palette_source = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
+
+[[wallpaper.favorite]]
+path = "~/Pictures/wallpapers/dynamic/gruvbox-dark.jpeg"
+theme_mode = "dark"
+palette_source = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
+
+[[wallpaper.favorite]]
+path = "~/Pictures/wallpapers/dynamic/tokyo-day.jpeg"
+theme_mode = "light"
+palette_source = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
+
+[[wallpaper.favorite]]
+path = "~/Pictures/wallpapers/dynamic/tokyo-night.jpeg"
+theme_mode = "dark"
+palette_source = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
 
 [shell]
 font_family = "CaskaydiaCove Nerd Font"

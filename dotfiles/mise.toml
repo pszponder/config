@@ -27,13 +27,13 @@ description = "Create the home directory layout"
 run = 'MISE_CONFIG_DIR="$PWD/dots/mise" mise bootstrap files apply'
 
 [tasks.bootstrap-fonts]
-description = "Install Nerd Fonts for the current user on non-NixOS Linux"
+description = "Install Nerd Fonts on non-NixOS Linux workstations"
 run = "bash scripts/bootstrap-fonts.sh"
 
 [bootstrap.hooks.final]
-description = "Install Nerd Fonts for the current user on non-NixOS Linux"
+description = "Install Nerd Fonts on non-NixOS Linux workstations"
 run = '''
-{% if mise_env is undefined or "nixos" not in mise_env %}
+{% if mise_env is defined and "workstation" in mise_env and "linux" in mise_env %}
 bash {{ (config_root ~ "/scripts/bootstrap-fonts.sh") | quote }}
 {% endif %}
 '''

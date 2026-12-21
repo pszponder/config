@@ -1,5 +1,13 @@
 local path = vim.fn.stdpath("config") .. "/noctalia.json"
-local theme = vim.fn.filereadable(path) == 1 and vim.json.decode(table.concat(vim.fn.readfile(path), "\n")) or {}
+local theme = {}
+if vim.fn.filereadable(path) == 1 then
+  local ok, data = pcall(function()
+    return vim.json.decode(table.concat(vim.fn.readfile(path), "\n"))
+  end)
+  if ok and type(data) == "table" and type(data.palette) == "table" then
+    theme = data
+  end
+end
 local flavour = theme.mode == "light" and "latte" or "mocha"
 
 return {

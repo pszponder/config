@@ -49,4 +49,6 @@ async-backend = epoll
 quick-terminal-position = top
 quick-terminal-size = 40%
 keybind = global:super+comma=toggle_quick_terminal
+# {% if "noctalia" in mise_env %}
 theme = noctalia
+# {% endif %}

@@ -1,4 +1,6 @@
 {
+  environment.etc."dotfiles/noctalia".text = "";
+
   imports = [
     ./umbriel.nix
     ./shell.nix

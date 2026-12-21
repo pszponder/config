@@ -12,9 +12,23 @@ The installer clones or reuses `~/repos/github/pszponder/config` and runs `dotfi
 
 From the repository root, use `just dots bootstrap --dry-run` to preview and `just dots bootstrap` to run the installer from this checkout. To repeat one step, append `dirs`, `ssh`, or `nerdfonts` to `just dots bootstrap`.
 
-Bootstrap offers to install mise if needed, including during a preview. On NixOS, you can install mise through your system configuration. On a normal run, bootstrap asks before backing up conflicting mise, Bash, or Zsh configs. It applies the dotfiles, creates the standard [home directories](docs/home-directory-structure.md), installs the active profile’s packages and tools, and prompts for passphrases for missing SSH keys. It also installs Nerd Fonts on Linux outside NixOS.
+Bootstrap offers to install mise if needed, including during a preview. On NixOS, you can install mise through your system configuration. On a normal run, bootstrap asks before backing up conflicting mise, Bash, or Zsh configs. It applies the dotfiles, creates the standard [home directories](docs/home-directory-structure.md), installs the active profile’s packages and tools, and prompts for passphrases for missing SSH keys. It installs Nerd Fonts on non-NixOS Linux workstations.
 
 Open a new Bash, Zsh, or Fish session to load the shell configuration. For Git over SSH, follow the [GitHub key setup](docs/machine-configuration.md#git-and-ssh).
+
+## Choose a profile
+
+New machines default to CLI only. Bootstrap selects the package source separately, so Ubuntu Desktop and Ubuntu Server both use the Linux profile. From `dotfiles/`, choose one command. Append `--dry-run` to preview without saving a choice.
+
+| Machine | Command |
+| --- | --- |
+| Ubuntu Server or other CLI-only host | `./bootstrap.sh --role server` |
+| Ubuntu Desktop or other graphical workstation | `./bootstrap.sh --role workstation` |
+| Workstation running Noctalia and Umbriel | `./bootstrap.sh --role workstation --desktop noctalia` |
+
+The same flags work with the installer using `bash -s -- --role workstation` at the end of the pipeline. The desktop layers deploy configuration files. Install the desktop applications separately on non-NixOS systems.
+
+On our NixOS workstations, rebuild with the updated modules before running `./bootstrap.sh` without flags to pick up the system defaults. To refresh only the dotfiles on an existing workstation, run `./bootstrap.sh --only dotfiles`. See [profile selection and migration](docs/mise-configuration.md#machine-roles) for overrides and cleanup.
 
 ## Cheat sheet
 

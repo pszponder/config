@@ -28,7 +28,7 @@ See the [installation guide](nixconfig/docs/install.md) and [first boot checks](
 
 ## Repository commands
 
-Preview a new machine with `just dots bootstrap --dry-run`, then run `just dots bootstrap` for full setup. To run one step, use `just dots bootstrap dirs`, `just dots bootstrap ssh`, or `just dots bootstrap nerdfonts`. Full setup includes Nerd Fonts on non-NixOS Linux.
+Preview a new machine with `just dots bootstrap --dry-run`, then run `just dots bootstrap` for full setup. To run one step, use `just dots bootstrap dirs`, `just dots bootstrap ssh`, or `just dots bootstrap nerdfonts`. New hosts default to CLI only. See [machine profiles](dotfiles/README.md#choose-a-profile) for desktop setup and Nerd Fonts.
 
 Run `just remote-ssh` from the root to switch the GitHub origin to SSH after configuring your key. For standalone [Git hooks](docs/git-hooks.md), run `just setup-git-hooks`.
 

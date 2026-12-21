@@ -1,0 +1,30 @@
+[dotfiles]
+"luciole" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/luciole" },
+] }
+"noctalia" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/noctalia" },
+] }
+"umbriel" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/umbriel" },
+] }
+"wallpapers" = { mode = "symlink-each", variants = [
+  { default = true, target = "~/Pictures/wallpapers" },
+] }
+"bin/files" = { mode = "symlink", variants = [{ default = true, target = "~/.local/bin/files" }] }
+
+# Seed Places on a fresh profile and let GTK and Luciole manage subsequent edits.
+[dotfiles."luciole-bookmarks.tera"]
+mode = "template"
+create_if_missing = true
+variants = [{ default = true, target = "{{ xdg_config_home }}/gtk-3.0/bookmarks" }]
+
+[dotfiles."noctalia-collections.conf"]
+mode = "symlink"
+variants = [
+  { default = true, target = "{{ xdg_config_home }}/systemd/user/noctalia.service.d/collections.conf" },
+]
+
+[dotfiles."noctalia/collections.sh"]
+mode = "symlink"
+variants = [{ default = true, target = "~/.local/bin/theme-collection" }]

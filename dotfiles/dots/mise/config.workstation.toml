@@ -1,0 +1,25 @@
+[dotfiles]
+"Code/User/keybindings.json" = { mode = "symlink", variants = [
+  { default = true, target = "{{ xdg_config_home }}/Code/User/keybindings.json" },
+] }
+"Code/User/settings.json" = { mode = "template", variants = [
+  { default = true, target = "{{ xdg_config_home }}/Code/User/settings.json" },
+] }
+"ghostty/config.ghostty" = { mode = "template", variants = [
+  { default = true, target = "{{ xdg_config_home }}/ghostty/config.ghostty" },
+] }
+"environment.d" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/environment.d" },
+] }
+"mimeapps.list" = { mode = "symlink", variants = [
+  { default = true, target = "{{ xdg_config_home }}/mimeapps.list" },
+] }
+"xdg-terminals.list" = { mode = "symlink", variants = [
+  { default = true, target = "{{ xdg_config_home }}/xdg-terminals.list" },
+] }
+"bin/browser" = { mode = "symlink", variants = [
+  { default = true, target = "~/.local/bin/browser" },
+] }
+"bin/terminal" = { mode = "symlink", variants = [
+  { default = true, target = "~/.local/bin/terminal" },
+] }
