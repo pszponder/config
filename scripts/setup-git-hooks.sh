@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
+# Link the standalone Betterleaks hooks into this checkout.
+# Use only when devenv does not manage the hooks.
 set -euo pipefail
 
-# @description Check both hook paths before installing either link.
-# @arg $1 string Absolute path to the Git hooks directory.
-# @arg $2 string Absolute path to the shared Betterleaks hook.
+# Check both hook paths before installing either link.
+# $1 Absolute path to the Git hooks directory.
+# $2 Absolute path to the shared Betterleaks hook.
 install_hooks() {
 	local hooks_dir=$1 source=$2 hook target
 	local -a hooks=(pre-commit pre-push)
@@ -25,7 +27,7 @@ install_hooks() {
 	done
 }
 
-# @description Install Betterleaks hooks for this checkout using Git's default hooks directory.
+# Install Betterleaks hooks for this checkout using Git's default hooks directory.
 main() {
 	local hooks_dir script_dir
 

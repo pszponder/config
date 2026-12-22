@@ -3,6 +3,7 @@ pkgs: with pkgs; [
   git
   glow
   jq
+  just
   less
   openssh
   ripgrep

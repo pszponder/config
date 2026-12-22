@@ -1,9 +1,12 @@
+# Load portable defaults before interactive Zsh integration.
+# Shared files are installed by the base mise layer.
 [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh" ] && . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
 case $- in *i*) ;; *) return ;; esac
 
 bindkey -v
 autoload -Uz compinit && compinit
 
+# Source the active startup file in this shell so local changes take effect immediately.
 reload() {
 	local config="${ZDOTDIR-$HOME}/.zshrc"
 	printf 'Reloading Zsh configuration from %s\n' "$config"
@@ -11,10 +14,6 @@ reload() {
 }
 
 if command -v mise >/dev/null; then eval "$(mise activate zsh)"; fi
-. "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases"
-if command -v opencode2 >/dev/null; then alias oc='opencode2'; fi
-if command -v eza >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-eza"; fi
-if command -v bat >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-bat"; fi
 . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/functions.sh"
 if command -v starship >/dev/null; then eval "$(starship init zsh)"; fi
 if command -v atuin >/dev/null; then eval "$(atuin init zsh)"; fi

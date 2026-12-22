@@ -1,10 +1,9 @@
-# SSH Client Setup
+# SSH client setup
 
-Use this guide to generate SSH keys, manage passphrases, and connect to remote servers. For Git hosting accounts and automatic selection of multiple keys, continue with [Git authentication with multiple SSH keys](git-ssh-setup.md).
+Run these examples on the connecting computer with OpenSSH installed. Replace sample accounts, hosts and paths with your own.
 
-This guide covers the computer initiating a connection, usually your workstation. A server can also act as an SSH client. To accept incoming connections, follow [SSH server setup](ssh-setup-server.md).
-
-The examples use OpenSSH on Linux or macOS. Replace example hostnames, usernames, and paths with your own. You need the OpenSSH client locally; remote servers must already have an SSH service running and an account you can access.
+- For incoming connections, see [SSH server setup](ssh-setup-server.md).
+- For GitHub or Bitbucket, see [Git authentication](git-ssh-setup.md).
 
 ## 1. Choose a key layout
 
@@ -23,7 +22,7 @@ Each private key has a public counterpart at the same path with `.pub` appended.
 
 ## 2. Generate a key pair
 
-Run these commands on the computer you will connect **from**, such as your workstation or laptop. The key can authenticate you to a remote server, another workstation, or another SSH-enabled device. The `servers/app-prod` path below is an example label for the intended destination; it does not restrict where the key can be used.
+Generate keys on the client. A name such as `servers/app-prod` labels a key without restricting where it works.
 
 ```sh
 mkdir -p ~/.ssh/servers
@@ -76,7 +75,7 @@ Remove a cached key with `ssh-add -d ~/.ssh/servers/app-prod`. This does not del
 
 ## 4. Install the public key on a server
 
-This step is for logging into a remote machine's user account. For Git repositories hosted on GitHub, Bitbucket, GitLab, or a similar service, add the **public key** in your hosting account's SSH key settings instead, then follow [the Git guide's key registration steps](git-ssh-setup.md#1-create-and-register-account-keys). You do not need to run `ssh-copy-id` or edit `authorized_keys` on those services. Repository-specific deploy keys are a separate option for access limited to a particular repository.
+Use this procedure for a server account. For Git hosting, [register the public key with your provider](git-ssh-setup.md#1-create-and-register-account-keys) instead. A deploy key can limit access to one repository.
 
 You need an existing way to access the target account, such as a password, another key, an administrator, or the provider's console.
 
@@ -135,7 +134,7 @@ chmod 600 ~/.ssh/config
 
 `Host` is the name you type locally; `HostName` is the actual address. `User` selects the remote account and `IdentityFile` points to the local private key. The keepalive options help detect unresponsive connections.
 
-`IdentitiesOnly yes` limits authentication to configured identities rather than offering unrelated agent keys. Multiple matching `IdentityFile` settings accumulate, so avoid putting account-specific keys in a broad `Host *` block. Put specific host blocks before general defaults because most SSH settings use the first matching value.
+Put specific host blocks before general defaults. Most settings use the first match. Matching `IdentityFile` entries accumulate even with `IdentitiesOnly yes`, so keep account keys out of `Host *`.
 
 Connect using the alias:
 
@@ -172,7 +171,10 @@ ssh -G app-prod
 ssh -v app-prod
 ```
 
-For `Permission denied (publickey)`, check the remote username, selected key, installed public key, file ownership and permissions, and [server authentication policy](ssh-setup-server.md#3-test-access-before-restricting-authentication). For connection timeouts or refusals, check the address, port, network access, and SSH service.
+| Symptom | Check |
+| --- | --- |
+| `Permission denied (publickey)` | Username, selected key, authorized public key, permissions and [server policy](ssh-setup-server.md#3-test-access-before-restricting-authentication) |
+| Timeout or refusal | Address, port, network and SSH service |
 
 If SSH warns that a server's host key has changed, confirm the new fingerprint with the administrator before updating `known_hosts`.
 

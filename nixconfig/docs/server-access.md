@@ -12,7 +12,14 @@ A rebuild cannot convert between plain and encrypted storage. Back up and plan a
 
 ## Administration after boot
 
-Servers enable key-only SSH on TCP 22. Workstations keep it disabled unless you set `machine.remoteAccess = true;` and provide `users.users.piotr.openssh.authorizedKeys.keyFiles = [ ./admin.pub ];` in the host configuration. This opens the firewall for SSH. Restrict upstream access to the management network. This option leaves workstation disk unlock local.
+Servers enable key-only SSH on TCP 22. Workstations default to local disk unlock with SSH disabled. To allow workstation administration, add these host settings and provide the public key file.
+
+```nix
+machine.remoteAccess = true;
+users.users.piotr.openssh.authorizedKeys.keyFiles = [ ./admin.pub ];
+```
+
+This opens the SSH firewall port and keeps disk unlock local. Restrict upstream access to the management network.
 
 ## SSH unlock
 
@@ -29,7 +36,7 @@ Example for a UEFI QEMU server with a virtio network adapter and DHCP. Use the a
 }
 ```
 
-The USB installer generates a dedicated host key under `/etc/secrets/initrd/` before installing the bootloader. Record its SHA256 fingerprint from the trusted installer console. The key is copied into the **unencrypted boot image**. Never reuse it for normal SSH. A person who can modify the boot partition can also tamper with the unlock prompt.
+Record the SHA256 fingerprint from the trusted installer console. The USB installer copies the dedicated key from `/etc/secrets/initrd/` into the **unencrypted boot image**. Never reuse it for normal SSH. Anyone who can modify the boot partition can tamper with the unlock prompt.
 
 Limit TCP 2222 to your management network upstream. The installed system firewall does not protect the early boot environment. Ensure the address is reachable during early boot and that the network driver and DHCP work before relying on it.
 
@@ -57,6 +64,11 @@ Generate a dedicated Nix signing key once on the deployment machine, outside the
 
 Put the printed public value in `nix.settings.extra-trusted-public-keys = [ "deploy-1:..." ];` on the server before deploying updates. Install that trust through the initial configuration or a trusted local rebuild. Leave signature verification enabled and keep `piotr` out of `trusted-users`.
 
-Use the [remote maintenance commands](maintenance.md#update-a-remote-machine) for updates. By default, they use `~/.config/nix/deploy-1.sec`. To choose a different key, export `NIX_SIGNING_KEY` with its absolute path. Use permissions 0600 or 0400. The [signed copy helper](../scripts/copy-signed.sh) creates an uncompressed temporary cache in `/tmp`, so allow space for the complete system closure. Use a dedicated signing key per trust boundary.
+For [remote maintenance](maintenance.md#update-a-remote-machine), use a dedicated signing key per trust boundary.
+
+- Default path — `~/.config/nix/deploy-1.sec`
+- Override — set `NIX_SIGNING_KEY` to an absolute path.
+- Permissions — `0600` or `0400`.
+- Space — allow room in `/tmp` for the [copy helper](../scripts/copy-signed.sh) to cache the uncompressed closure.
 
 For a fresh installation, follow the [remote installation guide](install-remote.md).

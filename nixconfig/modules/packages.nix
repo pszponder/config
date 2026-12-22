@@ -17,8 +17,8 @@ in
     };
   };
 
-  # Add shared command-line tools here. Each list item is a package,
-  # so write git without quotes. Nix lists use whitespace between items.
+  # Put tools needed on servers too in cli-tools.nix.
+  # The additional packages below are for workstations.
   environment.systemPackages =
     with pkgs;
     (import ./cli-tools.nix pkgs)
@@ -45,7 +45,6 @@ in
       llmAgents.herdr
       llmAgents.herdr-core
       jujutsu
-      just
       mise
       nix-direnv
       nix-zsh-completions

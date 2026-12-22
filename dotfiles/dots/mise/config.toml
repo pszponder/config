@@ -1,3 +1,5 @@
+# Base user links and writable templates shared across profiles.
+# miserc.toml selects the additional platform and desktop layers.
 [settings.dotfiles]
 # Resolve dotfile sources under dots/ even when the global config is symlinked.
 root = "{{ config_source | canonicalize | dirname | dirname }}"
@@ -64,15 +66,20 @@ variants = [
 [bootstrap.hooks.post-dotfiles]
 description = "Build the Bat theme cache if Bat is installed"
 run = '''
-if [ -f "${BAT_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/bat}/themes/Catppuccin Mocha.tmTheme" ]; then
-    if bat_bin=$(mise which bat 2>/dev/null); then
-        "$bat_bin" cache --build
-    elif command -v bat >/dev/null 2>&1; then
-        bat cache --build
-    elif command -v batcat >/dev/null 2>&1; then
-        batcat cache --build
+# Rebuild the theme cache with the available Bat executable after linking themes.
+main() {
+    if [ -f "${BAT_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/bat}/themes/Catppuccin Mocha.tmTheme" ]; then
+        if bat_bin=$(mise which bat 2>/dev/null); then
+            "$bat_bin" cache --build
+        elif command -v bat >/dev/null 2>&1; then
+            bat cache --build
+        elif command -v batcat >/dev/null 2>&1; then
+            batcat cache --build
+        fi
     fi
-fi
+}
+
+main
 '''
 
 [dotfiles."atuin/themes"]

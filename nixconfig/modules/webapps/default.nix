@@ -80,7 +80,12 @@ in
       # Build a script with the exact Chrome package path. escapeShellArg
       # quotes the URL as one argument and "$@" forwards extra arguments.
       launcher = pkgs.writeShellScript id ''
-        exec ${pkgs.google-chrome}/bin/google-chrome-stable --profile-directory=Default --app=${lib.escapeShellArg app.url} "$@"
+        # Use the default Chrome profile so the app shares its existing login session.
+        main() {
+          exec ${pkgs.google-chrome}/bin/google-chrome-stable --profile-directory=Default --app=${lib.escapeShellArg app.url} "$@"
+        }
+
+        main "$@"
       '';
     in
     # Create the .desktop file that the application menu discovers.

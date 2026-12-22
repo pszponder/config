@@ -6,19 +6,31 @@ Run these commands from `nixconfig/` on the controller, for example tpx1. The ta
 
 ## 1. Verify access and inspect
 
-Use a trusted controller with Nix flakes, Just, Bash, OpenSSH, jq, GNU coreutils, tar, cpio and mkpasswd. Keep private keys outside the repository. Confirm the SSH host fingerprint using the target console or provider before accepting it in your SSH client. The commands require key-based login and strict host verification.
+On the controller, start in the NixOS directory.
 
-The controller needs a private, user-owned `XDG_RUNTIME_DIR` on tmpfs (mode `0700`). Keep enough free space for the kernel and initrd during kexec. The installer checks available space before boot confirmation and removes its temporary workspace on exit. Session keys remain until reboot or manual cleanup.
+```sh
+cd ~/repos/github/pszponder/config/nixconfig
+```
 
-The following example uses a fictional address. Replace it with Kamigawa's address. Use a hostname, SSH alias or IPv4 address. Connections default to TCP 22. Set `REMOTE_PORT` for another port, `REMOTE_KNOWN_HOSTS` for a separate verified host file, or `REMOTE_IDENTITY` for a dedicated unencrypted temporary client key. For passphrase-protected keys, use your SSH agent.
+- Install Nix with flakes, Just, Bash, OpenSSH, jq, GNU coreutils, tar, cpio and mkpasswd.
+- Verify the SSH host fingerprint through the console or provider. Use key-based login and strict host verification. Keep private keys outside the repository.
+- Use a private, user-owned tmpfs directory for `XDG_RUNTIME_DIR` (mode `0700`). Allow space for the kernel and initrd. Temporary build files are removed on exit. Session keys remain until reboot or manual cleanup.
+
+Replace `192.0.2.10` with the target hostname, SSH alias or IPv4 address.
+
+| Optional variable    | Purpose                                                         |
+| -------------------- | --------------------------------------------------------------- |
+| `REMOTE_PORT`        | Override TCP port 22                                            |
+| `REMOTE_KNOWN_HOSTS` | Use a separate verified host file                               |
+| `REMOTE_IDENTITY`    | Select a temporary client key. Use an agent for protected keys. |
 
 ```sh
 just inspect-remote kamigawa piotr@192.0.2.10
 ```
 
-Inspect reports the OS, architecture, firmware mode, memory, kexec status and block devices. It does not reboot, partition or write hardware files. Record the physical drive's serial number and stable whole-disk ID. The machine must expose a unique `/dev/disk/by-id/` link. Assign a serial to a virtual disk if needed.
+Check architecture, firmware, memory, kexec status and disks. Record the drive’s serial number and unique whole-disk ID under `/dev/disk/by-id/`. Assign a serial to virtual disks if needed. Inspection makes no disk changes.
 
-Kamigawa currently uses local LUKS unlock and automatic desktop login. SSH stays disabled on the installed workstation unless you [opt in before building](server-access.md#administration-after-boot). A server needs a permanent administration public key in its host configuration. Temporary installer keys are separate.
+Kamigawa uses local LUKS unlock and automatic login. SSH stays disabled after installation unless you [enable it](server-access.md#administration-after-boot). Servers require a permanent administration key separate from temporary installer keys.
 
 ## 2. Reach the live installer
 
@@ -26,19 +38,33 @@ Choose one route.
 
 ### From Arch or another running Linux system
 
-The target needs systemd, Bash, tar, kexec-tools, UEFI, a kernel that allows kexec, and root SSH or noninteractive sudo. Check Secure Boot and kernel lockdown if loading a kernel is prohibited. Allow space for the installer in the target's `/run` and enough free RAM to load it. Use wired DHCP and make sure the address will remain reachable. A static network, Wi-Fi or a custom SSH daemon port may disappear at reboot.
+**This stops the running OS and interrupts services.** Before confirming the boot phrase, check the target has:
+
+- UEFI, systemd, Bash, tar and kexec-tools.
+- Root SSH or noninteractive sudo.
+- Kernel support for kexec. Check Secure Boot and lockdown if blocked.
+- Space under `/run` and enough RAM for the installer.
+- Reachable wired DHCP. Static addresses, Wi-Fi and custom SSH ports may disappear after reboot.
 
 ```sh
 just boot-remote kamigawa piotr@192.0.2.10
 ```
 
-**This stops the current OS and interrupts services.** Confirm the exact boot phrase only when ready. The controller builds the pinned NixOS netboot image, appends temporary SSH credentials outside the Nix store and loads it using the running system's kexec-tools. The installer listens on port 22. This step does not run Disko.
+The controller builds the pinned netboot image, adds temporary credentials outside the Nix store and loads it via kexec. The installer listens on port 22. This step leaves the disk intact.
 
 Wait for SSH to return. Keep the same target address and port mapping. The controller pins the new installer identity in `$XDG_RUNTIME_DIR/nixconfig-kamigawa/` and uses a temporary client key. Keep the controller session open until reboot. The original system's known-hosts entry remains intact.
 
 ### From a minimal NixOS ISO
 
-Boot the x86_64 minimal NixOS installer in UEFI mode and establish networking. From its console, authorize your administration public key for root and start sshd if needed. Check the host fingerprint with `sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Verify that fingerprint on the controller when connecting to the installer for the first time. A separate known-hosts file is useful when reusing an existing machine's address.
+Boot the x86_64 installer in UEFI mode. Connect to the network, authorize your public key for root and start sshd if needed.
+
+On the ISO console, display the host fingerprint.
+
+```sh
+sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Verify the fingerprint from the controller before connecting. Use a separate known-hosts file if reusing an address.
 
 Skip `boot-remote`. For a local installation driven entirely at the console, use the [USB guide](install.md).
 
@@ -46,10 +72,15 @@ Skip `boot-remote`. For a local installation driven entirely at the console, use
 
 ```sh
 just inspect-remote kamigawa root@192.0.2.10
-just prepare-remote kamigawa root@192.0.2.10 /dev/disk/by-id/REPLACE_WITH_WHOLE_DISK_ID
 ```
 
-Match the target identity, model, size and serial again. Preparation runs `nixos-generate-config --show-hardware-config --no-filesystems` on the live machine. It writes only the two generated files in the controller's host directory and refuses to replace existing files. If the host already has both files, review them and skip generation. Keep the files from the same machine together.
+Confirm the identity, disk model, size and serial again. If both host files already exist, skip generation and review them.
+
+Otherwise substitute the whole-disk ID below. Preparation reads the live hardware and writes two files on the controller. It refuses to overwrite existing files.
+
+```sh
+just prepare-remote kamigawa root@192.0.2.10 /dev/disk/by-id/REPLACE_WITH_WHOLE_DISK_ID
+```
 
 Read both files before evaluating them. Hardware configuration is executable Nix code. Review network drivers for [SSH unlock](server-access.md#ssh-unlock) and verify the disk ID. Add only the intended files to Git so the flake sees them.
 
@@ -68,9 +99,11 @@ The build is safe to run without connecting to the target. It builds the system,
 just install-remote kamigawa root@192.0.2.10
 ```
 
-Review the printed target, storage mode and disk. Enter the exact erase phrase to continue. An empty or mismatched confirmation cancels before formatting. Encrypted installations prompt separately for the disk passphrase and account password. Keep both safe. SSH unlock also prints an initrd host fingerprint to record securely.
+- Match the printed target, storage mode and disk. Enter the exact erase phrase to proceed. An empty or mismatched response cancels before formatting.
+- For encrypted storage, save the disk passphrase and account password separately.
+- For SSH unlock, record the initrd host fingerprint.
 
-The installer checks the drive again immediately before formatting. nixos-anywhere runs the Disko and installation phases. The controller provisions the account through the mounted system and removes the temporary disk key. This workflow leaves the checkout on the controller. It does not copy your dotfiles, GitHub keys or home directory.
+After a final disk check, nixos-anywhere formats the drive and installs the system. The controller provisions the account and removes the temporary disk key. The checkout and home files stay on the controller.
 
 After success, detach any ISO or adjust the firmware boot order. Run the following command and confirm the reboot.
 
@@ -78,7 +111,9 @@ After success, detach any ISO or adjust the firmware boot order. Run the followi
 just reboot-remote kamigawa root@192.0.2.10
 ```
 
-The command requires a completion marker for the selected host on that live system. It removes the controller's kexec session keys after requesting reboot. Unlock the disk using the configured method. Verify the installed SSH fingerprint independently before connecting if SSH is enabled. For workstations, follow the [first boot guide](first-boot.md) after cloning your repository.
+Reboot requires an installation completion marker. It clears the controller’s kexec session keys.
+
+Unlock the disk and independently verify the installed SSH fingerprint before connecting. On workstations, [clone the checkout](../../README.md#get-the-repository) before following [first boot](first-boot.md).
 
 ## Recovery
 

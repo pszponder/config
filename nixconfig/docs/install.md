@@ -4,9 +4,9 @@ Use this guide for a fresh installation of `kamigawa` or `tpx1` from a bootable 
 
 **The installer erases every partition on the selected drive.** Verify your backup and disconnect any drives you want to protect before booting. Keep the installer USB connected until shutdown.
 
-For servers, first select a [storage mode and SSH keys](server-access.md). The following instructions describe workstation defaults. Plain mode uses the password for the account alone. For SSH unlock, record the initrd host fingerprint printed during installation. Servers boot to a console without automatic desktop login.
+For servers, [choose storage and SSH keys](server-access.md) first. Servers boot to a console. Plain mode uses the password only for the account. For SSH unlock, record the initrd host fingerprint during installation.
 
-The [installer](../install.sh) creates an unencrypted EFI partition and a LUKS2-encrypted root filesystem containing your home directory. It handles partitioning, mounting, hardware detection and `nixos-install`. Skip the manual partitioning steps in the NixOS manual.
+On workstations, the [installer](../install.sh) creates an unencrypted EFI partition and a LUKS2-encrypted root filesystem containing your home directory. It handles partitioning, mounting, hardware detection and `nixos-install`. Skip the manual partitioning steps in the NixOS manual.
 
 The examples below show selected lines from a fictional installation. Device names, IDs, menu numbers, commit hashes and available space will vary. Use the values on your screen.
 
@@ -137,7 +137,9 @@ git status --short
 bash setup.sh install
 ```
 
-For an isolated local installation, `NIXOS_INSTALL_CACHE` can point to an absolute directory containing a signed Nix binary cache. This skips the network check. The live environment must already trust the signing key and have the locked flake sources available. Prepare the exact Disko and system outputs for the target before relying on this mode. The [ISO tests](testing.md#test-the-full-installer) demonstrate the setup.
+For an offline local install, set `NIXOS_INSTALL_CACHE` to the absolute directory of a signed cache. This skips the network check. See the [ISO tests](testing.md#test-the-full-installer).
+
+Before booting offline, prepare the locked sources, trusted signing key and exact Disko and system outputs for the target.
 
 Example of a clean checkout after closing `less`. The host menu appears immediately after the installer starts.
 

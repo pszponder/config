@@ -1,3 +1,5 @@
+# Initialize Fish and import the portable alias definitions.
+# Keep exported defaults aligned with shell/env.sh for Bash and Zsh.
 set -l config_home "$HOME/.config"
 test -n "$XDG_CONFIG_HOME"; and set config_home "$XDG_CONFIG_HOME"
 set -gx STARSHIP_CONFIG "$config_home/starship/starship.toml"

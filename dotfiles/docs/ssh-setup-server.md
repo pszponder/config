@@ -1,10 +1,8 @@
-# SSH Server Setup
+# SSH server setup
 
-Use this guide to let other computers connect to a machine over SSH. It covers the receiving side: the SSH service, login accounts, authorized public keys, network access, and authentication policy. A workstation needs this setup too if you want to connect to it remotely.
+Configure the machine receiving connections. Keep private keys on the [client](ssh-setup.md). For Git hosting, follow the [Git guide](git-ssh-setup.md).
 
-Generate and keep your client private keys on the connecting computer using [SSH client setup](ssh-setup.md). For Git hosting authentication, use the [Git guide](git-ssh-setup.md); you do not need to run your own SSH server to use GitHub or Bitbucket.
-
-The examples use a remote account named `deploy` and port `2222`, matching the client guide. Replace these with your actual account and port. OpenSSH's standard port is `22`.
+Replace the example user `deploy` and port `2222` with your actual settings. The default SSH port is `22`.
 
 ## 1. Enable the service and network access
 
@@ -73,7 +71,15 @@ KbdInteractiveAuthentication no
 PermitRootLogin no
 ```
 
-These settings disable password and keyboard-interactive SSH authentication and direct root login. Use them only after all intended users have working public keys and you have a non-root administration path. If you use keyboard-interactive MFA, preserve its required authentication policy. Validate with `sudo sshd -t`, reload the service, and open another fresh client connection before closing your original session. See the [OpenSSH server configuration manual](https://man.openbsd.org/sshd_config).
+These settings disable password authentication, keyboard-interactive authentication and direct root login. Preserve keyboard-interactive settings if required for MFA.
+
+Before reloading, verify that every intended user has a working key and that a non-root administrator can sign in.
+
+```sh
+sudo sshd -t
+```
+
+Reload only after validation succeeds. Test a fresh connection before closing the original session. See the [OpenSSH server manual](https://man.openbsd.org/sshd_config).
 
 ## 4. Troubleshoot and maintain access
 

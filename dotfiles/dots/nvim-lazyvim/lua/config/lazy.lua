@@ -1,3 +1,5 @@
+-- Bootstrap the plugin manager before importing LazyVim and local overrides.
+-- Keep the checkout in Neovim's data directory so configuration links stay read-only.
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
   local lazyrepo = "https://github.com/folke/lazy.nvim.git"

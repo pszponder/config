@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # Read the account password from stdin. Only the yescrypt hash crosses SSH.
+# Source from the installation scripts on a system with mkpasswd.
+
+# Emit a chpasswd record only when mkpasswd returns a yescrypt hash.
 account_record() {
 	local hash
 	hash=$(mkpasswd --method=yescrypt --stdin) || return 1

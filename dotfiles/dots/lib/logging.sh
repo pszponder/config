@@ -1,27 +1,23 @@
 # shellcheck shell=bash
 
-# Shared logging functions for scripts that source this file.
+# Shared logging for bootstrap and interactive SSH commands.
+# Keep progress on stdout and reserve stderr for errors.
 
-# @description Write an informational message to stdout.
-# @arg $@ string Message words.
 log_info() {
-  printf '%s\n' "ℹ️ [INFO] $*"
+	printf '%s\n' "ℹ️ [INFO] $*"
 }
 
-# @description Write a success message to stdout.
-# @arg $@ string Message words.
+# Mark a completed operation in the normal output stream.
 log_success() {
-  printf '%s\n' "✅ [OK] $*"
+	printf '%s\n' "✅ [OK] $*"
 }
 
-# @description Write a warning message to stdout.
-# @arg $@ string Message words.
+# Report a recoverable condition without changing the caller's exit policy.
 log_warn() {
-  printf '%s\n' "⚠️ [WARN] $*"
+	printf '%s\n' "⚠️ [WARN] $*"
 }
 
-# @description Write an error message to stderr.
-# @arg $@ string Message words.
+# Keep diagnostics on stderr so callers can capture normal output separately.
 log_error() {
-  printf '%s\n' "❌ [ERROR] $*" >&2
+	printf '%s\n' "❌ [ERROR] $*" >&2
 }

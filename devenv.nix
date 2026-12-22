@@ -1,3 +1,5 @@
+# Shared development tools and Git checks for both configuration trees.
+# Enter with devenv shell at the repository root.
 {
   pkgs,
   lib,
@@ -10,12 +12,14 @@ let
 in
 {
   # https://devenv.sh/packages/
+  # Use the host mise from bootstrap. This nixpkgs pin lacks --prune-dotfiles.
   packages = with pkgs; [
     betterleaks
     bubblewrap
     deadnix
     fish
     git
+    jq
     just
     nixfmt
     oxfmt
@@ -31,9 +35,14 @@ in
       enable = true;
       name = "Fish syntax";
       entry = "${pkgs.writeShellScript "check-fish-syntax" ''
-        for file in "$@"; do
-          ${lib.getExe pkgs.fish} --no-execute "$file" || exit 1
-        done
+        # Check each Fish file separately so every argument is parsed as a script.
+        main() {
+          for file in "$@"; do
+            ${lib.getExe pkgs.fish} --no-execute "$file" || exit 1
+          done
+        }
+
+        main "$@"
       ''}";
       files = "\\.fish$";
       types = lib.mkForce [ "file" ];
@@ -88,7 +97,12 @@ in
       enable = true;
       name = "Betterleaks pushed history";
       entry = "${pkgs.writeShellScript "check-pushed-secrets" ''
-        exec ${pkgs.betterleaks}/bin/betterleaks git --redact --no-banner --log-opts="''${PRE_COMMIT_TO_REF:?Missing pushed commit}" .
+        # Scan the pushed revision and keep matched values out of the hook output.
+        main() {
+          exec ${pkgs.betterleaks}/bin/betterleaks git --redact --no-banner --log-opts="''${PRE_COMMIT_TO_REF:?Missing pushed commit}" .
+        }
+
+        main "$@"
       ''}";
       stages = [ "pre-push" ];
       pass_filenames = false;

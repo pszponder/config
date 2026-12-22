@@ -1,8 +1,8 @@
 # First boot
 
-Enter the passphrase at the [Plymouth boot screen](../modules/encrypted-login.nix). The NixOS logo and progress bar appear during startup. Anyone who unlocks the disk enters the desktop automatically as `piotr` on both hosts. Both hosts start Umbriel with Noctalia Shell and show Noctalia Greeter after logout. A text console may show a plain passphrase prompt instead of the graphic.
+**Unlocking either workstation signs you in automatically as `piotr`.** Enter the disk passphrase at the [Plymouth screen](../modules/encrypted-login.nix) or text prompt.
 
-Use the account password to unlock a locked screen and authenticate with `sudo`. A desktop keyring may still prompt separately because automatic login does not supply a password to the desktop.
+Umbriel starts with Noctalia Shell. After logout, use Noctalia Greeter. The account password unlocks the screen and authenticates sudo. Automatic login can leave the keyring locked.
 
 ## Set up dotfiles
 

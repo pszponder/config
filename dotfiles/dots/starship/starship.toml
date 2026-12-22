@@ -1,9 +1,9 @@
-# Get editor completions based on the config schema
+# Shared prompt for shells with Starship initialization enabled.
+# The shell startup files set STARSHIP_CONFIG to this location.
 "$schema" = 'https://starship.rs/config-schema.json'
 
 add_newline = true
 command_timeout = 200
-# format = "[$directory$git_branch$git_status]($style)$line_break$character"
 
 [character]
 error_symbol = "[✗](bold red)"
@@ -36,6 +36,8 @@ staged = " "
 renamed = "󰁕 "
 deleted = " "
 
+# These symbols customize modules when Starship detects the relevant tools.
+# Keep the Nerd Font glyphs even on hosts without those tools installed.
 [aws]
 symbol = " "
 

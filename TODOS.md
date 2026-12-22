@@ -12,11 +12,12 @@
 
 ## Repository
 
-- [x] Publish the combined repository to GitHub.
-- [x] Migrate tpx1 and kamigawa. Verify dotfile links and rebuild each host from the shared checkout.
-- [x] Archive the old repositories after verifying both migrations.
-- [x] Add charmbracelet/glow as a tool to read markdown files in the cli
-- [ ] Update root README.md
+- [ ] root README.md mentions installation of just, doesn't just already get installed through the setup.sh / bootstrap process?
+- [ ] F4 — Test successful SSH key creation with a mock ssh-keygen, including arguments and file permissions.
+- [ ] F5 — Test profile precedence across bootstrap, miserc.toml and the smoke check, including conflicting markers.
+- [ ] F6 — Provide a portable container test image with mise and jq for hosts without Nix-installed tools.
+- [ ] F7 — Check local Markdown links and heading anchors automatically.
+- [x] Document configuration ownership and validation in the root README.
 
 ## NixOS
 
@@ -71,14 +72,194 @@ Betterleaks found no leaks in the locally available Git history for `nixconfig/`
 - [ ] Document and rehearse recovery from LUKS header damage, boot failure, lost SSH access and signing key loss. Test restoring user data from backups.
 - [ ] Measure boot times and closure sizes before changing service defaults or dependency pins.
 
+## Noctalia
+- [ ] Change icon set
+- [ ] Investigate plugins (ex. ai usage, cursors, etc.) maybe look online for recommended plugins. https://noctalia.dev/plugins
+  - [ ] Is there an agent plugin like in Omarchy, can I take the omarchy plugin and copy it / create my own noctalia plugin?
+  - [ ] What about a tailscale plugin?
+- [ ] App bar
+  - [ ] Pin apps on the bottom pane
+  - [ ] Switch from using dots to bubbles to indicate number of running application instances
+- [ ] Noctalia App Menu
+  - [ ] Can I search websites?
+  - [ ] Can I execute terminal commands?
+
 ## Dotfiles
 
 - [ ] during bootstrap, access a list of repos to clone down?
-- [ ] Noctalia
-  - [ ] top bar -> I notice that when I try to mouse over the top of my browser (firefox), then the top bar get's in the way. Is there a way to reduce the sensitivity of the bar, maybe the bar only starts to swipe down when the mouse it at the edge of the screen?
-  - [ ] Change icon set
-  - [ ] Investigate plugins (ex. ai usage, cursors, etc.) maybe look online for recommended plusing. https://noctalia.dev/plugins
 - [ ] Review [TheBlackDon - Herdr Config](https://github.com/theblack-don/don-layout)
+- [ ] rebase by default: `git config set --global pull.rebase true`
+- [ ] Enable vscode light/dark modes (auto-detection)
+
+```json
+{
+  "window.autoDetectColorScheme": true,
+  "workbench.preferredDarkColorTheme": "Default Dark Modern",
+  "workbench.preferredLightColorTheme": "Default Light Modern"
+}
+```
+
+- [ ] Add agent harness aliases: See below:
+
+```sh
+# =====================================================================
+# AI CLI aliases  (put in ~/.bashrc, ~/.zshrc, or a sourced dotfile)
+# =====================================================================
+# Notes:
+#  - cc shadows the C compiler in INTERACTIVE shells only. make/cmake/
+#    scripts are unaffected. For C work use: gcc, clang, \cc, command cc
+#  - Verify flags against `claude --help` / `codex --help`; they change.
+
+# ---------------------------------------------------------------------
+# Claude Code
+# ---------------------------------------------------------------------
+alias cc='claude'
+alias c='claude'                                   # optional single-letter; check `type c` first
+
+# Sessions
+alias ccc='claude --continue'                      # resume latest session in this dir
+alias ccr='claude --resume'                        # pick a past session
+
+# Headless / scripting
+alias ccp='claude -p'                              # one-shot: ccp "explain this error"
+alias ccj='claude -p --output-format json'         # structured output
+
+# Models
+alias cco='claude --model opus'
+alias ccs='claude --model sonnet'
+alias cch='claude --model haiku'
+
+# Permission modes
+alias ccplan='claude --permission-mode plan'           # read-only planning
+alias ccedit='claude --permission-mode acceptEdits'    # auto-accept file edits
+alias ccyolo='claude --dangerously-skip-permissions'   # sandbox/container ONLY
+
+# Maintenance
+alias ccu='claude update'
+alias ccd='claude doctor'
+alias ccm='claude mcp'
+
+# Functions
+ccq()   { claude -p "$@"; }                        # git diff | ccq "review this"
+ccrev() { git diff --staged | claude -p "Review this diff for bugs, edge cases, and style issues"; }
+cccm()  { git diff --staged | claude -p "Write a concise conventional commit message for this diff"; }
+ccerr() { claude -p "Explain this error and suggest a fix"; }      # make 2>&1 | ccerr
+ccw()   { git worktree add "../$1" -b "$1" && cd "../$1" && claude; }   # new worktree + Claude
+
+# ---------------------------------------------------------------------
+# Codex CLI
+# ---------------------------------------------------------------------
+alias cx='codex'
+alias cxe='codex exec'                             # non-interactive: cxe "prompt"
+alias cxr='codex resume'
+alias cxm='codex --model'                          # cxm <model-name>
+
+# Profiles: ~/.codex/<name>.config.toml  (only values that differ from base)
+#   e.g. ~/.codex/deep-review.config.toml:
+#        model = "gpt-5.5"
+#        model_reasoning_effort = "xhigh"
+alias cxd='codex --profile deep-review'            # heavy model, high reasoning
+alias cxf='codex --profile fast'                   # small model, quick tasks
+
+# Approval / sandbox modes
+alias cxauto='codex --full-auto'
+alias cxyolo='codex --dangerously-bypass-approvals-and-sandbox'   # containers/VMs ONLY
+
+# Functions
+cxrev() { git diff --staged | codex exec "Review this diff for bugs and style issues"; }
+
+# ---------------------------------------------------------------------
+# Both
+# ---------------------------------------------------------------------
+ask2() {                                           # ask2 "why does this segfault?"
+  echo "=== Claude ==="; claude -p "$@"
+  echo; echo "=== Codex ==="; codex exec "$@"
+}
+
+# ---------------------------------------------------------------------
+# Codex model selection reference
+# ---------------------------------------------------------------------
+#  Per run : codex --model <name>
+#            codex --config model='"<name>"'      (value is TOML, keep inner quotes)
+#  Default : model = "<name>" in ~/.codex/config.toml (or project .codex/config.toml)
+#  Profile : codex --profile <name>  -> ~/.codex/<name>.config.toml
+#  Precedence: CLI flags > profile > project config > user config
+#  Current model names: https://developers.openai.com/codex/models
+
+# ---------------------------------------------------------------------
+# Compiler reference
+# ---------------------------------------------------------------------
+#  cc = system default C compiler (symlink). Usually gcc on Linux, clang on macOS.
+#  Check: readlink -f "$(command -v cc)" ; cc --version
+#  Real compilers still work regardless of aliases: gcc, clang
+#  fish users: use `abbr -a cc claude` for an expandable abbreviation.
+
+# ---------------------------------------------------------------------
+# OpenCode
+# ---------------------------------------------------------------------
+alias oc='opencode'
+
+# Sessions
+alias occ='opencode --continue'                    # resume latest session in this dir
+alias ocr='opencode --session'                     # pick/attach to a specific session
+
+# Headless / scripting
+alias ocp='opencode run'                           # one-shot: ocp "explain this error"
+alias ocj='opencode run --format json'             # structured output
+
+# Models & modes
+alias ocm='opencode --model'                       # ocm provider/model
+alias ocplan='opencode --agent plan'               # read-only planning agent (if configured)
+alias ocweb='opencode web'                         # launch web UI
+alias ocserve='opencode serve'                     # headless server
+
+# Maintenance
+alias ocu='opencode upgrade'
+alias ocmcp='opencode mcp'
+
+# Functions
+ocq()   { opencode run "$@"; }                     # git diff | ocq "review this"
+ocrev() { git diff --staged | opencode run "Review this diff for bugs, edge cases, and style issues"; }
+occm()  { git diff --staged | opencode run "Write a concise conventional commit message for this diff"; }
+ocerr() { opencode run "Explain this error and suggest a fix"; }   # make 2>&1 | ocerr
+ocw()   { git worktree add "../$1" -b "$1" && cd "../$1" && opencode; }
+
+# ---------------------------------------------------------------------
+# Pi (coding agent harness)
+# ---------------------------------------------------------------------
+# Note: check `type pi` first (usually safe on Linux unless you use a pi calc tool)
+alias pi='pi'                                      # no-op; keeps namespace explicit
+
+# Sessions
+alias pic='pi --continue'                          # resume latest session in this dir
+alias pir='pi --resume'                            # pick a past session
+
+# Headless / scripting
+alias pipr='pi -p'                                 # one-shot: pipr "explain this error" (avoids shadowing Python's pip)
+alias pij='pi -p --mode json'                      # structured JSON event stream
+
+# Models
+alias pim='pi --model'                             # pim provider/model
+
+# Functions
+piq()   { pi -p "$@"; }                            # git diff | piq "review this"
+pirev() { git diff --staged | pi -p "Review this diff for bugs, edge cases, and style issues"; }
+picm()  { git diff --staged | pi -p "Write a concise conventional commit message for this diff"; }
+pierr() { pi -p "Explain this error and suggest a fix"; }          # make 2>&1 | pierr
+piw()   { git worktree add "../$1" -b "$1" && cd "../$1" && pi; }
+
+# ---------------------------------------------------------------------
+# Multi-CLI comparison (updated)
+# ---------------------------------------------------------------------
+askall() {                                         # askall "why does this segfault?"
+  echo "=== Claude ==="; claude -p "$@"
+  echo; echo "=== Codex ==="; codex exec "$@"
+  echo; echo "=== OpenCode ==="; opencode run "$@"
+  echo; echo "=== Pi ==="; pi -p "$@"
+}
+```
+
+
 
 ## Bootstrap and installation
 
@@ -121,7 +302,8 @@ Review these projects for ideas to adopt.
 
 ### Repository
 
-- [x] Combine dotfiles and nixconfig in one repository.
+- [x] Combined and published both repositories, migrated tpx1 and kamigawa, verified links and rebuilds, and archived the original repositories.
+- [x] Added Glow for reading Markdown in the terminal.
 
 ### NixOS
 

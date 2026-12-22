@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Pick a running container or fall back to the login shell.
+# Requires fzf and either Docker or Podman for container selection.
 
-# @description List running Podman and Docker containers for the picker.
-# @stdout Pipe-separated rows containing the runtime, ID, name, image, and status.
+# Output: Pipe-separated rows containing the runtime, ID, name, image, and status.
 list_running_containers() {
 	local runtime
 
@@ -14,9 +14,7 @@ list_running_containers() {
 	done
 }
 
-# @description Show running containers in fzf with a preview of each container.
-# @arg $1 string Container rows from list_running_containers.
-# @stdout The selected row, or an empty result if the picker is cancelled.
+# Output: The selected row, or an empty result if the picker is cancelled.
 pick_container() {
 	printf '%s\n' "$1" |
 		fzf --ansi --layout=reverse --border \
@@ -26,9 +24,7 @@ pick_container() {
 			--preview '{1} ps --no-trunc -f id={2} --format "{{.ID}}  {{.Names}}  {{.Image}}  {{.Status}}"' 2>/dev/null || true
 }
 
-# @description Open the first available shell in the selected container, defaulting to sh.
-# @arg $1 string Container runtime executable.
-# @arg $2 string Container ID.
+# Probe inside the selected container before attaching an interactive terminal.
 open_container_shell() {
 	local runtime="$1" container_id="$2" container_shell
 
@@ -39,10 +35,10 @@ open_container_shell() {
 	exec "$runtime" exec -it "$container_id" "${container_shell:-sh}"
 }
 
-# @description Pick an available container or start the login shell if none is selected.
+# Fall back to the login shell when there is no selection or fzf is unavailable.
 main() {
 	local interactive_shell="${SHELL:-/bin/bash}"
-	local entries selected runtime container_id remaining_fields
+	local entries selected runtime container_id
 
 	command -v fzf >/dev/null 2>&1 || exec "$interactive_shell"
 
@@ -52,7 +48,7 @@ main() {
 	selected=$(pick_container "$entries")
 	[[ -n $selected ]] || exec "$interactive_shell"
 
-	IFS='|' read -r runtime container_id remaining_fields <<<"$selected"
+	IFS='|' read -r runtime container_id _ <<<"$selected"
 	open_container_shell "$runtime" "$container_id"
 }
 

@@ -1,3 +1,5 @@
+# Project tasks and links needed to install the global mise configuration.
+# Run from the trusted dotfiles checkout as the target user.
 # Link mise files individually without parsing the miserc template as a project config.
 [dotfiles."mise"]
 source = "dots/mise"
@@ -41,6 +43,11 @@ run = "bash scripts/bootstrap-fonts.sh"
 description = "Install Nerd Fonts on non-NixOS Linux workstations"
 run = '''
 {% if mise_env is defined and "workstation" in mise_env and "linux" in mise_env %}
-bash {{ (config_root ~ "/scripts/bootstrap-fonts.sh") | quote }}
+# Package selection belongs to the OS layer. Only Linux desktops need these fonts.
+main() {
+    bash {{ (config_root ~ "/scripts/bootstrap-fonts.sh") | quote }}
+}
+
+main
 {% endif %}
 '''
