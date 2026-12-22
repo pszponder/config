@@ -78,7 +78,7 @@ natural_scroll = true
 "Mod+P" = { action = "window-toggle-pinned", repeat = false }
 "Mod+M" = { action = "window-cycle-primary-extent", repeat = false }
 "Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
-"Mod+Alt+F" = { action = "window-toggle-windowed-fullscreen", repeat = false }
+"Mod+Shift+M" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+R" = "window-cycle-primary-extent"
 "Mod+Shift+R" = "window-cycle-primary-extent-back"
 "Mod+Minus" = "window-modify-primary-extent -0.02"
@@ -146,11 +146,11 @@ default_extent_fraction = 0.5
 # Window rules
 # Rules combine in order, with later values overriding earlier ones.
 
-# Enter fullscreen while a tiled window is the only window on its workspace.
+# Maximize a tiled window while it is the only window on its workspace.
 [[window_rule]]
 match.is_alone = true
 match.is_only_window = true
-default_fullscreen = true
+default_maximize = true
 
 [[window_rule]]
 blur = true

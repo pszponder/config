@@ -15,6 +15,7 @@ Press **Mod+?** (**Mod+Shift+/**) to open Umbriel’s keyboard shortcut menu. Th
 | Mod+Shift+W | Cycle to the next tab |
 | Mod+Ctrl+J / K | Move the active tab later / earlier in the group |
 | Mod+M | Cycle the focused column between half and full width |
+| Mod+Shift+M | Toggle fullscreen |
 | Mod+Ctrl+T | Toggle the focused window between tiled and floating |
 | Mod+Q | Close the focused window |
 
