@@ -11,3 +11,46 @@ set ignorecase smartcase incsearch hlsearch
 set scrolloff=4
 set splitbelow splitright
 nnoremap <silent> <Esc><Esc> :nohlsearch<CR>
+
+" Read the same palette as the other managed applications.
+function! s:ApplyDotfilesPalette() abort
+    if !has('termguicolors') || !exists('*json_decode')
+        return
+    endif
+    let l:root = empty($XDG_CONFIG_HOME) ? expand('~/.config') : $XDG_CONFIG_HOME
+    let l:path = l:root . '/theme/current/palette.json'
+    if !filereadable(l:path)
+        return
+    endif
+    try
+        let l:p = json_decode(join(readfile(l:path), ''))
+        let l:groups = {
+            \ 'Normal': ['fg', 'bg'], 'Visual': ['bg', 'accent'],
+            \ 'CursorLine': ['', 'surface'], 'StatusLine': ['fg', 'surface'],
+            \ 'Pmenu': ['fg', 'surface'], 'PmenuSel': ['bg', 'accent'],
+            \ 'Comment': ['muted', ''], 'String': ['green', ''],
+            \ 'Constant': ['yellow', ''], 'Statement': ['purple', ''],
+            \ 'Identifier': ['blue', ''], 'Type': ['cyan', ''],
+            \ 'PreProc': ['accent', ''], 'Error': ['bg', 'red'],
+            \ }
+        let l:commands = []
+        for [l:group, l:roles] in items(l:groups)
+            let l:colors = map(copy(l:roles), {_, role -> empty(role) ? 'NONE' : l:p[role]})
+            if count(map(copy(l:colors), {_, color -> color =~# '^\%(NONE\|#\x\{6}\)$'}), 1) != 2
+                return
+            endif
+            call add(l:commands, 'highlight ' . l:group . ' guifg=' . l:colors[0] . ' guibg=' . l:colors[1])
+        endfor
+        set termguicolors
+        let &background = l:p.mode ==# 'light' ? 'light' : 'dark'
+        for l:command in l:commands
+            execute l:command
+        endfor
+        let g:colors_name = 'dotfiles'
+    catch /^Vim/
+        return
+    endtry
+endfunction
+
+command! ThemeReload call <SID>ApplyDotfilesPalette()
+ThemeReload

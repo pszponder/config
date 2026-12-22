@@ -86,6 +86,9 @@
     side-by-side = true # show diffs side-by-side
     navigate = true # allow navigating between hunks
 
+[include]
+    path = ../theme/current/delta.gitconfig
+
 [push]
     default = current # 'simple' or 'current' for current branch only
     autoSetupRemote = true # automatically setup remote tracking when pushing a new branch

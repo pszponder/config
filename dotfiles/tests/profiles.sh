@@ -32,6 +32,37 @@ test_server() {
 	[[ -s $config/atuin/themes/catppuccin-mocha-teal.toml && -s $config/btop/themes/catppuccin_mocha.theme ]]
 	run_profile mise config ls
 	grep -q config.linux.toml "$tmp/log"
+	run_profile "$home/.local/bin/theme" set catppuccin-latte --dry-run
+	grep -qx mocha "$config/theme/current/flavour"
+	if run_profile "$home/.local/bin/theme" set unknown; then exit 1; fi
+	run_profile "$home/.local/bin/theme" light
+	run_profile ./bootstrap.sh --only dotfiles
+	grep -q "Catppuccin Latte" "$config/bat/config"
+	grep -q latte "$config/atuin/config.toml"
+	grep -q latte "$config/btop/btop.conf"
+	grep -q latte "$home/.codex/config.toml"
+	grep -qx latte "$config/theme/current/flavour"
+	run_profile git config --global --includes --get delta.features
+	grep -qx catppuccin-latte "$tmp/log"
+	run_profile "$home/.local/bin/theme" rollback
+	grep -qx mocha "$config/theme/current/flavour"
+	run_profile "$home/.local/bin/theme" set tokyo-night
+	run_profile ./bootstrap.sh --only dotfiles
+	grep -q 'name = "dotfiles"' "$config/atuin/config.toml"
+	grep -q 'color_theme = "dotfiles.theme"' "$config/btop/btop.conf"
+	grep -q 'dotfiles-tokyo-night' "$home/.codex/config.toml"
+	grep -q '#7aa2f7' "$home/.codex/themes/dotfiles-tokyo-night.tmTheme"
+
+	mkdir -p themes/test-library
+	cp themes/gruvbox/colors.toml themes/test-library/colors.toml
+	printf 'mode = "dark"\nomarchy = "gruvbox"\n' >themes/test-library/theme.toml
+	run_profile "$home/.local/bin/theme" set test-library
+	grep -qx test-library "$config/theme/current/name"
+	grep -q '#7daea3' "$config/theme/current/noctalia.json"
+	printf 'test-legacy|latte|light|local.png|catppuccin-latte\n' >>dots/theme/presets
+	run_profile "$home/.local/bin/theme" set test-legacy
+	grep -qx latte "$config/theme/current/flavour"
+	sed -i '/^test-legacy|/d' dots/theme/presets
 }
 
 # Verify backup consent and repeatability, including an incompatible mise binary.
@@ -77,6 +108,19 @@ test_omarchy() {
 	run_profile ./bootstrap.sh --only dotfiles
 	run_profile mise config ls
 	grep -q config.linux.toml "$tmp/log"
+	# shellcheck disable=SC2016
+	printf '#!/bin/sh\necho "$1" >"$HOME/native"\n' >"$home/.local/bin/omarchy-theme-set"
+	chmod +x "$home/.local/bin/omarchy-theme-set"
+	run_profile env PATH="$home/.local/bin:$PATH" WAYLAND_DISPLAY=test theme light
+	grep -qx catppuccin-latte "$home/native"
+	grep -q "Catppuccin Latte" "$config/bat/config"
+	grep -q latte "$config/atuin/config.toml"
+	grep -q latte "$home/.codex/config.toml"
+	grep -qx latte "$config/theme/current/flavour"
+	run_profile git config --global --includes --get delta.features
+	grep -qx catppuccin-latte "$tmp/log"
+	run_profile "$home/.local/bin/theme" rollback
+	grep -qx mocha "$config/theme/current/flavour"
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
 	for stock in "$home/.bashrc" "$config/ghostty/config.ghostty" "$config/btop/btop.conf"; do
 		grep -qx stock "$stock"
@@ -127,10 +171,29 @@ test_nixos() {
 	touch "$tmp/NIXOS" "$tmp/etc/dotfiles/workstation" "$tmp/etc/dotfiles/noctalia"
 	run_profile ./bootstrap.sh --only dotfiles,final-hook
 	[[ -L $config/noctalia/config.toml && -L $config/umbriel/config.toml ]]
-	[[ -L $home/Pictures/wallpapers/catppuccin-mocha.png && -L $home/.local/bin/files ]]
-	grep -q "Catppuccin Mocha" "$config/ghostty/config.ghostty"
+	[[ -s themes/catppuccin-mocha/backgrounds/catppuccin-mocha.png && -L $home/.local/bin/files ]]
+	grep -q "theme/current/ghostty.conf" "$config/ghostty/config.ghostty"
 	grep -q "Catppuccin Mocha" "$config/Code/User/settings.json"
-	[[ -s $config/noctalia/sync-wallpaper.sh ]]
+	grep -q "theme.* sync" "$config/noctalia/config.toml"
+	grep -q '^community_ids = .*"chromium-based"' "$config/noctalia/config.toml"
+	cat >"$home/.local/bin/noctalia" <<'STUB'
+#!/bin/sh
+echo "$*" >>"$HOME/events"
+case "$2" in
+theme-mode-get) cat "$HOME/mode" ;;
+theme-mode-set) echo "$3" >"$HOME/mode" ;;
+esac
+STUB
+	chmod +x "$home/.local/bin/noctalia"
+	echo dark >"$home/mode"
+	run_profile env PATH="$home/.local/bin:$PATH" WAYLAND_DISPLAY=test theme light
+	grep -qx light "$home/mode"
+	grep -q 'wallpaper-set .*catppuccin-latte.png' "$home/events"
+	grep -q 'Catppuccin Latte' "$config/Code/User/settings.json"
+	echo dark >"$home/mode"
+	run_profile env PATH="$home/.local/bin:$PATH" WAYLAND_DISPLAY=test theme sync
+	grep -qx mocha "$config/theme/current/flavour"
+	grep -q 'wallpaper-set .*catppuccin-mocha.png' "$home/events"
 	run_profile mise config ls
 	grep -q config.nixos.toml "$tmp/log"
 	run_profile ./bootstrap.sh --role server --only dotfiles

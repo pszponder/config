@@ -5,6 +5,9 @@ let
   llmAgents = inputs.llm-agents.packages.${system};
 in
 {
+  # Expose the plugin script to the portable Zsh startup file.
+  environment.pathsToLink = [ "/share/zsh-syntax-highlighting" ];
+
   # Program modules can configure behavior as well as install software.
   # For example, Neovim can provide the vi and vim commands.
   programs = {

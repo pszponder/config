@@ -45,6 +45,8 @@ in
         vscode
     )
     wl-clipboard
+    python3 # LibreOffice theme color conversion
+    zip # LibreOffice theme extension packaging
     zed-editor
   ];
 }

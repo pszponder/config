@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   programs.google-chrome = {
     enable = true;
@@ -13,6 +18,19 @@
     ];
     policies.SiteSearchSettings = import ./search-engines.nix;
   };
+
+  # The Noctalia template writes this machine-wide policy in place. Keep
+  # nixos.json immutable and preserve the last color across activations.
+  systemd.tmpfiles.settings."10-noctalia-chrome" =
+    lib.mkIf (config.environment.etc ? "dotfiles/noctalia")
+      {
+        "/etc/opt/chrome/policies/managed/noctalia-color.json".f = {
+          user = "piotr";
+          group = "users";
+          mode = "0644";
+          argument = "{}";
+        };
+      };
 
   # Chrome stores the tab layout per profile and writes it back on exit.
   systemd.user.services.chrome-vertical-tabs = {

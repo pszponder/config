@@ -2,6 +2,10 @@
   description = "NixOS workstations";
   # These URLs choose the sources. flake.lock records the exact revisions.
   inputs = {
+    theme-wallpapers = {
+      url = "path:../dotfiles/themes";
+      flake = false;
+    };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     llm-agents.url = "github:numtide/llm-agents.nix";
     # Track CI-published builds and keep their upstream dependency pins.

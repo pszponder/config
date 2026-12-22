@@ -1,0 +1,2 @@
+# Legacy optional overrides. New themes belong in dotfiles/themes/<id>/.
+# id | palette filename without .toml | mode | wallpaper under ~/Pictures/wallpapers | Omarchy name

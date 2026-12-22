@@ -228,6 +228,7 @@
         "nixpkgs": "nixpkgs_3",
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
+        "theme-wallpapers": "theme-wallpapers",
         "umbriel": "umbriel"
       }
     },
@@ -245,6 +246,18 @@
         "repo": "default",
         "type": "github"
       }
+    },
+    "theme-wallpapers": {
+      "flake": false,
+      "locked": {
+        "path": "../dotfiles/themes",
+        "type": "path"
+      },
+      "original": {
+        "path": "../dotfiles/themes",
+        "type": "path"
+      },
+      "parent": []
     },
     "umbriel": {
       "inputs": {

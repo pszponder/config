@@ -29,3 +29,15 @@ fedit-widget() {
 zle -N fedit-widget
 bindkey -M viins '^X^F' fedit-widget
 bindkey -M vicmd '^X^F' fedit-widget
+
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _dotfiles_colors
+if [[ -r /run/current-system/sw/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && ! typeset -f _zsh_autosuggest_start >/dev/null; then
+	source /run/current-system/sw/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+fi
+for plugin in /run/current-system/sw/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh /run/current-system/sw/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+	if [[ -r $plugin ]] && ! typeset -f _zsh_highlight >/dev/null; then
+		source "$plugin"
+	fi
+done
+unset plugin

@@ -1,0 +1,1 @@
+style: "{{ xdg_config_home }}/theme/current/glow.json"

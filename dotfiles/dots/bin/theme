@@ -1,0 +1,322 @@
+#!/usr/bin/env bash
+# Select a color preset across managed Linux dotfiles.
+set -euo pipefail
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+root=$config/theme
+state=${XDG_STATE_HOME:-$HOME/.local/state}/theme
+source_dir=$(dirname "$(realpath "$0")")/..
+presets=$root/presets
+[[ -f $presets ]] || presets=$source_dir/theme/presets
+fail() {
+	echo "theme: $*" >&2
+	exit 1
+}
+
+declare -a names=()
+declare -A flavours modes wallpapers omarchy palettes directories builtins opencode_themes syntax_themes
+while IFS='|' read -r id palette mode wallpaper native; do
+	[[ -n $id && $id != "#"* ]] || continue
+	[[ $id =~ ^[a-z0-9_-]+$ && $palette =~ ^[a-z0-9_-]+$ && $mode =~ ^(light|dark)$ && -n $wallpaper && -n $native ]] || fail "invalid preset $id"
+	names+=("$id")
+	palettes[$id]=$palette
+	flavours[$id]=mocha
+	if [[ $mode == light ]]; then flavours[$id]=latte; fi
+	modes[$id]=$mode
+	wallpapers[$id]=$wallpaper
+	omarchy[$id]=$native
+done <"$presets"
+
+# Read the supported string keys without evaluating theme metadata.
+manifest_value() {
+	sed -nE "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\"([^\"]*)\"[[:space:]]*(#.*)?$/\\1/p" "$2"
+}
+
+library=$source_dir/../themes
+# Keep the historical default and the first light/dark choices.
+for folder in "$library/catppuccin-mocha" "$library/catppuccin-latte" "$library"/*; do
+	[[ -f $folder/theme.toml && -f $folder/colors.toml ]] || continue
+	id=${folder##*/}
+	[[ $id =~ ^[a-z0-9_-]+$ && -z ${modes[$id]:-} ]] || continue
+	manifest=$folder/theme.toml
+	mode=$(manifest_value mode "$manifest")
+	native=$(manifest_value omarchy "$manifest")
+	wallpaper=$(manifest_value wallpaper "$manifest")
+	builtin=$(manifest_value noctalia_builtin "$manifest")
+	editor_theme=$(manifest_value opencode "$manifest")
+	syntax_theme=$(manifest_value syntax_theme "$manifest")
+	[[ -z $syntax_theme || $syntax_theme =~ ^gruvbox-(light|dark)$ ]] || fail "invalid syntax theme in $manifest"
+	[[ -z $editor_theme || $editor_theme =~ ^[a-z0-9_-]+$ ]] || fail "invalid OpenCode theme in $manifest"
+	[[ $mode == light || $mode == dark ]] || fail "invalid mode in $manifest"
+	[[ -z $native || $native =~ ^[a-z0-9_-]+$ ]] || fail "invalid Omarchy name in $manifest"
+	[[ -z $wallpaper || ($wallpaper != */* && -f $folder/backgrounds/$wallpaper) ]] || fail "invalid wallpaper in $manifest"
+	[[ -z $builtin || $builtin == Catppuccin ]] || fail "invalid Noctalia palette in $manifest"
+	names+=("$id")
+	directories[$id]=$folder
+	modes[$id]=$mode
+	flavours[$id]=mocha
+	if [[ $mode == light ]]; then flavours[$id]=latte; fi
+	omarchy[$id]=${native:-$id}
+	builtins[$id]=$builtin
+	opencode_themes[$id]=${editor_theme:-system}
+	syntax_themes[$id]=$syntax_theme
+	if [[ -n $wallpaper ]]; then wallpapers[$id]=$folder/backgrounds/$wallpaper; fi
+done
+((${#names[@]})) || fail "no presets"
+
+renderer=$source_dir/theme/render.sh
+for folder in "$state"/imports/*; do
+	[[ -f $folder/mode ]] || continue
+	id=${folder##*/}
+	[[ $id =~ ^[a-z0-9_-]+$ && -z ${modes[$id]:-} ]] || continue
+	mode=$(<"$folder/mode")
+	[[ $mode == dark || $mode == light ]] || continue
+	names+=("$id")
+	modes[$id]=$mode
+	flavours[$id]=mocha
+	if [[ $mode == light ]]; then flavours[$id]=latte; fi
+	omarchy[$id]=$id
+done
+
+import_theme() {
+	local folder=${1%/} mode=$2 image
+	local id=${folder##*/}
+	[[ $id =~ ^[a-z0-9_-]+$ && -z ${modes[$id]:-} ]] || fail "invalid or existing preset $id"
+	[[ $mode == dark || $mode == light ]] || fail "specify dark or light"
+	mkdir -p "$state/imports"
+	stage=$(mktemp -d "$state/imports/.stage.XXXXXXXX")
+	trap 'rm -rf -- "$stage"' EXIT
+	[[ -f $folder/colors.toml && ! -L $folder/colors.toml ]] || fail "missing colors.toml"
+	cp -- "$folder/colors.toml" "$stage/colors.toml"
+	if [[ -f $folder/vscode.json && ! -L $folder/vscode.json ]]; then
+		cp -- "$folder/vscode.json" "$stage/vscode.json"
+	fi
+	bash "$renderer" "$stage/colors.toml" "$stage" "$mode" custom
+	for image in "$folder"/backgrounds/*.{png,jpg,jpeg,webp}; do
+		[[ -f $image && ! -L $image ]] || continue
+		cp -- "$image" "$stage/background.${image##*.}"
+		break
+	done
+	echo "$mode" >"$stage/mode"
+	mv -T "$stage" "$state/imports/$id"
+	trap - EXIT
+	echo "Imported $id. Select with theme set $id"
+}
+
+pick() {
+	if [[ -f $root/current/fzf.opts ]]; then export FZF_DEFAULT_OPTS_FILE="$root/current/fzf.opts"; fi
+	if command -v fzf >/dev/null; then
+		local height=40%
+		if [[ ${DOTFILES_THEME_PICKER:-} == 1 ]]; then height=100%; fi
+		printf '%s\n' "${names[@]}" | fzf --prompt='Theme > ' --height="$height" --layout=reverse
+	else
+		select choice in "${names[@]}"; do
+			if [[ -n $choice ]]; then
+				echo "$choice"
+				return
+			fi
+		done
+		return 1
+	fi
+}
+
+action=${1:-menu}
+case $action in
+list)
+	printf '%s\n' "${names[@]}"
+	exit
+	;;
+current)
+	if [[ -f $root/current/name ]]; then cat "$root/current/name"; else echo "${names[0]}"; fi
+	exit
+	;;
+picker)
+	export DOTFILES_THEME_PICKER=1
+	exec ghostty --class=dev.dotfiles.ThemePicker --gtk-single-instance=false --title="Select theme" -e "$(realpath "$0")" menu
+	;;
+import)
+	import_theme "${2:?theme import DIRECTORY MODE}" "${3:?specify dark or light}"
+	exit
+	;;
+menu) target=$(pick) || exit 0 ;;
+set) target=${2:?theme set PRESET} ;;
+apply | refresh | rollback | toggle | light | dark | sync | doctor) ;;
+*) fail "use list, current, menu, import DIRECTORY MODE, refresh, set PRESET, light, dark, toggle, apply, rollback or doctor" ;;
+esac
+
+backend=none
+if [[ -z ${SSH_CONNECTION:-} && -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} && ! -e $config/dotfiles/server ]]; then
+	if [[ -e $config/dotfiles/omarchy ]]; then
+		backend=omarchy
+	elif command -v noctalia >/dev/null && noctalia msg theme-mode-get >/dev/null 2>&1; then
+		backend=noctalia
+	fi
+fi
+
+if [[ $action != doctor && ${3:-} != --dry-run ]]; then
+	mkdir -p "$root" "$state"
+	exec 9>"$state/lock"
+	flock -w 10 9 || fail "busy"
+fi
+current=${names[0]}
+if [[ -f $root/current/name ]]; then current=$(<"$root/current/name"); fi
+case $action in
+doctor)
+	echo "current=$current backend=$backend presets=$presets"
+	codex_config=${CODEX_HOME:-$HOME/.codex}/config.toml
+	if [[ -r $codex_config ]]; then
+		sed -n '/^\[tui\]$/,/^\[/{ s/^theme = /Codex CLI syntax on disk: /p; }' "$codex_config"
+		echo 'Use /theme to check the running session. The terminal controls the background.'
+	fi
+	if command -v jq >/dev/null; then
+		if grep -Eq '^community_ids = .*"chromium-based"' "$config/noctalia/config.toml" 2>/dev/null && command -v google-chrome >/dev/null; then
+			policy=/etc/opt/chrome/policies/managed/noctalia-color.json
+			if [[ ! -w $policy ]]; then
+				echo 'Chrome: color policy missing or read-only. Activate the NixOS configuration, then run theme apply.'
+			elif color=$(jq -er '.BrowserThemeColor // empty' "$policy"); then
+				echo "Chrome: BrowserThemeColor=$color (check chrome://policy for the loaded value)"
+			else
+				echo 'Chrome: no color written yet. Run theme apply.'
+			fi
+		fi
+		for file in "$config"/mozilla/firefox/*/extensions.json "$HOME"/.mozilla/firefox/*/extensions.json; do
+			[[ -f $file ]] || continue
+			if jq -e 'any(.addons[]?; .id == "pywalfox@frewacom.org" and .active)' "$file" >/dev/null; then
+				echo 'Firefox: Pywalfox active. Check Noctalia → Templates → Pywalfox.'
+			elif grep -Eq '^community_ids = .*"pywalfox"' "$config/noctalia/config.toml" 2>/dev/null; then
+				echo 'Firefox: Pywalfox template configured. Extension not active yet. Check the NixOS policy and restart Firefox.'
+			else
+				echo 'Firefox: stylesheet only. Restart Firefox after switching.'
+			fi
+		done
+		if [[ -f $config/obsidian/obsidian.json ]]; then
+			jq -r 'if .cli then "Obsidian: CLI enabled" else "Obsidian: enable CLI under Settings → General → Advanced" end' "$config/obsidian/obsidian.json"
+		fi
+	fi
+	for file in bat/config atuin/config.toml btop/btop.conf git/config nvim-lazyvim/lua/plugins/colorscheme.lua; do
+		[[ -f $config/$file ]] || echo "missing $file"
+	done
+	exit
+	;;
+apply | refresh) target=$current ;;
+rollback)
+	[[ -f $root/current/previous ]] || fail "no previous selection"
+	target=$(<"$root/current/previous")
+	;;
+toggle | light | dark | sync)
+	mode=$action
+	if [[ $action == sync ]]; then
+		[[ $backend == noctalia ]] || exit 0
+		mode=$(noctalia msg theme-mode-get)
+		[[ ${modes[$current]:-} != "$mode" ]] || exit 0
+	elif [[ $action == toggle ]]; then
+		mode=dark
+		if [[ ${modes[$current]:-} == dark ]]; then mode=light; fi
+	fi
+	target=""
+	for id in "${names[@]}"; do
+		if [[ ${modes[$id]} == "$mode" ]]; then
+			target=$id
+			break
+		fi
+	done
+	[[ -n $target ]] || fail "no $mode preset"
+	;;
+esac
+[[ $target =~ ^[a-z0-9_-]+$ && -n ${flavours[$target]:-} ]] || fail "unknown preset $target"
+flavour=${flavours[$target]}
+mode=${modes[$target]}
+kind=builtin
+if [[ -v directories[$target] ]]; then
+	palette=${directories[$target]}/colors.toml
+	wallpaper=${wallpapers[$target]:-}
+	if [[ -z ${builtins[$target]} ]]; then kind=custom; fi
+elif [[ -v wallpapers[$target] ]]; then
+	palette=$source_dir/theme/palettes/${palettes[$target]}.toml
+	if [[ ${palettes[$target]} != mocha && ${palettes[$target]} != latte ]]; then kind=custom; fi
+	wallpaper=$HOME/Pictures/wallpapers/${wallpapers[$target]}
+else
+	kind=custom
+	palette=$state/imports/$target/colors.toml
+	images=("$state/imports/$target"/background.*)
+	wallpaper=${images[0]}
+fi
+echo "$target ($mode, $backend)"
+if [[ ${3:-} == --dry-run ]]; then exit 0; fi
+if [[ $action != refresh && $backend == noctalia && -v wallpapers[$target] && ! -f $wallpaper ]]; then fail "missing $wallpaper"; fi
+
+# Publish the name, Neovim flavour and Git include together.
+generation=$(mktemp -d "$state/generation.XXXXXXXX")
+trap 'rm -rf -- "$generation"' EXIT
+bash "$renderer" "$palette" "$generation" "$mode" "$kind" "$target"
+printf '%s\n' "$target" >"$generation/name"
+printf '%s\n' "$flavour" >"$generation/flavour"
+if [[ $flavour == latte ]]; then touch "$generation/latte"; fi
+if [[ $target != "$current" ]]; then
+	echo "$current" >"$generation/previous"
+elif [[ -f $root/current/previous ]]; then
+	cp "$root/current/previous" "$generation/previous"
+fi
+if [[ $kind == custom ]]; then
+	touch "$generation/custom"
+	syntax_theme=dotfiles-$target
+	native_syntax=${syntax_themes[$target]:-}
+	if [[ -n $native_syntax ]] && bat_command=$(command -v bat || command -v batcat) &&
+		"$bat_command" --list-themes | grep -Fx "$native_syntax" >/dev/null &&
+		{ ! command -v delta >/dev/null || delta --list-syntax-themes | cut -f2 | grep -Fx "$native_syntax" >/dev/null; }; then
+		syntax_theme=$native_syntax
+	fi
+	printf "%s\n" "$syntax_theme" >"$generation/syntax-theme"
+	cat >"$generation/delta.gitconfig" <<END
+[delta]
+    features = dotfiles
+    syntax-theme = $syntax_theme
+    dark = $([[ $mode == dark ]] && echo true || echo false)
+    light = $([[ $mode == light ]] && echo true || echo false)
+[delta "dotfiles"]
+    plus-style = syntax auto
+    minus-style = syntax auto
+END
+else
+	printf '[delta]\n    features = catppuccin-%s\n    dark = %s\n    light = %s\n' "$flavour" "$([[ $mode == dark ]] && echo true || echo false)" "$([[ $mode == light ]] && echo true || echo false)" >"$generation/delta.gitconfig"
+fi
+old=$(readlink "$root/current" || true)
+ln -s "$generation" "$root/next.$$"
+mv -Tf "$root/next.$$" "$root/current"
+trap - EXIT
+if [[ $old == "$state"/generation.???????? ]]; then
+	rm -f "$old"/{name,flavour,latte,previous,syntax-theme,delta.gitconfig,fzf.opts,ls-colors,syntax,glow.json,claude.json,noctalia.json,custom,atuin.toml,btop.theme,firefox.css,obsidian.css,vscode.jsonc,syntax.tmTheme,palette.json,ghostty.conf}
+	rmdir "$old" || true
+fi
+
+claude_dir=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/themes
+if [[ ! -e $claude_dir/dotfiles.json && ! -L $claude_dir/dotfiles.json ]]; then
+	mkdir -p "$claude_dir"
+	ln -s "$root/current/claude.json" "$claude_dir/dotfiles.json"
+fi
+desktop=no
+if [[ -z ${SSH_CONNECTION:-} && -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} && ! -e $config/dotfiles/omarchy && ! -e $config/dotfiles/server ]]; then
+	desktop=yes
+fi
+bash "$source_dir/theme/apply.sh" "$target" "$mode" "$kind" "$desktop" "${opencode_themes[$target]:-system}"
+# Only signal this user's Ghostty processes that handle GTK config reload.
+if [[ $desktop == yes && -n ${XDG_RUNTIME_DIR:-} && -f $config/ghostty/config.ghostty ]] && command -v pkill >/dev/null; then
+	pkill --signal USR2 --require-handler --euid "$UID" -x ghostty 2>/dev/null || true
+fi
+if [[ $action == refresh ]]; then exit 0; fi
+case $backend in
+noctalia)
+	if [[ $kind == custom ]]; then
+		dir=${NOCTALIA_CONFIG_HOME:-$config/noctalia}/palettes
+		mkdir -p "$dir"
+		cp "$generation/noctalia.json" "$dir/.dotfiles-$$.json"
+		mv -Tf "$dir/.dotfiles-$$.json" "$dir/dotfiles-$target.json"
+		noctalia msg color-scheme-set custom "dotfiles-$target"
+	else
+		noctalia msg color-scheme-set builtin Catppuccin
+	fi
+	if [[ $(noctalia msg theme-mode-get) != "$mode" ]]; then noctalia msg theme-mode-set "$mode"; fi
+	if [[ -f $wallpaper ]]; then noctalia msg wallpaper-set "$wallpaper"; fi
+	noctalia msg templates-apply
+	;;
+omarchy) omarchy-theme-set "${omarchy[$target]}" 9>&- ;;
+esac

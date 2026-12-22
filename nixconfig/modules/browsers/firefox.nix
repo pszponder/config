@@ -208,7 +208,8 @@
             "extension@one-tab.com" = "onetab";
             "addon@darkreader.org" = "darkreader";
             "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = "vimium-ff";
-            "{d090b7ee-a385-4d54-b9a4-f7164d17756d}" = "catppuccin-mocha-mauve";
+            # Noctalia supplies the native messaging host and palette.
+            "pywalfox@frewacom.org" = "pywalfox";
           };
 
       EnableTrackingProtection = {

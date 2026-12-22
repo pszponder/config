@@ -28,3 +28,7 @@ fi
 # Bind Ctrl-x Ctrl-f to fedit in Bash's vi mode.
 bind -m vi-insert -x '"\C-x\C-f": fedit'
 bind -m vi-command -x '"\C-x\C-f": fedit'
+
+if [[ ${PROMPT_COMMAND[*]-} != *"_dotfiles_colors"* ]]; then
+	PROMPT_COMMAND+=(_dotfiles_colors)
+fi

@@ -45,7 +45,7 @@ main() {
 	for file in git/config mise/config.toml shell/env.sh shell/functions.sh fish/config.fish; do
 		link "$config/$file" "$file"
 	done
-	commands=(dsh sshkeygen update)
+	commands=(dsh sshkeygen update theme)
 	case $profile in
 	workstation | noctalia)
 		commands+=(browser terminal)

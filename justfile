@@ -28,7 +28,7 @@ check-dots:
     main() {
         local -a files=(
             setup.sh scripts/*.sh
-            dotfiles/*.sh dotfiles/scripts/bootstrap-*.sh dotfiles/tests/*.sh
+            dotfiles/*.sh dotfiles/dots/theme/*.sh dotfiles/scripts/bootstrap-*.sh dotfiles/tests/*.sh
             dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh}
             dotfiles/dots/{shell/*.sh,shell/aliases*,claude/*.sh,noctalia/*.sh}
         )
@@ -44,6 +44,11 @@ check-dots:
 # Exercise profile transitions with temporary homes and the installed mise
 test-profiles:
     bash dotfiles/tests/profiles.sh
+
+# Exercise CLI palettes, shell refresh and Omarchy imports
+test-themes:
+    bash dotfiles/tests/themes.sh
+    bash dotfiles/tests/theme-apps.sh
 
 # Start interactive shells with isolated homes and optional tools hidden
 test-shells:

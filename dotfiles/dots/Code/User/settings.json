@@ -50,8 +50,8 @@
   },
   "terminal.integrated.defaultProfile.linux": "bash",
   // Workbench
-  "workbench.colorTheme": "Catppuccin Mocha",
-  "workbench.iconTheme": "catppuccin-mocha",
+  "workbench.colorTheme": "{% if (get_env(name='XDG_CONFIG_HOME', default=env.HOME ~ '/.config') ~ '/theme/current/latte') is exists %}Catppuccin Latte{% else %}Catppuccin Mocha{% endif %}",
+  "workbench.iconTheme": "catppuccin-{% if (get_env(name='XDG_CONFIG_HOME', default=env.HOME ~ '/.config') ~ '/theme/current/latte') is exists %}latte{% else %}mocha{% endif %}",
   "workbench.activityBar.location": "top",
   "@azure.argTenant": "",
   "workbench.editor.titleScrollbarSizing": "large",

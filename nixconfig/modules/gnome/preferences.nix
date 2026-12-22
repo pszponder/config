@@ -1,4 +1,4 @@
-{ lib, ... }: {
+{ inputs, lib, ... }: {
   # System defaults; users can override these in their own dconf database.
   programs.dconf.profiles.user.databases = [
     {
@@ -44,8 +44,8 @@
         "org/gnome/desktop/background" = {
           # Inserting a local path into a string copies the image into the Nix
           # store so the wallpaper remains available outside this checkout.
-          picture-uri = "file://${../../assets/catppuccin-latte.png}";
-          picture-uri-dark = "file://${../../assets/catppuccin-mocha.png}";
+          picture-uri = "file://${inputs.theme-wallpapers}/catppuccin-latte/backgrounds/catppuccin-latte.png";
+          picture-uri-dark = "file://${inputs.theme-wallpapers}/catppuccin-mocha/backgrounds/catppuccin-mocha.png";
           picture-options = "zoom";
         };
       };

@@ -38,7 +38,7 @@ natural_scroll = true
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 "Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
-"Mod+Alt+T" = { action = "spawn noctalia msg theme-mode-toggle", repeat = false }
+"Mod+Shift+T" = { action = "spawn ~/.local/bin/theme picker", repeat = false }
 "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
 
 # Media, volume and brightness keys from any input device, routed through the
@@ -164,6 +164,13 @@ opacity = 0.95
 match.is_floating = true
 border_color_focused = "#E5C07BFF"
 border_color_unfocused = "#B88A42FF"
+
+[[window_rule]]
+match.app_id = '^dev\.dotfiles\.ThemePicker$'
+default_floating = true
+default_maximize = false
+default_floating_size_px = { width = 560, height = 300 }
+default_position = { x = 0, y = 0, anchor = "center" }
 
 [[window_rule]]
 match.app_id = "^dev.noctalia.Noctalia$"

@@ -2,7 +2,7 @@
 command = shell:if command -v fish >/dev/null 2>&1; then exec fish; else exec bash; fi
 
 # Theme
-theme = light:Catppuccin Latte,dark:Catppuccin Mocha
+config-file = ?../theme/current/ghostty.conf
 
 # Font (CaskaydiaCove is primary, JetBrainsMono is backup/secondary)
 font-family = "CaskaydiaCove Nerd Font"

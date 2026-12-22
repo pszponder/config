@@ -100,4 +100,4 @@ Follow [Add a host](adding-a-host.md) to create a template, generate hardware fi
 
 - [Encrypted login](../modules/encrypted-login.nix) controls the first login. [The Noctalia greeter](../modules/noctalia/greeter.nix) adapts greetd's initial session handling. When updating greetd, verify the first session after disk unlock and a fresh interactive login after logout before retiring the patch.
 - [Desktop packages](../modules/desktop-packages.nix) owns application packaging. Keep user preferences in the workstation mise layer and browser policy in [the Firefox module](../modules/browsers/firefox.nix).
-- GNOME reads the two Catppuccin images from `nixconfig/assets` inside the flake. Noctalia uses the portable copies under `dotfiles/dots/wallpapers`. Keep both sets identical so a standalone dotfiles checkout and the Nix flake can each resolve their own files.
+- GNOME reads the Catppuccin images through the flake’s relative `theme-wallpapers` input. Noctalia reads the same files directly from `dotfiles/themes`. Keep both directories in the checkout when building the flake.

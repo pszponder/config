@@ -10,9 +10,21 @@
 - [ ] Verify full installation on Ubuntu Server and Ubuntu Desktop and on Kamigawa when hardware is available.
 - [x] Extend `dotfiles/bootstrap.sh`, installer argument handling and mise profile selection for `./bootstrap.sh --role workstation --desktop omarchy`. Persist the choice, reject desktop flags on servers and preserve NixOS defaults, generic workstations and CLI-only unknown hosts. Keep package selection independent.
 
+## Color Theme
+- [ ] In the main branch, create a simpler theme switcher, only use a single light/dark color theme (catppuccin?) across the repo
+
+## Visual theme and wallpaper pickers
+
+- [ ] Package Walker and Elephant for NixOS workstations. Reuse Omarchy's existing services and keep Noctalia or the desktop's native launcher on `Mod+Space`.
+- [ ] Adapt [Omarchy's Elephant menus](https://github.com/omacom/omarchy/tree/master/default/elephant) for searchable theme and wallpaper pickers. Retain the upstream license notice for copied code.
+- [ ] Discover presets and imported themes through the existing `theme` command. Show the active theme and preview the selected wallpaper, with a fallback for missing images.
+- [ ] Support multiple backgrounds per theme in `dotfiles/themes/<id>/backgrounds/`. Remember each theme's selected wallpaper per machine and allow changing it independently of the palette.
+- [ ] Style Walker's preview layout with the active palette. Bind `Mod+Shift+T` to `theme picker` and `Mod+Shift+B` to `theme wallpaper`.
+- [ ] Route selections through the theme manager and desktop adapters. Keep `theme menu` and the fzf fallback for servers and desktops without Walker, Elephant or layer-shell support.
+- [ ] Test previews, keyboard navigation, cancellation and persistence on Noctalia, Omarchy and another Wayland desktop. Verify the headless fallback and update [the theme guide](dotfiles/docs/themes.md).
+
 ## Repository
 
-- [ ] root README.md mentions installation of just, doesn't just already get installed through the setup.sh / bootstrap process?
 - [ ] F4 — Test successful SSH key creation with a mock ssh-keygen, including arguments and file permissions.
 - [ ] F5 — Test profile precedence across bootstrap, miserc.toml and the smoke check, including conflicting markers.
 - [ ] F6 — Provide a portable container test image with mise and jq for hosts without Nix-installed tools.
@@ -86,6 +98,7 @@ Betterleaks found no leaks in the locally available Git history for `nixconfig/`
 
 ## Dotfiles
 
+- [ ] Update the login menu to be less busy
 - [ ] during bootstrap, access a list of repos to clone down?
 - [ ] Review [TheBlackDon - Herdr Config](https://github.com/theblack-don/don-layout)
 - [ ] rebase by default: `git config set --global pull.rebase true`

@@ -12,6 +12,26 @@ if test -z "$FZF_DEFAULT_OPTS_FILE"
     set -gx FZF_DEFAULT_OPTS_FILE "$config_home/shell/fzf.opts"
 end
 contains -- "$HOME/.local/bin" $PATH; or set -gx PATH "$HOME/.local/bin" $PATH
+function _dotfiles_colors --on-event fish_prompt
+    set -l dir "$__fish_config_dir/../theme/current"
+    test -r "$dir/syntax"; or return 0
+    read -l selected <"$dir/name"; or return 0
+    test "$selected" != "$_dotfiles_preset"; or return 0
+    set -g _dotfiles_preset "$selected"
+    read -gx LS_COLORS <"$dir/ls-colors"
+    if string match -q '*/shell/fzf.opts' -- "$FZF_DEFAULT_OPTS_FILE"
+        set -gx FZF_DEFAULT_OPTS_FILE "$dir/fzf.opts"
+    end
+    read -l accent green red purple cyan muted fg <"$dir/syntax"
+    set -g fish_color_command (string sub -s 2 "$accent")
+    set -g fish_color_quote (string sub -s 2 "$green")
+    set -g fish_color_error (string sub -s 2 "$red")
+    set -g fish_color_operator (string sub -s 2 "$purple")
+    set -g fish_color_option (string sub -s 2 "$cyan")
+    set -g fish_color_autosuggestion (string sub -s 2 "$muted")
+    set -g fish_color_param (string sub -s 2 "$fg")
+end
+_dotfiles_colors
 
 status is-interactive; or return
 set -g fish_greeting

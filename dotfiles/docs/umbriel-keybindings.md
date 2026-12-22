@@ -23,7 +23,7 @@ To stack two side-by-side windows, focus the right window and press **Mod+Ctrl+H
 
 ## Appearance
 
-Press Mod+Alt+T to toggle Noctalia between Catppuccin Mocha and Latte.
+Press Mod+Shift+T to select a preset in Ghostty.
 
 ## Apps and workspaces
 

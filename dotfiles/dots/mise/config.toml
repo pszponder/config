@@ -5,12 +5,24 @@
 root = "{{ config_source | canonicalize | dirname | dirname }}"
 
 [dotfiles]
+"glow/glow.yml" = { mode = "template", create_if_missing = true, variants = [
+  { default = true, target = "{{ xdg_config_home }}/glow/glow.yml" },
+] }
+"opencode/cli.json" = { mode = "template", create_if_missing = true, variants = [
+  { default = true, target = "{{ xdg_config_home }}/opencode/cli.json" },
+] }
 # Keep local application settings writable outside the checkout.
 "atuin/config.toml" = { mode = "template", variants = [
   { default = true, target = "{{ xdg_config_home }}/atuin/config.toml" },
 ] }
-"bat" = { mode = "symlink-each", variants = [
-  { default = true, target = "{{ xdg_config_home }}/bat" },
+"bat/themes" = { mode = "symlink-each", variants = [
+  { default = true, target = "{{ xdg_config_home }}/bat/themes" },
+] }
+"bat/config" = { mode = "template", create_if_missing = true, variants = [
+  { default = true, target = "{{ xdg_config_home }}/bat/config" },
+] }
+"theme/presets" = { mode = "symlink", variants = [
+  { default = true, target = "{{ xdg_config_home }}/theme/presets" },
 ] }
 "btop/btop.conf" = { mode = "template", variants = [
   { profile = "repo-shell", target = "{{ xdg_config_home }}/btop/btop.conf" },
@@ -24,8 +36,8 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
 "git" = { mode = "symlink-each", variants = [
   { default = true, target = "{{ xdg_config_home }}/git" },
 ] }
-"herdr" = { mode = "symlink-each", variants = [
-  { default = true, target = "{{ xdg_config_home }}/herdr" },
+"herdr/config.toml" = { mode = "template", create_if_missing = true, variants = [
+  { default = true, target = "{{ xdg_config_home }}/herdr/config.toml" },
 ] }
 "nvim-lazyvim" = { mode = "symlink-each", exclude = [
   "LICENSE",
@@ -80,6 +92,7 @@ main() {
 }
 
 main
+if [ -x "$HOME/.local/bin/theme" ]; then "$HOME/.local/bin/theme" refresh; fi
 '''
 
 [dotfiles."atuin/themes"]
