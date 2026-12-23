@@ -33,4 +33,7 @@ env = [
 {% if profile == "noctalia" %}
   "noctalia",
 {% endif %}
+{% if profile == "omarchy" %}
+  "omarchy",
+{% endif %}
 ]

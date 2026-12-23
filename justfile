@@ -29,7 +29,7 @@ check-dots:
         local -a files=(
             setup.sh scripts/*.sh
             dotfiles/*.sh dotfiles/scripts/bootstrap-*.sh dotfiles/tests/*.sh
-            dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh,theme/bin/*,theme/lib/*.sh}
+            dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh,omarchy/hooks/*/*,theme/bin/*,theme/lib/*.sh}
             dotfiles/dots/{shell/*.sh,shell/aliases*,claude/*.sh,noctalia/*.sh}
         )
         shfmt -ln bash -d "${files[@]}"

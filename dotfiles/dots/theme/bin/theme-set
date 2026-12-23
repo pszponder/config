@@ -38,6 +38,7 @@ THEME_COMMANDS=(
 	theme-set-gnome
 	theme-set-vscode
 	theme-set-noctalia
+	theme-set-omarchy
 )
 
 BACKGROUND_PATTERN=(
@@ -232,9 +233,10 @@ stage_installed_theme() {
 }
 
 report_ignored_theme_files() {
+	local source="$1"
 	((${#IGNORED_THEME_FILES[@]} > 0)) || return 0
 
-	echo "Ignored in $USER_THEMES_PATH/$THEME_NAME: ${IGNORED_THEME_FILES[*]}" >&2
+	echo "Ignored in $source: ${IGNORED_THEME_FILES[*]}" >&2
 	echo "A theme installed from a git repo cannot supply Lua, a terminal config, or vscode.json." >&2
 }
 
@@ -242,16 +244,14 @@ report_ignored_theme_files() {
 # reachable; otherwise the name theme-list shows (Catppuccin Latte) is turned
 # back into its folder (catppuccin-latte).
 THEME_NAME=$(echo "$1" | sed -E 's/<[^>]+>//g')
-if [[ ! -d $BUILTIN_THEMES_PATH/$THEME_NAME && ! -d $USER_THEMES_PATH/$THEME_NAME ]]; then
-	THEME_NAME=$(echo "$THEME_NAME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
-fi
-
 if [[ -z $THEME_NAME || $THEME_NAME == .* || $THEME_NAME == */* ]]; then
 	echo "Invalid theme name: $1" >&2
 	exit 1
 fi
+THEME_NAME=$(theme_folder_name "$THEME_NAME")
 
-if [[ ! -d $BUILTIN_THEMES_PATH/$THEME_NAME ]] && [[ ! -d $USER_THEMES_PATH/$THEME_NAME ]]; then
+mapfile -t THEME_FOLDERS < <(theme_folders "$THEME_NAME")
+if ((${#THEME_FOLDERS[@]} == 0)); then
 	echo "Theme '$THEME_NAME' does not exist" >&2
 	exit 1
 fi
@@ -270,15 +270,17 @@ remember_current_theme_background
 rm -rf "$NEXT_THEME_PATH"
 mkdir -p "$NEXT_THEME_PATH"
 
-# Copy the bundled theme first, then overlay the user's theme on top.
-cp -R "$BUILTIN_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
-
-if theme_came_from_a_repo "$USER_THEMES_PATH/$THEME_NAME"; then
-	stage_installed_theme "$USER_THEMES_PATH/$THEME_NAME"
-	report_ignored_theme_files
-else
-	cp -R "$USER_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
-fi
+# Copy each folder of the theme in turn: Omarchy's, then the bundled one, then
+# the user's, so the later ones overlay the earlier.
+for folder in "${THEME_FOLDERS[@]}"; do
+	if theme_came_from_a_repo "$folder"; then
+		IGNORED_THEME_FILES=()
+		stage_installed_theme "$folder"
+		report_ignored_theme_files "$folder"
+	else
+		cp -R "$folder/"* "$NEXT_THEME_PATH/" 2>/dev/null
+	fi
+done
 
 # Generate colors.toml from alacritty.toml if the theme has no colors.toml.
 if [[ ! -f $NEXT_THEME_PATH/colors.toml && -f $NEXT_THEME_PATH/alacritty.toml ]]; then

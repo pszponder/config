@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Hand the current theme to Omarchy, which themes its desktop: Hyprland, the
+# shell, notifications, the wallpaper and the apps the dotfiles leave to it.
+# Usage: theme-set-omarchy
+# Skips machines without Omarchy. Omarchy's own theme switches reach the
+# dotfiles through the hook in dots/omarchy/hooks/theme-set.d.
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+set -uo pipefail
+
+OMARCHY_THEME_NAME_PATH="$HOME/.local/state/omarchy/current/theme.name"
+OMARCHY_TOGGLES_PATH="$HOME/.local/state/omarchy/toggles"
+
+# theme-set-vscode owns the VS Code family's colour theme.
+skip_omarchy_setters() {
+	local toggle
+	mkdir -p "$OMARCHY_TOGGLES_PATH"
+	for toggle in skip-vscode-theme-changes skip-vscode-insiders-theme-changes \
+		skip-codium-theme-changes skip-cursor-theme-changes; do
+		[[ -e $OMARCHY_TOGGLES_PATH/$toggle ]] || : >"$OMARCHY_TOGGLES_PATH/$toggle"
+	done
+}
+
+# Omarchy can only set a theme it can find. Link a dotfiles theme into
+# Omarchy's user themes. Omarchy trusts a linked folder, so a theme cloned from
+# a repository is never linked: install it with omarchy-theme-install instead.
+offer_theme_to_omarchy() {
+	local name=$1 folder
+	[[ -d $OMARCHY_THEMES_PATH/$name || -e $OMARCHY_USER_THEMES_PATH/$name ]] && return 0
+
+	folder=$(theme-dir "$name") || return 1
+	if [[ ! -L $folder && -d $folder/.git ]]; then
+		echo "Omarchy keeps its desktop theme: install $name with omarchy-theme-install to use it there." >&2
+		return 1
+	fi
+	mkdir -p "$OMARCHY_USER_THEMES_PATH"
+	ln -s "$folder" "$OMARCHY_USER_THEMES_PATH/$name"
+}
+
+main() {
+	local name
+	# Omarchy started this switch and has already themed its desktop.
+	[[ -z ${DOTFILES_THEME_FROM_OMARCHY:-} ]] || return 0
+	command -v omarchy-theme-set >/dev/null 2>&1 || return 0
+
+	skip_omarchy_setters
+	name=$(theme-current --folder)
+	# Setting the same theme again would move Omarchy to its next background.
+	[[ $(cat "$OMARCHY_THEME_NAME_PATH" 2>/dev/null) != "$name" ]] || return 0
+	offer_theme_to_omarchy "$name" || return 0
+
+	# The hook Omarchy runs afterwards sees this and leaves the apps alone.
+	DOTFILES_THEME_TO_OMARCHY=1 omarchy-theme-set "$name" >/dev/null
+}
+
+main "$@"

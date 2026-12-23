@@ -32,7 +32,7 @@ backup_mise_config() {
 	if [[ -L $config_dir ]]; then
 		conflicts+=("$config_dir")
 	else
-		for file in config.toml config.linux.toml config.nixos.toml config.workstation.toml config.noctalia.toml miserc.toml; do
+		for file in config.toml config.linux.toml config.nixos.toml config.workstation.toml config.noctalia.toml config.omarchy.toml miserc.toml; do
 			path="$config_dir/$file"
 			if [[ -e $path || -L $path ]] && ! [[ -L $path && $path -ef "$source_dir/$file" ]]; then
 				conflicts+=("$path")
@@ -149,6 +149,11 @@ prune_profile_links() {
 	if [[ $profile == server ]]; then
 		links+=(
 			"$config/Code/User/keybindings.json" Code/User/keybindings.json
+		)
+	fi
+	if [[ $profile != omarchy ]]; then
+		links+=(
+			"$config/omarchy/hooks/theme-set.d/50-dotfiles" omarchy/hooks/theme-set.d/50-dotfiles
 		)
 	fi
 	# Omarchy keeps its own default-app lists and launchers.

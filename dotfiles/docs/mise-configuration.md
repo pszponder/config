@@ -15,18 +15,18 @@ mise dot status
 - [Shared](../dots/mise/config.toml) supplies shell configuration and CLI tools.
 - [Workstation](../dots/mise/config.workstation.toml) adds Ghostty and VS Code. Its `default-apps` entries add default apps, `environment.d` and launchers.
 - [Noctalia](../dots/mise/config.noctalia.toml) adds Umbriel, Luciole and GTK bookmarks. Wallpapers come with the [colour themes](theming.md).
-- Omarchy takes the shared and workstation apps, including Bash, btop and Ghostty. Omarchy keeps its desktop, session environment and default-app lists, and the [bashrc](../dots/bash/bashrc) loads Omarchy's environment bootstrap.
+- [Omarchy](../dots/mise/config.omarchy.toml) takes the shared and workstation apps, including Bash, btop and Ghostty. It adds the hook that passes Omarchy's theme switches to the [theme command](theming.md#omarchy). Omarchy keeps its desktop, session environment and default-app lists, and the [bashrc](../dots/bash/bashrc) loads Omarchy's environment bootstrap.
 
 ## How layers combine
 
 The base configuration always loads. [miserc.toml](../dots/mise/miserc.toml) selects the OS independently of the role.
 
-| Selected role         | workstation | default-apps | noctalia |
-| --------------------- | ----------- | ------------ | -------- |
-| Server or no defaults | no          | no           | no       |
-| Generic workstation   | yes         | yes          | no       |
-| Noctalia workstation  | yes         | yes          | yes      |
-| Omarchy workstation   | yes         | no           | no       |
+| Selected role         | workstation | default-apps | noctalia | omarchy |
+| --------------------- | ----------- | ------------ | -------- | ------- |
+| Server or no defaults | no          | no           | no       | no      |
+| Generic workstation   | yes         | yes          | no       | no      |
+| Noctalia workstation  | yes         | yes          | yes      | no      |
+| Omarchy workstation   | yes         | no           | no       | yes     |
 
 The first match wins.
 

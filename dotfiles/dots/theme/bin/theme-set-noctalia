@@ -72,9 +72,12 @@ set_mode() {
 # source file. A symlinked source is never followed.
 background_source() {
 	local staged=$1 name dir
+	local -a folders=()
 	name=${staged##*/}
 	if [[ $staged == "$CURRENT_THEME_PATH/backgrounds/"* ]]; then
-		for dir in "$USER_THEMES_PATH/$THEME_FOLDER" "$BUILTIN_THEMES_PATH/$THEME_FOLDER"; do
+		# The last folder's copy is the one that was staged.
+		mapfile -t folders < <(theme_folders "$THEME_FOLDER" | tac)
+		for dir in "${folders[@]}"; do
 			if [[ -f $dir/backgrounds/$name && ! -L $dir/backgrounds/$name ]] &&
 				cmp -s "$dir/backgrounds/$name" "$staged"; then
 				printf '%s' "$dir/backgrounds/$name"

@@ -9,7 +9,7 @@ One palette colours your CLI and desktop apps on every machine. The `theme` comm
 | Switch between Catppuccin Mocha and Latte | `theme toggle`, or Super+Alt+T on Noctalia |
 | Use the default theme for a mode unless the current one has it | `theme mode light` · `theme mode dark` |
 | Apply a theme | `theme set catppuccin-latte` or `theme set "Catppuccin Latte"` |
-| List themes or show the current one | `theme list` · `theme current` |
+| List themes or show the current one | `theme list` · `theme current`. On Omarchy the list includes Omarchy's themes. |
 | Apply the current theme again after editing a template | `theme refresh` |
 | Push the current theme to the desktop without re-rendering | `theme sync` |
 | Install a gallery theme | `theme install https://github.com/<owner>/omarchy-<name>-theme` |
@@ -55,6 +55,15 @@ The theme command owns Noctalia's palette, mode and wallpaper. It sets them thro
 - **Palette**: the bundled Catppuccin themes name Noctalia's built-in `Catppuccin` palette in `noctalia-palette`. Other themes get `palettes/Dotfiles.json`, rendered from their colours. An installed theme can name a `builtin` or `community` palette.
 - **Wallpaper**: Noctalia gets the theme's background from its source folder, because `current/theme` is replaced on every switch.
 
+## Omarchy
+
+Omarchy themes its own desktop: Hyprland, its shell, notifications, the wallpaper, and apps such as the browser and Obsidian. The theme command and Omarchy's theme menu stay in step.
+
+- **`theme set`** themes the dotfiles' apps, then hands the theme to `omarchy-theme-set`. It skips that when Omarchy already shows the theme, because setting the same theme again moves Omarchy to its next wallpaper.
+- **Omarchy's menu** runs the [theme-set hook](../dots/omarchy/hooks/theme-set.d/50-dotfiles), which runs `theme set` for the dotfiles' apps. Environment flags stop each side from calling the other back.
+- **Themes**: `theme list` and `theme set` include Omarchy's themes. A dotfiles theme of the same name overlays Omarchy's files. A dotfiles theme that Omarchy lacks is linked into `~/.config/omarchy/themes`. A theme cloned from a repository is never linked, because Omarchy trusts linked folders; install it with `omarchy-theme-install` instead.
+- **VS Code** is left to the theme command: `theme-set-omarchy` turns on Omarchy's `skip-*-theme-changes` toggles for VS Code, VS Code Insiders, VSCodium and Cursor.
+
 The VS Code [settings template](../dots/Code/User/settings.json) reads the theme name from `~/.local/state/theme/vscode-theme`, so applying dotfiles keeps the current theme.
 
 ## Add a theme
@@ -78,7 +87,7 @@ Run `just test-theme` from the repository root after changing a template or sett
 ## Design
 
 - **Dotfiles own every app config** on NixOS, Omarchy and servers. The desktop (compositor, bar, launcher, GTK and Qt) belongs to Noctalia or Omarchy.
-- **One desktop backend per profile** will apply the palette, light or dark mode and wallpaper. It will use `noctalia msg` on Noctalia, hand off to `omarchy-theme-set` on Omarchy and use `gsettings` on GNOME.
+- **One desktop backend per profile** applies the palette, light or dark mode and wallpaper. It uses `noctalia msg` on Noctalia, hands off to `omarchy-theme-set` on Omarchy and uses `gsettings` for GNOME's light or dark mode.
 - **Browsers** will take the toolbar colour from a Chromium policy and from Pywalfox in Firefox. Web pages will follow light or dark mode through Dark Reader.
 
 | Step                                                   | Status  |
@@ -87,7 +96,7 @@ Run `just test-theme` from the repository root after changing a template or sett
 | Omarchy profile owns Ghostty, btop and `.bashrc`       | Done    |
 | Ghostty, VS Code, GNOME light or dark mode             | Done    |
 | Noctalia backend, wallpapers in themes and Super+Alt+T | Done    |
-| Omarchy backend                                        | Planned |
+| Omarchy backend                                        | Done    |
 | Desktop apps: Zed, Obsidian, Herdr                     | Planned |
 | Browsers                                               | Planned |
 | `theme menu` picker                                    | Planned |

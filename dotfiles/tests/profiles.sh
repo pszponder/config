@@ -96,17 +96,20 @@ test_omarchy() {
 		grep -qx stock "$stock"
 	done
 	[[ ! -e $config/environment.d && ! -e $home/.local/bin/browser && ! -e $home/.local/bin/terminal ]]
+	[[ $config/omarchy/hooks/theme-set.d/50-dotfiles -ef dots/omarchy/hooks/theme-set.d/50-dotfiles ]]
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
 	# A later run follows the saved marker without asking again.
 	run_profile ./bootstrap.sh --only dotfiles </dev/null
 	run_profile mise config ls
 	grep -q config.workstation.toml "$tmp/log"
+	grep -q config.omarchy.toml "$tmp/log"
 	if grep -q config.noctalia.toml "$tmp/log"; then
 		exit 1
 	fi
 	# An explicit server selection overrides the saved Omarchy marker.
 	run_profile ./bootstrap.sh --role server --only dotfiles </dev/null
 	[[ -f $config/dotfiles/server && ! -e $config/Code/User/keybindings.json ]]
+	[[ ! -e $config/omarchy/hooks/theme-set.d/50-dotfiles ]]
 	grep -qx stock "$config/mimeapps.list"
 }
 

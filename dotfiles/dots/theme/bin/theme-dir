@@ -21,15 +21,11 @@ fi
 
 # A folder of exactly the given name wins; otherwise the name theme-list shows
 # (Catppuccin Latte) is turned back into its folder (catppuccin-latte).
-if [[ ! -d $USER_THEMES_PATH/$theme && ! -d $BUILTIN_THEMES_PATH/$theme ]]; then
-	theme=$(tr '[:upper:]' '[:lower:]' <<<"$theme" | tr ' ' '-')
-fi
-
-if [[ -d $USER_THEMES_PATH/$theme ]]; then
-	echo "$USER_THEMES_PATH/$theme"
-elif [[ -d $BUILTIN_THEMES_PATH/$theme ]]; then
-	echo "$BUILTIN_THEMES_PATH/$theme"
-else
+theme=$(theme_folder_name "$theme")
+# The folder that wins when the theme is staged.
+folder=$(theme_folders "$theme" | tail -n 1)
+if [[ -z $folder ]]; then
 	echo "Theme '$theme' does not exist" >&2
 	exit 1
 fi
+echo "$folder"

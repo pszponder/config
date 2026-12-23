@@ -21,6 +21,33 @@ USER_BACKGROUNDS_PATH="$THEME_CONFIG_PATH/backgrounds"
 BUILTIN_THEMES_PATH="$DOTFILES_THEME_PATH/themes"
 BUILTIN_TEMPLATES_PATH="$DOTFILES_THEME_PATH/themed"
 
+# Omarchy's themes, where Omarchy is installed. They rank below the dotfiles'
+# own, so `theme list` and `theme set` offer them and a dotfiles theme of the
+# same name overlays Omarchy's files.
+OMARCHY_THEMES_PATH="${OMARCHY_PATH:-/usr/share/omarchy}/themes"
+OMARCHY_USER_THEMES_PATH="$HOME/.config/omarchy/themes"
+THEME_SOURCE_PATHS=("$OMARCHY_THEMES_PATH" "$OMARCHY_USER_THEMES_PATH" "$BUILTIN_THEMES_PATH" "$USER_THEMES_PATH")
+
+# Print the folders that hold a theme, lowest priority first.
+theme_folders() {
+	local root
+	for root in "${THEME_SOURCE_PATHS[@]}"; do
+		if [[ -d $root/$1 ]]; then
+			printf '%s\n' "$root/$1"
+		fi
+	done
+}
+
+# Turn the name theme-list shows (Catppuccin Latte) into its folder name
+# (catppuccin-latte), unless a folder has exactly the given name.
+theme_folder_name() {
+	local name=$1
+	if [[ -z $(theme_folders "$name") ]]; then
+		name=$(tr '[:upper:]' '[:lower:]' <<<"$name" | tr ' ' '-')
+	fi
+	printf '%s' "$name"
+}
+
 # Helpers call each other by name.
 case ":$PATH:" in
 *":$DOTFILES_THEME_PATH/bin:"*) ;;

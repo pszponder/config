@@ -10,8 +10,16 @@ DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f 
 source "$DOTFILES_THEME_PATH/lib/paths.sh"
 
 themes=$({
-	find "$USER_THEMES_PATH/" -mindepth 1 -maxdepth 1 \( -type d -o -type l \) -printf '%f\n' 2>/dev/null
+	find "$USER_THEMES_PATH/" "$OMARCHY_USER_THEMES_PATH/" -mindepth 1 -maxdepth 1 \( -type d -o -type l \) -printf '%f\n' 2>/dev/null
 	find "$BUILTIN_THEMES_PATH/" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null
+	# Omarchy offers a theme made for other hardware only on that hardware.
+	for theme in "$OMARCHY_THEMES_PATH"/*/; do
+		theme=${theme%/}
+		[[ -d $theme ]] || continue
+		if [[ ! -f $theme/hardware ]] || omarchy-theme-available "${theme##*/}" 2>/dev/null; then
+			echo "${theme##*/}"
+		fi
+	done
 } | sort -u)
 
 if [[ ${1:-} == "--folders" ]]; then

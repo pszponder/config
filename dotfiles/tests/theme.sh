@@ -232,6 +232,76 @@ STUB
 	rm "$tmp/bin/noctalia"
 }
 
+# Omarchy's themes are offered too, and each side's switch reaches the other once.
+test_omarchy() {
+	local share=$OMARCHY_PATH omarchy_themes=$HOME/.config/omarchy/themes
+	local omarchy_state=$HOME/.local/state/omarchy
+	mkdir -p "$share/themes/tokyo-night" "$share/themes/rose-pine" "$share/themes/handheld" \
+		"$HOME/.config/omarchy/hooks/theme-set.d" "$omarchy_themes/cloned/.git"
+	sed 's/^background = .*/background = "#1a1b26"/' dots/theme/themes/catppuccin/colors.toml >"$share/themes/tokyo-night/colors.toml"
+	cp dots/theme/themes/catppuccin-latte/colors.toml "$share/themes/rose-pine/"
+	cp dots/theme/themes/catppuccin/colors.toml "$share/themes/handheld/"
+	echo 'some-board' >"$share/themes/handheld/hardware"
+	cp dots/theme/themes/catppuccin/colors.toml "$omarchy_themes/cloned/"
+	echo 'os.execute("touch pwned")' >"$omarchy_themes/cloned/neovim.lua"
+	cp dots/omarchy/hooks/theme-set.d/50-dotfiles "$HOME/.config/omarchy/hooks/theme-set.d/"
+	mkdir -p "$HOME/.local/bin"
+	ln -sf "$PWD/dots/bin/theme" "$HOME/.local/bin/theme"
+	# Like Omarchy: record the theme, then run the theme-set hooks.
+	cat >"$tmp/bin/omarchy-theme-set" <<'STUB'
+#!/usr/bin/env bash
+echo "omarchy-theme-set <$1> to=${DOTFILES_THEME_TO_OMARCHY:-}" >>"$LOG"
+mkdir -p "$HOME/.local/state/omarchy/current"
+echo "$1" >"$HOME/.local/state/omarchy/current/theme.name"
+for hook in "$HOME"/.config/omarchy/hooks/theme-set.d/*; do
+	bash "$hook" "$1"
+done
+STUB
+	printf '%s\n' '#!/bin/sh' 'exit 1' >"$tmp/bin/omarchy-theme-available"
+	chmod +x "$tmp/bin/omarchy-theme-set" "$tmp/bin/omarchy-theme-available"
+
+	# Count the dotfiles' switches through their own theme-set hook.
+	echo 'echo "$1" >>"$HOME/dotfiles-switches"' >"$HOME/.config/theme/hooks/theme-set.d/20-count"
+	grep -qx 'Tokyo Night' <<<"$(theme list)"
+	grep -qx 'Cloned' <<<"$(theme list)"
+	if grep -qx 'Handheld' <<<"$(theme list)"; then exit 1; fi
+
+	# The theme command hands the desktop to Omarchy, whose hook does nothing.
+	theme set "Tokyo Night"
+	[[ $(theme current --folder) == tokyo-night && $(theme color background) == "#1a1b26" ]]
+	[[ $(<"$omarchy_state/current/theme.name") == tokyo-night ]]
+	[[ $(grep -c '^omarchy-theme-set' "$LOG") == 1 && $(<"$HOME/dotfiles-switches") == tokyo-night ]]
+	grep -qx 'omarchy-theme-set <tokyo-night> to=1' "$LOG"
+	[[ -e $omarchy_state/toggles/skip-vscode-theme-changes ]]
+	# Omarchy already shows it, so a refresh leaves Omarchy's background alone.
+	theme refresh
+	[[ $(grep -c '^omarchy-theme-set' "$LOG") == 1 ]]
+
+	# A switch in Omarchy's menu runs the hook, which applies the dotfiles' apps.
+	omarchy-theme-set rose-pine
+	[[ $(theme current --folder) == rose-pine && $(theme color mode) == light ]]
+	[[ $(grep -c '^omarchy-theme-set' "$LOG") == 2 ]]
+	[[ $(tail -n 1 "$HOME/dotfiles-switches") == rose-pine && $(wc -l <"$HOME/dotfiles-switches") == 3 ]]
+
+	# A theme Omarchy lacks is linked for it, unless it came from a repository.
+	theme set plain
+	[[ $(readlink "$omarchy_themes/plain") == "$HOME/.config/theme/themes/plain" ]]
+	[[ $(<"$omarchy_state/current/theme.name") == plain ]]
+	theme set stranger 2>"$tmp/stderr"
+	grep -q 'install stranger with omarchy-theme-install' "$tmp/stderr"
+	[[ ! -e $omarchy_themes/stranger && $(<"$omarchy_state/current/theme.name") == plain ]]
+
+	# An Omarchy theme cloned from a repository is held to the same rules.
+	omarchy-theme-set cloned 2>"$tmp/stderr"
+	[[ $(theme current --folder) == cloned ]]
+	grep -q "Ignored in $omarchy_themes/cloned: neovim.lua" "$tmp/stderr"
+	if grep -q pwned "$HOME/$current/theme/neovim.lua"; then exit 1; fi
+
+	theme remove tokyo-night 2>"$tmp/stderr" && exit 1
+	grep -q 'belongs to Omarchy' "$tmp/stderr"
+	rm "$tmp/bin/omarchy-theme-set"
+}
+
 # Refuse URLs that would run a helper, names that escape the folder, and bundled removals.
 test_install_and_remove() {
 	if theme install 'ext::sh -c touch% pwned' 2>/dev/null; then exit 1; fi
@@ -278,13 +348,16 @@ main() {
 	trap 'echo "Failed at line $LINENO" >&2' ERR
 	export HOME=$tmp/home LOG=$tmp/log
 	unset XDG_CONFIG_HOME XDG_STATE_HOME BAT_CONFIG_DIR CLAUDE_CONFIG_DIR DBUS_SESSION_BUS_ADDRESS
+	# Never read the host's Omarchy themes; test_omarchy builds its own.
+	export OMARCHY_PATH=$tmp/omarchy-share
 	mkdir -p "$HOME" "$tmp/bin"
 	cat >"$tmp/bin/record" <<'STUB'
 #!/usr/bin/env bash
 # Preserve argument boundaries so tests can distinguish one path from two.
-printf '%s' "${0##*/}" >>"$LOG"
-printf ' <%s>' "$@" >>"$LOG"
-echo >>"$LOG"
+# Setters run in parallel, so each line is appended in a single write.
+line=${0##*/}
+(($# == 0)) || line+=$(printf ' <%s>' "$@")
+printf '%s\n' "$line" >>"$LOG"
 # pkill reports that nothing matched, as on a machine without the app running.
 [[ ${0##*/} != pkill ]]
 STUB
@@ -303,6 +376,7 @@ STUB
 	test_agents_and_hooks
 	test_editors_and_gnome
 	test_noctalia
+	test_omarchy
 	test_install_and_remove
 	test_awk_variants
 	test_neovim_spec

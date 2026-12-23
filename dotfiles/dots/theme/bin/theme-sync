@@ -12,6 +12,7 @@ main() {
 	[[ -f $CURRENT_THEME_PATH/colors.toml ]] || exit 0
 	theme-set-gnome || status=1
 	theme-set-noctalia || status=1
+	theme-set-omarchy || status=1
 	exit "$status"
 }
 
