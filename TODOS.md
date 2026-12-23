@@ -89,7 +89,7 @@ Betterleaks found no leaks in the locally available Git history for `nixconfig/`
 
 - [ ] during bootstrap, access a list of repos to clone down?
 - [ ] Review [TheBlackDon - Herdr Config](https://github.com/theblack-don/don-layout)
-- [ ] rebase by default: `git config set --global pull.rebase true`
+- [x] rebase by default: `git config set --global pull.rebase true`
 - [ ] Enable vscode light/dark modes (auto-detection)
 
 ```json
@@ -101,7 +101,6 @@ Betterleaks found no leaks in the locally available Git history for `nixconfig/`
 ```
 
 - [x] Add agent harness aliases: See below:
-
 
 ## Bootstrap and installation
 
