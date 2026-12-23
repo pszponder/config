@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Reload running terminal emulators so they read the new theme colours.
+# Adapted from Omarchy's omarchy-restart-terminal (MIT, see ../LICENSE-omarchy).
+# Usage: theme-restart-terminal
+
+if [[ -f ${XDG_CONFIG_HOME:-$HOME/.config}/alacritty/alacritty.toml ]]; then
+	touch "${XDG_CONFIG_HOME:-$HOME/.config}/alacritty/alacritty.toml"
+fi
+
+# pkill exits 1 when a terminal is not running: nothing to reload, not a failure.
+pkill -SIGUSR1 -x kitty
+(($? <= 1)) || exit $?
+
+# Ghostty's SSH helper also runs as ghostty, but only the GUI handles reloads,
+# and SIGUSR2 would end the helper. An older pkill without --require-handler
+# exits 2; skip the reload rather than signal every ghostty process.
+pkill -SIGUSR2 --require-handler -x ghostty 2>/dev/null
+(($? <= 2))

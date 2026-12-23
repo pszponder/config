@@ -1,0 +1,315 @@
+#!/usr/bin/env bash
+# Apply a theme: stage it, render its templates, swap it in and update each app.
+# Adapted from Omarchy's omarchy-theme-set (MIT, see ../LICENSE-omarchy). The
+# Omarchy shell, video background and intro handling are left out; desktop
+# backends hook in as setters instead.
+# Usage: theme-set <theme-name>
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+if [[ -z ${1:-} ]]; then
+	echo "Usage: theme set <theme-name>" >&2
+	exit 1
+fi
+
+# What a theme installed from a git repo may not ship, because these run code.
+# Neovim loads its neovim.lua at startup, so no .lua from such a theme is staged
+# at all. Each terminal config names the program the terminal launches, and
+# vscode.json names an extension to install, a VS Code extension being
+# arbitrary JavaScript. Everything else a theme ships is colour and is kept.
+# Adding a template for another terminal, or for another editor that loads
+# code, means adding it here.
+INSTALLED_THEME_DENIED=(alacritty.toml foot.ini ghostty.conf kitty.conf vscode.json)
+IGNORED_THEME_FILES=()
+
+FAILED_THEME_COMMANDS=()
+
+# Each setter updates one app from the current theme and skips apps that are
+# not installed, so the same list runs on servers and workstations.
+THEME_COMMANDS=(
+	theme-restart-terminal
+	theme-set-btop
+	theme-set-bat
+	theme-set-atuin
+	theme-set-claude
+	theme-set-pi
+)
+
+BACKGROUND_PATTERN=(
+	\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.webp' \)
+)
+
+run_parallel() {
+	local command index
+	local -a commands=("$@") pids=()
+
+	for command in "${commands[@]}"; do
+		"$command" <&0 9>&- &
+		pids+=("$!")
+	done
+
+	for index in "${!pids[@]}"; do
+		wait "${pids[$index]}" || FAILED_THEME_COMMANDS+=("${commands[$index]}")
+	done
+}
+
+# A setter that fails leaves one app on the old colours while the rest moved
+# on. The switch itself still succeeded, so this never changes the exit status.
+report_failed_theme_commands() {
+	((${#FAILED_THEME_COMMANDS[@]} > 0)) || return 0
+	echo "Theme not applied by: ${FAILED_THEME_COMMANDS[*]}" >&2
+}
+
+theme_background_state_file() {
+	local theme="$1"
+
+	[[ -n $theme && ${theme##*/} == "$theme" && $theme != "." && $theme != ".." ]] || return 1
+	printf '%s/%s\n' "$THEME_BACKGROUND_STATE_PATH" "$theme"
+}
+
+remember_current_theme_background() {
+	local current_background state_file
+
+	state_file=$(theme_background_state_file "$PREVIOUS_THEME_NAME") || return
+	current_background=$(readlink -f "$CURRENT_BACKGROUND_LINK" 2>/dev/null || true)
+	[[ -f $current_background ]] || return
+
+	mkdir -p "$THEME_BACKGROUND_STATE_PATH"
+	printf '%s\n' "$current_background" >"$state_file"
+}
+
+# Pick the background after the swap. Reselecting the current theme moves on to
+# its next background; a theme selected again later returns to the one it had.
+choose_theme_background() {
+	local backgrounds=()
+	local current_background remembered_background state_file index i
+
+	CHOSEN_THEME_BACKGROUND=""
+	mapfile -d '' -t backgrounds < <(
+		find -L "$USER_BACKGROUNDS_PATH/$THEME_NAME/" "$CURRENT_THEME_PATH/backgrounds/" -maxdepth 1 -type f \
+			"${BACKGROUND_PATTERN[@]}" -print0 2>/dev/null | sort -z
+	)
+
+	((${#backgrounds[@]} > 0)) || return 1
+
+	current_background=$(readlink "$CURRENT_BACKGROUND_LINK" 2>/dev/null || true)
+	if [[ $PREVIOUS_THEME_NAME == "$THEME_NAME" ]]; then
+		index=-1
+		for i in "${!backgrounds[@]}"; do
+			if [[ ${backgrounds[$i]} == "$current_background" ]]; then
+				index=$i
+				break
+			fi
+		done
+
+		if [[ ${DOTFILES_THEME_KEEP_BACKGROUND:-} == "1" && $index != -1 ]]; then
+			CHOSEN_THEME_BACKGROUND="${backgrounds[$index]}"
+		elif ((index != -1)); then
+			CHOSEN_THEME_BACKGROUND="${backgrounds[$(((index + 1) % ${#backgrounds[@]}))]}"
+		else
+			CHOSEN_THEME_BACKGROUND="${backgrounds[0]}"
+		fi
+		return
+	fi
+
+	state_file=$(theme_background_state_file "$THEME_NAME" 2>/dev/null || true)
+	remembered_background=$(cat "$state_file" 2>/dev/null || true)
+	if [[ -f $remembered_background ]]; then
+		CHOSEN_THEME_BACKGROUND="$remembered_background"
+		return
+	fi
+
+	CHOSEN_THEME_BACKGROUND="${backgrounds[0]}"
+}
+
+set_theme_background_link() {
+	if choose_theme_background; then
+		ln -nsf "$CHOSEN_THEME_BACKGROUND" "$CURRENT_BACKGROUND_LINK"
+	else
+		rm -f "$CURRENT_BACKGROUND_LINK"
+	fi
+}
+
+is_denied_installed_file() {
+	local name="$1"
+	local denied
+
+	[[ $name == *.lua ]] && return 0
+
+	for denied in "${INSTALLED_THEME_DENIED[@]}"; do
+		[[ $name == "$denied" ]] && return 0
+	done
+
+	return 1
+}
+
+# Themes older than colors.toml still get their palette, but their
+# alacritty.toml never reaches the staged theme: an Alacritty config names the
+# program the terminal launches.
+stage_installed_colors_from_alacritty() {
+	local source="$1"
+	local scratch
+
+	if [[ -f $NEXT_THEME_PATH/colors.toml ]]; then
+		return
+	fi
+
+	if [[ ! -f $source/alacritty.toml || -L $source/alacritty.toml ]]; then
+		return
+	fi
+
+	scratch=$(mktemp -d)
+	cp "$source/alacritty.toml" "$scratch/alacritty.toml"
+	theme-colors-from-alacritty "$scratch"
+
+	if [[ -f $scratch/colors.toml ]]; then
+		cp "$scratch/colors.toml" "$NEXT_THEME_PATH/colors.toml"
+	fi
+
+	rm -rf "$scratch"
+}
+
+# Copies a directory without ever following a symlink: in an installed theme one
+# points wherever the theme author chose, which is how a preview.png becomes a
+# copy of any file the session can read.
+stage_installed_dir() {
+	local source="$1"
+	local dest="$2"
+	local entry name
+
+	mkdir -p "$dest"
+
+	for entry in "$source"/*; do
+		[[ -e $entry && ! -L $entry ]] || continue
+		name=${entry##*/}
+
+		if [[ -d $entry ]]; then
+			stage_installed_dir "$entry" "$dest/$name"
+		else
+			cp "$entry" "$dest/$name"
+		fi
+	done
+}
+
+# `theme install` clones into the user themes folder, so a .git directory there
+# means the contents came from a stranger and are held to the list above. A
+# directory the user wrote themselves, and a symlink to their own working copy,
+# are theirs to fill however they like.
+theme_came_from_a_repo() {
+	local source="$1"
+
+	[[ ! -L $source && -d $source/.git ]]
+}
+
+stage_installed_theme() {
+	local source="$1"
+	local entry name
+
+	[[ -d $source ]] || return 0
+
+	for entry in "$source"/*; do
+		[[ -e $entry ]] || continue
+		name=${entry##*/}
+
+		if [[ -L $entry ]] || is_denied_installed_file "$name"; then
+			case "${name,,}" in
+			readme* | license* | changelog* | *.md | *.txt) ;;
+			*) IGNORED_THEME_FILES+=("$name") ;;
+			esac
+		elif [[ -d $entry ]]; then
+			stage_installed_dir "$entry" "$NEXT_THEME_PATH/$name"
+		else
+			cp "$entry" "$NEXT_THEME_PATH/$name"
+		fi
+	done
+
+	stage_installed_colors_from_alacritty "$source"
+}
+
+report_ignored_theme_files() {
+	((${#IGNORED_THEME_FILES[@]} > 0)) || return 0
+
+	echo "Ignored in $USER_THEMES_PATH/$THEME_NAME: ${IGNORED_THEME_FILES[*]}" >&2
+	echo "A theme installed from a git repo cannot supply Lua, a terminal config, or vscode.json." >&2
+}
+
+# A folder of exactly the given name wins, so a hand-made "My Theme" is
+# reachable; otherwise the name theme-list shows (Catppuccin Latte) is turned
+# back into its folder (catppuccin-latte).
+THEME_NAME=$(echo "$1" | sed -E 's/<[^>]+>//g')
+if [[ ! -d $BUILTIN_THEMES_PATH/$THEME_NAME && ! -d $USER_THEMES_PATH/$THEME_NAME ]]; then
+	THEME_NAME=$(echo "$THEME_NAME" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
+fi
+
+if [[ -z $THEME_NAME || $THEME_NAME == .* || $THEME_NAME == */* ]]; then
+	echo "Invalid theme name: $1" >&2
+	exit 1
+fi
+
+if [[ ! -d $BUILTIN_THEMES_PATH/$THEME_NAME ]] && [[ ! -d $USER_THEMES_PATH/$THEME_NAME ]]; then
+	echo "Theme '$THEME_NAME' does not exist" >&2
+	exit 1
+fi
+
+# Serialize theme changes. Switching rebuilds a shared staging directory and
+# updates the current theme and background links; concurrent calls could
+# otherwise race and make one selection appear to be ignored.
+mkdir -p "${CURRENT_THEME_PATH%/*}"
+exec 9>"$THEME_SET_LOCK"
+flock 9
+
+PREVIOUS_THEME_NAME=$(cat "$CURRENT_THEME_NAME_PATH" 2>/dev/null || true)
+remember_current_theme_background
+
+# Set up a clean next theme directory for an atomic swap.
+rm -rf "$NEXT_THEME_PATH"
+mkdir -p "$NEXT_THEME_PATH"
+
+# Copy the bundled theme first, then overlay the user's theme on top.
+cp -R "$BUILTIN_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
+
+if theme_came_from_a_repo "$USER_THEMES_PATH/$THEME_NAME"; then
+	stage_installed_theme "$USER_THEMES_PATH/$THEME_NAME"
+	report_ignored_theme_files
+else
+	cp -R "$USER_THEMES_PATH/$THEME_NAME/"* "$NEXT_THEME_PATH/" 2>/dev/null
+fi
+
+# Generate colors.toml from alacritty.toml if the theme has no colors.toml.
+if [[ ! -f $NEXT_THEME_PATH/colors.toml && -f $NEXT_THEME_PATH/alacritty.toml ]]; then
+	theme-colors-from-alacritty "$NEXT_THEME_PATH"
+fi
+
+if [[ ! -f $NEXT_THEME_PATH/colors.toml ]]; then
+	echo "Theme '$THEME_NAME' has no colors.toml" >&2
+	rm -rf "$NEXT_THEME_PATH"
+	exit 1
+fi
+
+theme-set-templates
+
+# Swap the next theme in as current. Rename the old one aside first, so the
+# current path is missing only between two renames.
+rm -rf "$CURRENT_THEME_PATH.old"
+if [[ -e $CURRENT_THEME_PATH ]]; then
+	mv "$CURRENT_THEME_PATH" "$CURRENT_THEME_PATH.old"
+fi
+mv "$NEXT_THEME_PATH" "$CURRENT_THEME_PATH"
+rm -rf "$CURRENT_THEME_PATH.old"
+
+# Store the theme name. Running Neovim sessions watch this file.
+echo "$THEME_NAME" >"$CURRENT_THEME_NAME_PATH"
+
+set_theme_background_link
+
+# The current theme is in place. Let another selection queue only behind that,
+# not behind the app setters.
+flock -u 9
+
+run_parallel "${THEME_COMMANDS[@]}"
+
+theme-hook theme-set "$THEME_NAME" >/dev/null
+
+report_failed_theme_commands

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Point bat (and delta, which reads bat's cache) at the current theme.
+# bat/config selects --theme="dotfiles", which resolves to this link once the
+# cache is rebuilt. A missing bat still gets the link for a later cache build.
+# Usage: theme-set-bat
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+source_path="$CURRENT_THEME_PATH/bat.tmTheme"
+[[ -f $source_path ]] || exit 0
+
+config_dir="${BAT_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/bat}"
+mkdir -p "$config_dir/themes"
+ln -nsf "$source_path" "$config_dir/themes/dotfiles.tmTheme"
+
+for bat in bat batcat; do
+	if command -v "$bat" >/dev/null; then
+		exec "$bat" cache --build >/dev/null
+	fi
+done

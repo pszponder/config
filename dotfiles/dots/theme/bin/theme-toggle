@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Switch to the default light theme from a dark one, and the other way round.
+# Usage: theme-toggle
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+main() {
+	local mode=dark
+	if [[ -f $CURRENT_THEME_PATH/colors.toml ]]; then
+		mode=$(theme-color mode)
+	fi
+
+	if [[ $mode == dark ]]; then
+		exec theme-set "$(theme-default light)"
+	else
+		exec theme-set "$(theme-default dark)"
+	fi
+}
+
+main "$@"

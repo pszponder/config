@@ -28,20 +28,23 @@ main() {
 	trap 'rm -rf -- "$tmp"' EXIT
 	mkdir "$tmp/bin" "$tmp/config"
 	cp -R shell fish "$tmp/config/"
+	# Shells pick up the theme's fzf colours only once `theme set` wrote them.
+	mkdir -p "$tmp/.local/state/theme/current/theme"
+	: >"$tmp/.local/state/theme/current/theme/fzf.opts"
 	for tool in cat chmod mkdir mv rm uname; do
 		ln -s "$(command -v "$tool")" "$tmp/bin/$tool"
 	done
 
 	# Assert that the interactive section ran, including shared functions and aliases.
 	checks='! command -v mise >/dev/null && test "$EDITOR" = nvim && test "$NVIM_APPNAME" = nvim-lazyvim &&
-	test "$FZF_DEFAULT_OPTS_FILE" = "$XDG_CONFIG_HOME/shell/fzf.opts" &&
+	test "$FZF_DEFAULT_OPTS_FILE" = "$HOME/.local/state/theme/current/theme/fzf.opts" &&
 	alias up >/dev/null && type lt >/dev/null && type reload >/dev/null'
 	run_shell bash --noprofile --norc -ic "source ./bash/bashrc; $checks"
 	# NixOS /etc/zshenv restores the system PATH even under zsh -f.
 	run_shell zsh -f -ic "PATH='$tmp/bin'; source ./zsh/zshrc; $checks"
 	run_shell fish --no-config -ic 'source ./fish/config.fish
 	test "$EDITOR" = nvim; and test "$NVIM_APPNAME" = nvim-lazyvim
-	and test "$FZF_DEFAULT_OPTS_FILE" = "$XDG_CONFIG_HOME/shell/fzf.opts"
+	and test "$FZF_DEFAULT_OPTS_FILE" = "$HOME/.local/state/theme/current/theme/fzf.opts"
 	and abbr -q up; and functions -q reload'
 	echo "Shell tests passed"
 }

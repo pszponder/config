@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Print the directory holding a theme, preferring a user-installed copy.
+# Adapted from Omarchy's omarchy-theme-dir (MIT, see ../LICENSE-omarchy).
+# Usage: theme-dir <theme-name>
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+theme="${1:-}"
+
+if [[ -z $theme ]]; then
+	echo "Usage: theme dir <theme-name>" >&2
+	exit 1
+fi
+
+if [[ $theme == .* || $theme == */* ]]; then
+	echo "Invalid theme name: $1" >&2
+	exit 1
+fi
+
+# A folder of exactly the given name wins; otherwise the name theme-list shows
+# (Catppuccin Latte) is turned back into its folder (catppuccin-latte).
+if [[ ! -d $USER_THEMES_PATH/$theme && ! -d $BUILTIN_THEMES_PATH/$theme ]]; then
+	theme=$(tr '[:upper:]' '[:lower:]' <<<"$theme" | tr ' ' '-')
+fi
+
+if [[ -d $USER_THEMES_PATH/$theme ]]; then
+	echo "$USER_THEMES_PATH/$theme"
+elif [[ -d $BUILTIN_THEMES_PATH/$theme ]]; then
+	echo "$BUILTIN_THEMES_PATH/$theme"
+else
+	echo "Theme '$theme' does not exist" >&2
+	exit 1
+fi

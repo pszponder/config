@@ -8,14 +8,14 @@ Open a new Bash, Zsh or Fish session to load vi bindings and available integrati
 | --- | --- |
 | Neovim | `NVIM_APPNAME=nvim-lazyvim` selects LazyVim. First launch downloads plugins. |
 | Vim | `~/.vimrc` takes priority over [~/.vim/vimrc](../dots/vim/vimrc). Press Esc twice to clear search highlighting. |
-| Bat | Bootstrap builds the theme cache. After editing a theme, run `mise dot apply` with `bat` or `batcat` available. |
+| Bat | `theme set` rebuilds the theme cache. After installing Bat, run `theme refresh`. |
 | Container shell | `dsh` opens a local shell on cancellation or when no containers are running. Use `exit` to return. |
 
 ## Colors
 
-Shared CLI tools and LazyVim use Catppuccin Mocha. On workstations, install the Catppuccin theme and icon extensions for VS Code. Ghostty follows the system appearance with Mocha for dark mode and Latte for light mode.
+Run `theme toggle` to switch shared CLI tools and LazyVim between Catppuccin Mocha and Latte. See [colour themes](theming.md) for other themes and the apps they cover.
 
-Noctalia uses its built-in Catppuccin theme. Press Super+Alt+T to switch modes and match the wallpaper. The NixOS Firefox policy installs Catppuccin Mocha Mauve.
+Until the desktop steps in that guide are done, these apps keep their own settings. On workstations, install the Catppuccin theme and icon extensions for VS Code. Ghostty follows the system appearance with Mocha for dark mode and Latte for light mode. Noctalia uses its built-in Catppuccin theme. Press Super+Alt+T to switch its modes and match the wallpaper. The NixOS Firefox policy installs Catppuccin Mocha Mauve.
 
 ## System updates
 
@@ -94,4 +94,4 @@ Use `-d` for another directory, `-a` to load the key into an agent, or omit `-q`
 
 - Bash and Zsh read [env.sh](../dots/shell/env.sh) before checking for an interactive session. Interactive sessions load mise, then [functions.sh](../dots/shell/functions.sh) and its aliases.
 - Fish sets defaults in [config.fish](../dots/fish/config.fish) and imports the shared aliases as Fish aliases or abbreviations.
-- All three use [fzf.opts](../dots/shell/fzf.opts). When changing environment variables, check both startup paths.
+- All three take fzf colours from the current theme's `fzf.opts`. When changing environment variables, check both startup paths.

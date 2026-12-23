@@ -27,9 +27,11 @@ test_server() {
 	[[ -L $config/git/config && ! -e $config/ghostty && ! -e $config/Code ]]
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
 	[[ ! -e $home/.local/bin/browser && ! -e $home/.local/bin/files && ! -e $home/.local/bin/terminal ]]
-	grep -qx 'name = "catppuccin-mocha-teal"' "$config/atuin/config.toml"
-	grep -qx 'color_theme = "catppuccin_mocha.theme"' "$config/btop/btop.conf"
-	[[ -s $config/atuin/themes/catppuccin-mocha-teal.toml && -s $config/btop/themes/catppuccin_mocha.theme ]]
+	grep -qx 'name = "dotfiles"' "$config/atuin/config.toml"
+	grep -qx 'color_theme = "dotfiles"' "$config/btop/btop.conf"
+	# The dotfiles hook applies the default theme on a machine without one.
+	[[ $(<"$home/.local/state/theme/current/theme.name") == catppuccin ]]
+	[[ -s $config/atuin/themes/dotfiles.toml && -s $config/btop/themes/dotfiles.theme ]]
 	run_profile mise config ls
 	grep -q config.linux.toml "$tmp/log"
 }

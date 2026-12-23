@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Point btop at the current theme and reload running instances.
+# btop.conf selects color_theme = "dotfiles", which resolves to this link.
+# Usage: theme-set-btop
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+source_path="$CURRENT_THEME_PATH/btop.theme"
+[[ -f $source_path ]] || exit 0
+
+themes_dir="${XDG_CONFIG_HOME:-$HOME/.config}/btop/themes"
+mkdir -p "$themes_dir"
+ln -nsf "$source_path" "$themes_dir/dotfiles.theme"
+
+# pkill exits 1 when no btop is running: nothing to reload, not a failure.
+pkill -SIGUSR2 -x btop
+(($? <= 1))

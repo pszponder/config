@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Switch the colour theme of CLI and desktop apps from one palette.
+# The helpers live in dots/theme/bin. See dotfiles/docs/theming.md.
+set -euo pipefail
+
+usage() {
+	cat <<'EOF'
+Usage: theme <command> [arguments]
+
+  set <name>          Apply a theme to every app
+  toggle              Switch between the default dark and light themes
+  list [--folders]    List the available themes
+  current             Show the current theme
+  default [dark|light]
+                      Print a default theme
+  refresh             Apply the current theme again
+  install <git-url>   Install a theme from a git repository
+  remove <name>       Remove an installed theme
+  dir <name>          Print the folder that holds a theme
+  color <key>         Print one colour of the current theme
+  osc                 Recolour this terminal with escape sequences
+  activate <app>      Select the generated theme in an app (claude, pi)
+EOF
+}
+
+main() {
+	local self cmd
+	self=$(readlink -f -- "${BASH_SOURCE[0]}")
+	DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "${self%/*}/../theme" && pwd)}
+	export DOTFILES_THEME_PATH
+	export PATH="$DOTFILES_THEME_PATH/bin:$PATH"
+
+	cmd=${1:-}
+	if (($# > 0)); then
+		shift
+	fi
+	case $cmd in
+	set | toggle | list | current | default | refresh | install | remove | dir | color | osc)
+		exec "theme-$cmd" "$@"
+		;;
+	activate)
+		case ${1:-} in
+		claude | pi) exec "theme-set-$1" --activate ;;
+		*)
+			echo "Usage: theme activate claude|pi" >&2
+			exit 1
+			;;
+		esac
+		;;
+	-h | --help | help) usage ;;
+	*)
+		usage >&2
+		exit 1
+		;;
+	esac
+}
+
+main "$@"

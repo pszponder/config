@@ -111,6 +111,12 @@ prune_profile_links() {
 	local -a links=()
 	config=${XDG_CONFIG_HOME:-"$HOME/.config"}
 
+	# Fixed Catppuccin files that the theme command replaced (docs/theming.md).
+	links+=(
+		"$config/atuin/themes/catppuccin-mocha-teal.toml" atuin/themes/catppuccin-mocha-teal.toml
+		"$config/btop/themes/catppuccin_mocha.theme" btop/themes/catppuccin_mocha.theme
+		"$config/delta/themes/catppuccin.gitconfig" delta/themes/catppuccin.gitconfig
+	)
 	if [[ $profile == omarchy ]]; then
 		links+=("$HOME/.bashrc" bash/bashrc)
 	fi

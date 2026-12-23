@@ -1,0 +1,80 @@
+# Colour themes
+
+One palette colours your CLI and desktop apps on every machine. The `theme` command uses Omarchy's theme format, so most themes from the [Omarchy theme gallery](https://themes.omarchy.org/) work unchanged. Bootstrap applies Catppuccin Mocha to a machine without a theme.
+
+## Switch themes
+
+| Task | Command |
+| --- | --- |
+| Switch between Catppuccin Mocha and Latte | `theme toggle` |
+| Apply a theme | `theme set catppuccin-latte` or `theme set "Catppuccin Latte"` |
+| List themes or show the current one | `theme list` · `theme current` |
+| Apply the current theme again after editing a template | `theme refresh` |
+| Install a gallery theme | `theme install https://github.com/<owner>/omarchy-<name>-theme` |
+| Remove an installed theme | `theme remove <name>` |
+| Recolour the terminal you are in, for example over SSH | `theme osc` |
+| Use the theme in Claude Code or Pi | `theme activate claude` · `theme activate pi` |
+
+`theme toggle` moves between the default dark and light themes. Change them in `~/.config/theme/config.toml`, using the keys from [config.toml](../dots/theme/config.toml).
+
+## How a switch works
+
+A theme is a folder with a `colors.toml` palette, as in [catppuccin](../dots/theme/themes/catppuccin). `theme set` takes these steps.
+
+1. Copies the theme into a staging folder and fills every [template](../dots/theme/themed) the theme does not ship itself.
+2. Swaps the result into `~/.local/state/theme/current/theme` and writes the name to `current/theme.name`.
+3. Links a background from the theme's `backgrounds/` or `~/.config/theme/backgrounds/<theme>/` to `current/background`.
+4. Runs each app setter, then any scripts in `~/.config/theme/hooks/theme-set.d/`. Each hook receives the theme name.
+
+Setters skip apps that are not installed, so servers and workstations run the same command.
+
+| App | Reads | On a switch |
+| --- | --- | --- |
+| Neovim | `neovim.lua`, through [colorscheme.lua](../dots/nvim-lazyvim/lua/plugins/colorscheme.lua) | Running sessions switch within a second. |
+| bat, delta | `bat.tmTheme` as the `dotfiles` theme, `delta.gitconfig` through [git/config](../dots/git/config) | The bat cache is rebuilt. |
+| btop, Atuin | `btop.theme`, `atuin.toml` as the `dotfiles` theme | btop reloads. Atuin reads it at the next search. |
+| fzf | `fzf.opts`, through [env.sh](../dots/shell/env.sh) | New shells use it. |
+| Claude Code, Pi | `claude.json`, `pi.json`, copied into each app's theme folder | Claude Code reloads it while running. Run `theme activate` once per app. |
+| tmux, Starship, Herdr, eza | The terminal's 16 colours | They change with the terminal. |
+| Ghostty, kitty | `ghostty.conf` is generated but not yet loaded | Running terminals reload. |
+
+The bundled Catppuccin themes ship the upstream Catppuccin files for btop, bat, Atuin and fzf. Other themes get those files from the templates.
+
+## Add a theme
+
+- **From the gallery**: `theme install <git-url>` clones into `~/.config/theme/themes/<name>` and applies it. A theme from a repository cannot supply Lua, terminal configs, `vscode.json` or symlinks, because those run code or read other files. The templates replace them.
+- **Your own**: create `~/.config/theme/themes/<name>/colors.toml` with at least `background`, `foreground`, `accent` and the eight base colours. Add `mode = "light"` for a light theme.
+- **On every machine**: copy the folder into [dots/theme/themes](../dots/theme/themes) and commit it. Keep its LICENSE.
+
+A folder in `~/.config/theme/themes` with the same name as a bundled theme overrides the bundled files.
+
+## Add an app
+
+1. Add `<file>.tpl` to [dots/theme/themed](../dots/theme/themed). Use `{{ background }}`, `{{ accent_strip }}` (no `#`), `{{ red_rgb }}` (`r,g,b`) or `{{ mix background red 20% }}`. `theme color --all` lists every key.
+2. Point the app's config at `~/.local/state/theme/current/theme/<file>`, or link the file where the app looks for themes.
+3. If the app must be told to reload, add a `theme-set-<app>` script to [dots/theme/bin](../dots/theme/bin) and list it in `THEME_COMMANDS` in [theme-set](../dots/theme/bin/theme-set).
+
+For an app only one machine uses, put the template in `~/.config/theme/themed/` and the reload in `~/.config/theme/hooks/theme-set.d/`.
+
+Run `just test-theme` from the repository root after changing a template or setter.
+
+## Design
+
+- **Dotfiles own every app config** on NixOS, Omarchy and servers. The desktop (compositor, bar, launcher, GTK and Qt) belongs to Noctalia or Omarchy.
+- **One desktop backend per profile** will apply the palette, light or dark mode and wallpaper. It will use `noctalia msg` on Noctalia, hand off to `omarchy-theme-set` on Omarchy and use `gsettings` on GNOME.
+- **Browsers** will take the toolbar colour from a Chromium policy and from Pywalfox in Firefox. Web pages will follow light or dark mode through Dark Reader.
+
+| Step                                                             | Status  |
+| ---------------------------------------------------------------- | ------- |
+| `theme` command and CLI apps                                     | Done    |
+| Omarchy profile owns Ghostty, btop and `.bashrc`                 | Planned |
+| Ghostty, VS Code, GNOME light or dark mode, wallpapers in themes | Planned |
+| Noctalia backend and Super+Alt+T                                 | Planned |
+| Omarchy backend                                                  | Planned |
+| Desktop apps: Zed, Obsidian, Herdr                               | Planned |
+| Browsers                                                         | Planned |
+| `theme menu` picker                                              | Planned |
+
+## Credits
+
+The scripts in [dots/theme/bin](../dots/theme/bin) and several templates are copied or adapted from [Omarchy](https://github.com/omacom/omarchy) under the [MIT license](../dots/theme/LICENSE-omarchy). The bundled app files come from [Catppuccin](https://github.com/catppuccin) under the MIT license.

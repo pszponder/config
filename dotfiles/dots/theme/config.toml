@@ -1,0 +1,4 @@
+# Themes for `theme toggle` and for a machine with no theme yet.
+# Override either one in ~/.config/theme/config.toml.
+dark = "catppuccin"
+light = "catppuccin-latte"
