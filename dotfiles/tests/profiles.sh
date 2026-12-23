@@ -30,6 +30,11 @@ test_server() {
 	grep -qx 'name = "catppuccin-mocha-teal"' "$config/atuin/config.toml"
 	grep -qx 'color_theme = "catppuccin_mocha.theme"' "$config/btop/btop.conf"
 	[[ -s $config/atuin/themes/catppuccin-mocha-teal.toml && -s $config/btop/themes/catppuccin_mocha.theme ]]
+	grep -qx 'model_reasoning_effort = "xhigh"' "$home/.codex/deep-review.config.toml"
+	grep -qx 'model_reasoning_effort = "low"' "$home/.codex/fast.config.toml"
+	echo '# local profile override' >>"$home/.codex/fast.config.toml"
+	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	grep -qx '# local profile override' "$home/.codex/fast.config.toml"
 	run_profile mise config ls
 	grep -q config.linux.toml "$tmp/log"
 }

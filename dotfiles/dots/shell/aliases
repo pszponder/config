@@ -18,10 +18,58 @@ alias s='rg --smart-case'
 alias sa='rg --smart-case --hidden --no-ignore' # search all
 alias search='rg --smart-case --pretty'
 
-# AI tools
-alias cx='codex'
+# AI coding agents
+# `cc` shadows the C compiler in interactive shells only; use gcc, clang, \cc or command cc for C work.
+# Verify CLI flags against `claude --help`, `codex --help`, `opencode --help` and `pi --help`.
+
+# Claude Code
+alias cc='claude'
 alias cld='claude'
+alias ccc='claude --continue'
+alias ccr='claude --resume'
+alias ccp='claude -p'
+alias ccj='claude -p --output-format json'
+alias cco='claude --model opus'
+alias ccs='claude --model sonnet'
+alias cch='claude --model haiku'
+alias ccplan='claude --permission-mode plan'
+alias ccedit='claude --permission-mode acceptEdits'
+alias ccyolo='claude --dangerously-skip-permissions'
+alias ccu='claude update'
+alias ccd='claude doctor'
+alias ccm='claude mcp'
+
+# Codex CLI
+alias cx='codex'
+alias cxe='codex exec'
+alias cxr='codex resume'
+alias cxm='codex --model'
+# Profiles: ~/.codex/<name>.config.toml (only values differing from the base config)
+alias cxd='codex --profile deep-review'
+alias cxf='codex --profile fast'
+alias cxauto='codex -s workspace-write -a never'
+alias cxyolo='codex --dangerously-bypass-approvals-and-sandbox'
+
+# OpenCode
 alias oc='opencode'
+alias occ='opencode --continue'
+alias ocr='opencode --session'
+alias ocp='opencode run'
+alias ocj='opencode run --format json'
+alias ocm='opencode --model'
+alias ocplan='opencode --agent plan'
+alias ocweb='opencode web'
+alias ocserve='opencode serve'
+alias ocu='opencode upgrade'
+alias ocmcp='opencode mcp'
+
+# Pi (coding agent harness)
+alias pi='pi'
+alias pic='pi --continue'
+alias pir='pi --resume'
+alias pipr='pi -p'
+alias pij='pi -p --mode json'
+alias pim='pi --model'
 
 # Editors and tasks
 alias n='nvim'

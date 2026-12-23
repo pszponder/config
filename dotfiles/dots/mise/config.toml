@@ -58,6 +58,22 @@ variants = [
   { default = true, target = "{{ get_env(name='CODEX_HOME', default=env.HOME ~ '/.codex') }}/config.toml" },
 ]
 
+[dotfiles."codex/deep-review.config.toml.tera"]
+mode = "template"
+create_if_missing = true
+permissions = "0600"
+variants = [
+  { default = true, target = "{{ get_env(name='CODEX_HOME', default=env.HOME ~ '/.codex') }}/deep-review.config.toml" },
+]
+
+[dotfiles."codex/fast.config.toml.tera"]
+mode = "template"
+create_if_missing = true
+permissions = "0600"
+variants = [
+  { default = true, target = "{{ get_env(name='CODEX_HOME', default=env.HOME ~ '/.codex') }}/fast.config.toml" },
+]
+
 [bootstrap.directories]
 "~/repos/github" = {}
 "~/resources" = {}

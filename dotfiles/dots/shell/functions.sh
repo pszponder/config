@@ -136,3 +136,53 @@ paste() {
 		return 1
 	fi
 }
+
+# AI coding agent helpers. Review helpers read a staged diff from stdin;
+# ccerr, ocerr and pierr read piped command output (for example: make 2>&1 | ccerr).
+
+# Claude Code
+ccq() { claude -p "$@"; }
+ccrev() { git diff --staged | claude -p "Review this diff for bugs, edge cases, and style issues"; }
+cccm() { git diff --staged | claude -p "Write a concise conventional commit message for this diff"; }
+ccerr() { claude -p "Explain this error and suggest a fix"; }
+ccw() { git worktree add "../$1" -b "$1" && cd "../$1" && claude; }
+
+# Codex CLI
+cxrev() { git diff --staged | codex exec "Review this diff for bugs and style issues"; }
+
+# OpenCode
+ocq() { opencode run "$@"; }
+ocrev() { git diff --staged | opencode run "Review this diff for bugs, edge cases, and style issues"; }
+occm() { git diff --staged | opencode run "Write a concise conventional commit message for this diff"; }
+ocerr() { opencode run "Explain this error and suggest a fix"; }
+ocw() { git worktree add "../$1" -b "$1" && cd "../$1" && opencode; }
+
+# Pi (coding agent harness)
+piq() { pi -p "$@"; }
+pirev() { git diff --staged | pi -p "Review this diff for bugs, edge cases, and style issues"; }
+picm() { git diff --staged | pi -p "Write a concise conventional commit message for this diff"; }
+pierr() { pi -p "Explain this error and suggest a fix"; }
+piw() { git worktree add "../$1" -b "$1" && cd "../$1" && pi; }
+
+# Multi-CLI comparison
+ask2() {
+	echo "=== Claude ==="
+	claude -p "$@"
+	echo
+	echo "=== Codex ==="
+	codex exec "$@"
+}
+
+askall() {
+	echo "=== Claude ==="
+	claude -p "$@"
+	echo
+	echo "=== Codex ==="
+	codex exec "$@"
+	echo
+	echo "=== OpenCode ==="
+	opencode run "$@"
+	echo
+	echo "=== Pi ==="
+	pi -p "$@"
+}
