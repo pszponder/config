@@ -5,7 +5,7 @@ set -Eeuo pipefail
 
 # Use only the fixture home and offline mise state. Keep the last log for failures.
 run_profile() {
-	env -i PATH="$PATH" HOME="$home" XDG_CONFIG_HOME="$config" \
+	env -i PATH="$tmp/stub-bin:$PATH" HOME="$home" XDG_CONFIG_HOME="$config" \
 		DOTFILES_BROWSER_SOCKET="$tmp/unused.sock" MISE_TRUSTED_CONFIG_PATHS="$tmp/dotfiles" MISE_OFFLINE=1 "$@" >"$tmp/log" 2>&1
 }
 
@@ -146,8 +146,18 @@ test_nixos() {
 	run_profile ./bootstrap.sh --only dotfiles,final-hook
 	[[ -L $config/noctalia/config.toml && -L $config/umbriel/config.toml ]]
 	[[ -L $home/Pictures/wallpapers/catppuccin-mocha.png && -L $home/.local/bin/files ]]
-	grep -q "Catppuccin Mocha" "$config/ghostty/config.ghostty"
-	grep -q "Catppuccin Mocha" "$config/Code/User/settings.json"
+	grep -Fqx 'config-file = ?"~/.local/state/theme/current/theme/ghostty.conf"' "$config/ghostty/config.ghostty"
+	[[ -s $home/.local/state/theme/current/theme/ghostty.conf ]]
+	grep -q '"workbench.colorTheme": "Catppuccin Mocha"' "$config/Code/User/settings.json"
+	# Re-applying dotfiles keeps the theme the theme command chose, without
+	# reporting the setter's edit as local drift.
+	run_profile "$home/.local/bin/theme" set catppuccin-latte
+	grep -q '"workbench.colorTheme": "Catppuccin Latte"' "$config/Code/User/settings.json"
+	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	grep -q '"workbench.colorTheme": "Catppuccin Latte"' "$config/Code/User/settings.json"
+	if grep -q 'edited since mise last wrote it' "$tmp/log"; then
+		exit 1
+	fi
 	[[ -s $config/noctalia/sync-wallpaper.sh ]]
 	run_profile mise config ls
 	grep -q config.nixos.toml "$tmp/log"
@@ -178,6 +188,12 @@ main() {
 	tmp=$(mktemp -d)
 	trap 'rm -rf -- "$tmp"' EXIT
 	trap 'tail -20 "$tmp/log"' ERR
+	# The theme hook must not reach the host's editors (WSL can expose Windows VS Code).
+	mkdir "$tmp/stub-bin"
+	for tool in code code-insiders codium cursor; do
+		printf '%s\n' '#!/bin/sh' 'exit 0' >"$tmp/stub-bin/$tool"
+		chmod +x "$tmp/stub-bin/$tool"
+	done
 	cp -R "$root" "$tmp/dotfiles"
 	cd "$tmp/dotfiles"
 	# Simulate both operating systems, even when run on a configured workstation.

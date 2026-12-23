@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Set the GNOME light or dark preference that GTK, portals and browsers read.
+# Usage: theme-set-gnome
+# Adapted from Omarchy's omarchy-theme-set-gnome (MIT, see ../LICENSE-omarchy).
+# The icon theme is left to the desktop.
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+set -uo pipefail
+
+# gsettings needs a user D-Bus session; servers and SSH logins have none.
+if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]] || ! command -v gsettings >/dev/null 2>&1; then
+	exit 0
+fi
+
+mode=$(theme-color --file "$CURRENT_THEME_PATH/colors.toml" mode)
+
+current_dconf=$(dconf dump /org/gnome/desktop/interface/ 2>/dev/null || true)
+set_if_changed() {
+	local key="$1" value="$2"
+
+	[[ $'\n'$current_dconf$'\n' == *$'\n'"$key='$value'"$'\n'* ]] && return 0
+	gsettings set org.gnome.desktop.interface "$key" "$value"
+}
+
+if [[ $mode == "light" ]]; then
+	set_if_changed color-scheme "prefer-light"
+	set_if_changed gtk-theme "Adwaita"
+else
+	set_if_changed color-scheme "prefer-dark"
+	set_if_changed gtk-theme "Adwaita-dark"
+fi

@@ -1,0 +1,225 @@
+#!/usr/bin/env bash
+# Sync the current theme to VS Code, VS Code Insiders, VSCodium and Cursor.
+# Usage: theme-set-vscode
+# Adapted from Omarchy's omarchy-theme-set-vscode (MIT, see ../LICENSE-omarchy).
+# The theme's vscode.json names a marketplace theme; otherwise a local
+# extension carries the colours rendered from colors.toml. Editors without a
+# user config directory are skipped.
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+set -uo pipefail
+
+VS_CODE_THEME_DESCRIPTOR="$CURRENT_THEME_PATH/vscode.json"
+GENERATED_THEME="$CURRENT_THEME_PATH/vscode-theme.json"
+GENERATED_EXTENSION_NAME="dotfiles-theme"
+GENERATED_EXTENSION_ID="local.$GENERATED_EXTENSION_NAME"
+GENERATED_EXTENSION_VERSION="1.0.0"
+GENERATED_THEME_LABEL="Dotfiles"
+# The mise template for VS Code's settings.json reads this name, so applying
+# dotfiles keeps the theme that this script last wrote.
+VS_CODE_THEME_NAME_PATH="$THEME_STATE_PATH/vscode-theme"
+
+register_generated_extension() {
+	local ext_dir="$1"
+	local ext_base extensions_file obsolete_file relative tmp
+
+	ext_base=$(dirname "$ext_dir")
+	extensions_file="$ext_base/extensions.json"
+	obsolete_file="$ext_base/.obsolete"
+	relative=$(basename "$ext_dir")
+
+	if [[ -f $obsolete_file ]]; then
+		tmp=$(mktemp)
+		if jq --arg key "$GENERATED_EXTENSION_ID-$GENERATED_EXTENSION_VERSION" 'del(.[$key])' "$obsolete_file" >"$tmp"; then
+			mv "$tmp" "$obsolete_file"
+			[[ $(jq 'length' "$obsolete_file") == "0" ]] && rm -f "$obsolete_file"
+		else
+			rm -f "$tmp"
+		fi
+	fi
+
+	[[ -f $extensions_file ]] || printf '[]\n' >"$extensions_file"
+
+	tmp=$(mktemp)
+	if jq \
+		--arg id "$GENERATED_EXTENSION_ID" \
+		--arg version "$GENERATED_EXTENSION_VERSION" \
+		--arg fs_path "$ext_dir" \
+		--arg external "file://$ext_dir" \
+		--arg relative "$relative" \
+		'map(select(.identifier.id != $id)) + [{
+      identifier: { id: $id },
+      version: $version,
+      location: {
+        "$mid": 1,
+        fsPath: $fs_path,
+        external: $external,
+        path: $fs_path,
+        scheme: "file"
+      },
+      relativeLocation: $relative
+    }]' \
+		"$extensions_file" >"$tmp"; then
+		mv "$tmp" "$extensions_file"
+	else
+		rm -f "$tmp"
+	fi
+}
+
+# Install the generated theme as a local extension for one editor.
+install_generated_extension() {
+	local ext_dir="$1"
+	local theme_type ui_theme
+
+	theme_type=$(jq -r '.type // "dark"' "$GENERATED_THEME")
+	if [[ $theme_type == "light" ]]; then
+		ui_theme="vs"
+	else
+		ui_theme="vs-dark"
+	fi
+
+	# VS Code caches loaded colour themes and only rebuilds an entry when the
+	# extension version changes, so derive the version from the theme content.
+	GENERATED_EXTENSION_VERSION="1.0.$(cksum "$GENERATED_THEME" | cut -d' ' -f1)"
+
+	mkdir -p "$ext_dir/themes"
+	# A real file rather than a symlink into current/theme: the _watch watcher
+	# needs a same-inode rewrite to fire, and a symlink would dangle while
+	# theme-set swaps current/theme.
+	rm -f "$ext_dir/themes/dotfiles-color-theme.json"
+	cat "$GENERATED_THEME" >"$ext_dir/themes/dotfiles-color-theme.json"
+
+	cat >"$ext_dir/package.json" <<EOF
+{
+    "name": "$GENERATED_EXTENSION_NAME",
+    "displayName": "$GENERATED_THEME_LABEL",
+    "description": "Dotfiles colour theme",
+    "publisher": "local",
+    "version": "$GENERATED_EXTENSION_VERSION",
+    "engines": { "vscode": "^1.70.0" },
+    "categories": ["Themes"],
+    "contributes": {
+        "themes": [{
+            "label": "$GENERATED_THEME_LABEL",
+            "uiTheme": "$ui_theme",
+            "path": "./themes/dotfiles-color-theme.json",
+            "_watch": true
+        }]
+    }
+}
+EOF
+
+	register_generated_extension "$ext_dir"
+}
+
+# Read the editor's extension registry rather than starting Electron for
+# --list-extensions on every switch. .obsolete holds uninstalled extensions that
+# are not deleted yet. Extension ids are case-insensitive.
+extension_installed() {
+	local editor_cmd="$1"
+	local ext_base="$2"
+	local extension="$3"
+	local extensions_file="$ext_base/extensions.json"
+	local obsolete_file="$ext_base/.obsolete"
+	local relative
+
+	if [[ ! -f $extensions_file ]]; then
+		grep -Fixq -- "$extension" <<<"$("$editor_cmd" --list-extensions 2>/dev/null)"
+		return
+	fi
+
+	while IFS= read -r relative; do
+		[[ -n $relative && -d $ext_base/$relative ]] && return 0
+	done < <(
+		jq -r --arg id "${extension,,}" --slurpfile obsolete <(cat "$obsolete_file" 2>/dev/null || printf '{}') '
+      ($obsolete[0] // {}) as $gone
+      | .[]
+      | select((.identifier.id // "" | ascii_downcase) == $id)
+      | .relativeLocation // ((.location.path // .location.fsPath // "" | split("/") | last) // "")
+      | select(($gone[.] // false) | not)
+    ' "$extensions_file" 2>/dev/null
+	)
+
+	return 1
+}
+
+# Pick the theme label once: the descriptor's marketplace theme, or the
+# generated extension's label.
+resolve_theme_name() {
+	local name=""
+	if [[ -f $VS_CODE_THEME_DESCRIPTOR ]]; then
+		name=$(jq -r '.name // empty' "$VS_CODE_THEME_DESCRIPTOR" 2>/dev/null)
+		# A label with quotes, backslashes or control characters cannot land in
+		# settings.json as valid JSON.
+		[[ $name =~ ^[^[:cntrl:]\"\\]+$ ]] || name=""
+	elif [[ -f $GENERATED_THEME ]]; then
+		name=$GENERATED_THEME_LABEL
+	fi
+	printf '%s' "$name"
+}
+
+set_theme() {
+	local editor_cmd="$1"
+	local settings_path="$2"
+	local ext_base="$3"
+	local theme_name="$4"
+	local extension
+
+	# Like the agent setters, leave an editor alone until it has a config
+	# directory, so a server with a remote or interop CLI is not set up.
+	command -v "$editor_cmd" >/dev/null 2>&1 || return 0
+	[[ -d ${settings_path%/User/settings.json} ]] || return 0
+
+	if [[ -f $VS_CODE_THEME_DESCRIPTOR ]]; then
+		extension=$(jq -r '.extension // empty' "$VS_CODE_THEME_DESCRIPTOR" 2>/dev/null)
+		# Only install a well-formed publisher.name id.
+		if [[ $extension =~ ^[a-zA-Z0-9._-]+$ ]] &&
+			! extension_installed "$editor_cmd" "$ext_base" "$extension"; then
+			"$editor_cmd" --install-extension "$extension" >/dev/null 2>&1
+		fi
+	elif [[ -f $GENERATED_THEME ]]; then
+		# VS Code only discovers local colour themes through an extension package.
+		mkdir -p "$ext_base"
+		install_generated_extension "$ext_base/$GENERATED_EXTENSION_NAME"
+	fi
+
+	if [[ -n $theme_name ]]; then
+		mkdir -p "$(dirname "$settings_path")"
+		[[ -f $settings_path ]] || printf '{\n}\n' >"$settings_path"
+
+		# settings.json is JSONC, so edit it in place rather than round-trip it
+		# through a strict JSON parser that would drop comments.
+		local escaped=${theme_name//&/\\&}
+		escaped=${escaped//|/\\|}
+
+		if ! grep -q '"workbench.colorTheme"' "$settings_path"; then
+			sed -i --follow-symlinks -E '0,/\{/{s/\{/{\ "workbench.colorTheme": "",/}' "$settings_path"
+		fi
+
+		sed -i --follow-symlinks -E \
+			"s|(\"workbench.colorTheme\"[[:space:]]*:[[:space:]]*\")[^\"]*(\")|\1$escaped\2|" \
+			"$settings_path"
+	fi
+}
+
+main() {
+	local theme_name
+	theme_name=$(resolve_theme_name)
+
+	if [[ -n $theme_name ]]; then
+		mkdir -p "$THEME_STATE_PATH"
+		printf '%s\n' "$theme_name" >"$VS_CODE_THEME_NAME_PATH"
+	else
+		rm -f "$VS_CODE_THEME_NAME_PATH"
+	fi
+
+	set_theme code "$HOME/.config/Code/User/settings.json" "$HOME/.vscode/extensions" "$theme_name"
+	set_theme code-insiders "$HOME/.config/Code - Insiders/User/settings.json" "$HOME/.vscode-insiders/extensions" "$theme_name"
+	set_theme codium "$HOME/.config/VSCodium/User/settings.json" "$HOME/.vscode-oss/extensions" "$theme_name"
+	set_theme cursor "$HOME/.config/Cursor/User/settings.json" "$HOME/.cursor/extensions" "$theme_name"
+}
+
+main "$@"

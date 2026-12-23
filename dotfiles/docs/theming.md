@@ -36,9 +36,13 @@ Setters skip apps that are not installed, so servers and workstations run the sa
 | fzf | `fzf.opts`, through [env.sh](../dots/shell/env.sh) | New shells use it. |
 | Claude Code, Pi | `claude.json`, `pi.json`, copied into each app's theme folder | Claude Code reloads it while running. Run `theme activate` once per app. |
 | tmux, Starship, Herdr, eza | The terminal's 16 colours | They change with the terminal. |
-| Ghostty, kitty | `ghostty.conf` is generated but not yet loaded | Running terminals reload. |
+| Ghostty | `ghostty.conf`, through `config-file` in [config.ghostty](../dots/ghostty/config.ghostty) | Running terminals reload. |
+| VS Code, VSCodium, Cursor | The marketplace theme named in `vscode.json`, or a generated `Dotfiles` theme from `vscode-theme.json` | `workbench.colorTheme` changes. The marketplace extension is installed if missing. Editors without a config directory are skipped. |
+| GTK and portal apps | The palette's `mode` | `color-scheme` and `gtk-theme` change through `gsettings`, inside a desktop session only. |
 
-The bundled Catppuccin themes ship the upstream Catppuccin files for btop, bat, Atuin and fzf. Other themes get those files from the templates.
+The bundled Catppuccin themes ship the upstream Catppuccin files for btop, bat, Atuin and fzf, and use the Catppuccin VS Code extension. Other themes get those files from the templates.
+
+The VS Code [settings template](../dots/Code/User/settings.json) reads the theme name from `~/.local/state/theme/vscode-theme`, so applying dotfiles keeps the current theme.
 
 ## Add a theme
 
@@ -64,16 +68,16 @@ Run `just test-theme` from the repository root after changing a template or sett
 - **One desktop backend per profile** will apply the palette, light or dark mode and wallpaper. It will use `noctalia msg` on Noctalia, hand off to `omarchy-theme-set` on Omarchy and use `gsettings` on GNOME.
 - **Browsers** will take the toolbar colour from a Chromium policy and from Pywalfox in Firefox. Web pages will follow light or dark mode through Dark Reader.
 
-| Step                                                             | Status  |
-| ---------------------------------------------------------------- | ------- |
-| `theme` command and CLI apps                                     | Done    |
-| Omarchy profile owns Ghostty, btop and `.bashrc`                 | Done    |
-| Ghostty, VS Code, GNOME light or dark mode, wallpapers in themes | Planned |
-| Noctalia backend and Super+Alt+T                                 | Planned |
-| Omarchy backend                                                  | Planned |
-| Desktop apps: Zed, Obsidian, Herdr                               | Planned |
-| Browsers                                                         | Planned |
-| `theme menu` picker                                              | Planned |
+| Step                                                   | Status  |
+| ------------------------------------------------------ | ------- |
+| `theme` command and CLI apps                           | Done    |
+| Omarchy profile owns Ghostty, btop and `.bashrc`       | Done    |
+| Ghostty, VS Code, GNOME light or dark mode             | Done    |
+| Noctalia backend, wallpapers in themes and Super+Alt+T | Planned |
+| Omarchy backend                                        | Planned |
+| Desktop apps: Zed, Obsidian, Herdr                     | Planned |
+| Browsers                                               | Planned |
+| `theme menu` picker                                    | Planned |
 
 ## Credits
 

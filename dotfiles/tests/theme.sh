@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Exercise the theme command in a temporary home.
-# Recording stand-ins replace pkill and bat, so no running app is signalled.
+# Recording stand-ins replace pkill, bat, editors and gsettings, so no running
+# app is signalled and no host setting changes.
 set -Eeuo pipefail
 
 current=.local/state/theme/current
@@ -135,6 +136,30 @@ test_agents_and_hooks() {
 	[[ $(jq -r .theme "$HOME/.pi/agent/settings.json") == dotfiles ]]
 }
 
+# Configured editors get the theme's marketplace theme or the generated one.
+# GNOME follows the mode only inside a desktop session.
+test_editors_and_gnome() {
+	local settings=$HOME/.config/Code/User/settings.json ext=$HOME/.vscode/extensions
+	mkdir -p "$HOME/.config/Code"
+	theme set catppuccin
+	[[ $(<"$HOME/.local/state/theme/vscode-theme") == "Catppuccin Mocha" ]]
+	grep -q '"workbench.colorTheme": "Catppuccin Mocha"' "$settings"
+	grep -qx 'code <--install-extension> <catppuccin.catppuccin-vsc>' "$LOG"
+	# Unconfigured editors and a session without D-Bus are left alone.
+	[[ ! -e $HOME/.config/VSCodium && ! -e $HOME/.cursor ]]
+	if grep -q '^gsettings' "$LOG"; then exit 1; fi
+
+	theme set plain
+	grep -q '"workbench.colorTheme": "Dotfiles"' "$settings"
+	jq -e '.contributes.themes[0].uiTheme == "vs-dark"' "$ext/dotfiles-theme/package.json" >/dev/null
+	jq -e 'any(.identifier.id == "local.dotfiles-theme")' "$ext/extensions.json" >/dev/null
+	grep -q '"editor.background": "#1a1b26"' "$ext/dotfiles-theme/themes/dotfiles-color-theme.json"
+
+	DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent theme set catppuccin-latte
+	grep -qx 'gsettings <set> <org.gnome.desktop.interface> <color-scheme> <prefer-light>' "$LOG"
+	grep -qx 'gsettings <set> <org.gnome.desktop.interface> <gtk-theme> <Adwaita>' "$LOG"
+}
+
 # Refuse URLs that would run a helper, names that escape the folder, and bundled removals.
 test_install_and_remove() {
 	if theme install 'ext::sh -c touch% pwned' 2>/dev/null; then exit 1; fi
@@ -180,7 +205,7 @@ main() {
 	trap 'rm -rf -- "$tmp"' EXIT
 	trap 'echo "Failed at line $LINENO" >&2' ERR
 	export HOME=$tmp/home LOG=$tmp/log
-	unset XDG_CONFIG_HOME XDG_STATE_HOME BAT_CONFIG_DIR CLAUDE_CONFIG_DIR
+	unset XDG_CONFIG_HOME XDG_STATE_HOME BAT_CONFIG_DIR CLAUDE_CONFIG_DIR DBUS_SESSION_BUS_ADDRESS
 	mkdir -p "$HOME" "$tmp/bin"
 	cat >"$tmp/bin/record" <<'STUB'
 #!/usr/bin/env bash
@@ -192,7 +217,8 @@ echo >>"$LOG"
 [[ ${0##*/} != pkill ]]
 STUB
 	chmod +x "$tmp/bin/record"
-	for tool in pkill bat batcat; do
+	# Editors and gsettings are recorded too, never the host's own.
+	for tool in pkill bat batcat code code-insiders codium cursor gsettings dconf; do
 		ln -s record "$tmp/bin/$tool"
 	done
 	export PATH="$tmp/bin:$PWD/dots/bin:$PATH"
@@ -203,6 +229,7 @@ STUB
 	test_legacy_theme
 	test_backgrounds
 	test_agents_and_hooks
+	test_editors_and_gnome
 	test_install_and_remove
 	test_awk_variants
 	test_neovim_spec

@@ -35,6 +35,8 @@ THEME_COMMANDS=(
 	theme-set-atuin
 	theme-set-claude
 	theme-set-pi
+	theme-set-gnome
+	theme-set-vscode
 )
 
 BACKGROUND_PATTERN=(
