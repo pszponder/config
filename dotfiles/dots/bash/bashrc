@@ -2,6 +2,8 @@
 # The shared files are checked separately and sourced from the installed config directory.
 # shellcheck disable=SC1091
 
+# Omarchy sets OMARCHY_PATH and its PATH order here; other systems skip it.
+[ -r /usr/share/omarchy/default/bash/env-bootstrap ] && . /usr/share/omarchy/default/bash/env-bootstrap
 [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh" ] && . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
 case $- in *i*) ;; *) return ;; esac
 

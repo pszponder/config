@@ -13,20 +13,20 @@ mise dot status
 [Choose a profile](../README.md#choose-a-profile) during bootstrap. The same selection applies locally and over SSH.
 
 - [Shared](../dots/mise/config.toml) supplies shell configuration and CLI tools.
-- [Workstation](../dots/mise/config.workstation.toml) adds Ghostty, VS Code, app defaults and launchers.
+- [Workstation](../dots/mise/config.workstation.toml) adds Ghostty and VS Code. Its `default-apps` entries add default apps, `environment.d` and launchers.
 - [Noctalia](../dots/mise/config.noctalia.toml) adds Umbriel, Luciole, GTK bookmarks and wallpapers.
-- Omarchy retains its own Bash, btop and desktop settings.
+- Omarchy takes the shared and workstation apps, including Bash, btop and Ghostty. Omarchy keeps its desktop, session environment and default-app lists, and the [bashrc](../dots/bash/bashrc) loads Omarchy's environment bootstrap.
 
 ## How layers combine
 
 The base configuration always loads. [miserc.toml](../dots/mise/miserc.toml) selects the OS independently of the role.
 
-| Selected role         | repo-shell | workstation | noctalia |
-| --------------------- | ---------- | ----------- | -------- |
-| Server or no defaults | yes        | no          | no       |
-| Generic workstation   | yes        | yes         | no       |
-| Noctalia workstation  | yes        | yes         | yes      |
-| Omarchy workstation   | no         | no          | no       |
+| Selected role         | workstation | default-apps | noctalia |
+| --------------------- | ----------- | ------------ | -------- |
+| Server or no defaults | no          | no           | no       |
+| Generic workstation   | yes         | yes          | no       |
+| Noctalia workstation  | yes         | yes          | yes      |
+| Omarchy workstation   | yes         | no           | no       |
 
 The first match wins.
 
@@ -140,7 +140,7 @@ Preview a role change without installing packages. Substitute the [flags for you
 ./bootstrap.sh --role workstation --only dotfiles --dry-run
 ```
 
-Preview can prompt to install mise. It reports CLI conflicts and obsolete links but skips shell and mise backups.
+Preview can prompt to install mise. It reports CLI, Ghostty and shell conflicts and obsolete links, but skips mise backups. It previews the shell links with `--force-dotfiles`. The real run backs those files up and refuses any other conflict.
 
 On apply, bootstrap checks marker paths and mise compatibility before offering backups. It links mise first, applies the selected layers and prunes retired links on explicit profile changes.
 

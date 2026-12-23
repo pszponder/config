@@ -65,33 +65,49 @@ test_conflicts() {
 	grep -qx "# local settings" "${backups[0]}"
 }
 
-# Preserve stock files until an explicit profile change transfers ownership.
+# Take over Omarchy's app configs with consent, but leave its desktop defaults alone.
 test_omarchy() {
 	home=$tmp/omarchy
 	config=$home/.config
 	mkdir -p "$config"/{ghostty,btop}
-	echo stock >"$config/ghostty/config.ghostty"
+	echo stock >"$config/ghostty/config"
 	echo stock >"$config/btop/btop.conf"
 	echo stock >"$home/.bashrc"
+	echo stock >"$config/mimeapps.list"
+	echo stock >"$config/xdg-terminals.list"
 	run_profile ./bootstrap.sh --role workstation --desktop omarchy --dry-run --only dotfiles
 	[[ ! -e $config/dotfiles && ! -e $config/omarchy/themes ]]
-	run_profile ./bootstrap.sh --role workstation --desktop omarchy --only dotfiles
-	run_profile ./bootstrap.sh --only dotfiles
-	run_profile mise config ls
-	grep -q config.linux.toml "$tmp/log"
-	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
-	for stock in "$home/.bashrc" "$config/ghostty/config.ghostty" "$config/btop/btop.conf"; do
+	grep -Fq "Ghostty config requires backup before apply: $config/ghostty/config" "$tmp/log"
+	grep -Fq "CLI config requires backup before apply: $config/btop/btop.conf" "$tmp/log"
+	grep -qx stock "$config/ghostty/config"
+	# Declining keeps every stock file and saves no profile.
+	if run_profile ./bootstrap.sh --role workstation --desktop omarchy --only dotfiles </dev/null; then
+		exit 1
+	fi
+	[[ ! -e $config/dotfiles/omarchy ]]
+	grep -qx stock "$config/btop/btop.conf"
+	run_profile ./bootstrap.sh --role workstation --desktop omarchy --only dotfiles < <(yes)
+	[[ -f $config/dotfiles/omarchy && $home/.bashrc -ef dots/bash/bashrc ]]
+	grep -Fq /usr/share/omarchy/default/bash/env-bootstrap "$home/.bashrc"
+	grep -qx 'color_theme = "dotfiles"' "$config/btop/btop.conf"
+	[[ ! -e $config/ghostty/config && -f $config/ghostty/config.ghostty && -f $config/Code/User/settings.json ]]
+	for stock in "$home"/.shell-config.backup.*/.bashrc "$config"/btop/.dotfiles-backup.*/btop.conf \
+		"$config"/ghostty/.dotfiles-backup.*/config "$config/mimeapps.list" "$config/xdg-terminals.list"; do
 		grep -qx stock "$stock"
 	done
-	mv "$home/.bashrc" "$home/.bashrc.stock"
-	# An explicit server preview must override the saved Omarchy marker.
-	run_profile ./bootstrap.sh --role server --dry-run --only dotfiles
-	grep -Fq "CLI config requires backup before apply: $config/btop/btop.conf" "$tmp/log"
-	[[ -f $config/dotfiles/omarchy ]]
-	grep -qx stock "$config/btop/btop.conf"
-	mv "$config/ghostty/config.ghostty" "$home/ghostty.stock"
-	mv "$config/btop/btop.conf" "$home/btop.stock"
-	run_profile ./bootstrap.sh --role server --only dotfiles
+	[[ ! -e $config/environment.d && ! -e $home/.local/bin/browser && ! -e $home/.local/bin/terminal ]]
+	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
+	# A later run follows the saved marker without asking again.
+	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	run_profile mise config ls
+	grep -q config.workstation.toml "$tmp/log"
+	if grep -q config.noctalia.toml "$tmp/log"; then
+		exit 1
+	fi
+	# An explicit server selection overrides the saved Omarchy marker.
+	run_profile ./bootstrap.sh --role server --only dotfiles </dev/null
+	[[ -f $config/dotfiles/server && ! -e $config/Code/User/keybindings.json ]]
+	grep -qx stock "$config/mimeapps.list"
 }
 
 # Exercise link migration and JSON merging before adding the Noctalia layer.
@@ -165,7 +181,7 @@ main() {
 	cp -R "$root" "$tmp/dotfiles"
 	cd "$tmp/dotfiles"
 	# Simulate both operating systems, even when run on a configured workstation.
-	sed -i "s|/etc/NIXOS|$tmp/NIXOS|g; s|/etc/dotfiles|$tmp/etc/dotfiles|g" dots/mise/miserc.toml
+	sed -i "s|/etc/NIXOS|$tmp/NIXOS|g; s|/etc/dotfiles|$tmp/etc/dotfiles|g" dots/mise/miserc.toml bootstrap.sh
 
 	test_server
 	test_conflicts

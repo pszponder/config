@@ -67,7 +67,7 @@ Run `just test-theme` from the repository root after changing a template or sett
 | Step                                                             | Status  |
 | ---------------------------------------------------------------- | ------- |
 | `theme` command and CLI apps                                     | Done    |
-| Omarchy profile owns Ghostty, btop and `.bashrc`                 | Planned |
+| Omarchy profile owns Ghostty, btop and `.bashrc`                 | Done    |
 | Ghostty, VS Code, GNOME light or dark mode, wallpapers in themes | Planned |
 | Noctalia backend and Super+Alt+T                                 | Planned |
 | Omarchy backend                                                  | Planned |

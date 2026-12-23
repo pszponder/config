@@ -43,20 +43,27 @@ backup_mise_config() {
 	backup_conflicts "mise config" "${config_dir}.backup.XXXXXX" "${conflicts[@]}"
 }
 
-# Collect conflicting startup files, leaving Omarchy in charge of Bash.
+# Collect conflicting startup files. On Omarchy the managed bashrc sources
+# Omarchy's environment bootstrap itself. A preview lists them and lets the
+# dry run show the links that replace them.
 backup_shell_config() {
-	local source_dir=$1 profile=$2 shell path
+	local source_dir=$1 preview=$2 shell path
 	local -a conflicts=()
 
 	for shell in bash zsh; do
-		[[ $profile == omarchy && $shell == bash ]] && continue
 		path="$HOME/.${shell}rc"
 		if [[ -e $path || -L $path ]] && ! [[ -L $path && $path -ef "$source_dir/$shell/${shell}rc" ]]; then
 			conflicts+=("$path")
 		fi
 	done
 
-	backup_conflicts "shell config" "$HOME/.shell-config.backup.XXXXXX" "${conflicts[@]}"
+	if [[ $preview == false ]]; then
+		backup_conflicts "shell config" "$HOME/.shell-config.backup.XXXXXX" "${conflicts[@]}"
+	elif ((${#conflicts[@]})); then
+		printf 'Shell config requires backup before apply: %s\n' "${conflicts[@]}"
+		echo 'Previewing those links with --force-dotfiles. The real run refuses any other conflict.'
+		preview_force=true
+	fi
 }
 
 # Move the supplied paths together only after the user approves the list.
@@ -104,6 +111,19 @@ backup_cli_config() {
 	fi
 }
 
+# Ghostty merges its legacy config file under config.ghostty, so a stock
+# config (such as Omarchy's) would keep overriding unset options.
+backup_ghostty_config() {
+	local preview=$1 target=${XDG_CONFIG_HOME:-"$HOME/.config"}/ghostty/config
+
+	[[ -e $target || -L $target ]] || return 0
+	if [[ $preview == true ]]; then
+		printf 'Ghostty config requires backup before apply: %s\n' "$target"
+	else
+		backup_conflicts "Ghostty config" "${target%/*}/.dotfiles-backup.XXXXXX" "$target"
+	fi
+}
+
 # mise prunes directory groups. Check separately for retired single-file links
 # and leave locally replaced files and links alone.
 prune_profile_links() {
@@ -117,17 +137,19 @@ prune_profile_links() {
 		"$config/btop/themes/catppuccin_mocha.theme" btop/themes/catppuccin_mocha.theme
 		"$config/delta/themes/catppuccin.gitconfig" delta/themes/catppuccin.gitconfig
 	)
-	if [[ $profile == omarchy ]]; then
-		links+=("$HOME/.bashrc" bash/bashrc)
-	fi
 	if [[ $profile != noctalia ]]; then
 		links+=(
 			"$HOME/.local/bin/files" bin/files
 		)
 	fi
-	if [[ $profile != workstation && $profile != noctalia ]]; then
+	if [[ $profile == server ]]; then
 		links+=(
 			"$config/Code/User/keybindings.json" Code/User/keybindings.json
+		)
+	fi
+	# Omarchy keeps its own default-app lists and launchers.
+	if [[ $profile != workstation && $profile != noctalia ]]; then
+		links+=(
 			"$config/mimeapps.list" mimeapps.list
 			"$config/mimeapps.list" xdg/mimeapps.list
 			"$config/xdg-terminals.list" xdg-terminals.list
@@ -249,14 +271,21 @@ prepare_mise() {
 }
 
 # Use the explicit selection first, then follow the marker order in miserc.toml.
-resolve_shell_profile() {
-	# Only Omarchy owns its own Bash and btop files. Match miserc.toml
-	# precedence even when previewing a transition away from Omarchy.
-	shell_profile=${DOTFILES_PROFILE:-}
-	if [[ -z $shell_profile ]]; then
+resolve_active_profile() {
+	# Match miserc.toml precedence even when previewing a profile change.
+	active_profile=${DOTFILES_PROFILE:-}
+	if [[ -z $active_profile ]]; then
 		for arg in "${profiles[@]}"; do
 			if [[ -e $profile_dir/$arg ]]; then
-				shell_profile=$arg
+				active_profile=$arg
+				break
+			fi
+		done
+	fi
+	if [[ -z $active_profile ]]; then
+		for arg in noctalia workstation; do
+			if [[ -e /etc/dotfiles/$arg ]]; then
+				active_profile=$arg
 				break
 			fi
 		done
@@ -265,7 +294,7 @@ resolve_shell_profile() {
 
 # Resolve the requested profile and persist its marker only after a successful apply.
 main() {
-	local repo_dir mise_bin shell_profile arg preview=false
+	local repo_dir mise_bin active_profile arg preview=false preview_force=false
 	repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 	local -a profiles=(server workstation omarchy noctalia)
@@ -277,12 +306,13 @@ main() {
 	set -- "${args[@]}"
 	validate_markers
 	prepare_mise
-	resolve_shell_profile
+	resolve_active_profile
 
 	backup_cli_config "$repo_dir" "$mise_bin" "$preview" atuin/config.toml
-	if [[ $shell_profile != omarchy ]]; then
-		backup_cli_config "$repo_dir" "$mise_bin" "$preview" btop/btop.conf
-	fi
+	backup_cli_config "$repo_dir" "$mise_bin" "$preview" btop/btop.conf
+	case $active_profile in
+	workstation | noctalia | omarchy) backup_ghostty_config "$preview" ;;
+	esac
 	if [[ -n $profile ]]; then
 		set -- --prune-dotfiles "$@"
 	fi
@@ -290,10 +320,14 @@ main() {
 		if [[ -n $profile ]]; then
 			prune_profile_links "$repo_dir/dots" "$profile" true
 		fi
+		backup_shell_config "$repo_dir/dots" true
+		if [[ $preview_force == true ]]; then
+			set -- --force-dotfiles "$@"
+		fi
 		MISE_CONFIG_DIR="$repo_dir/dots/mise" exec "$mise_bin" -C "$repo_dir" bootstrap "$@"
 	fi
 
-	backup_shell_config "$repo_dir/dots" "$shell_profile"
+	backup_shell_config "$repo_dir/dots" false
 	DOTFILES_PROFILE=server MISE_CONFIG_DIR="$repo_dir/dots/mise" "$mise_bin" -C "$repo_dir" dot apply "${profile_dir%/*}/mise"
 	if [[ -n $profile ]]; then
 		"$mise_bin" -C "$repo_dir" bootstrap "$@"
