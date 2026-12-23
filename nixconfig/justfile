@@ -47,7 +47,13 @@ test-iso method="local" role="server":
 
 # Exercise encrypted boot on a disposable UEFI VM (requires KVM)
 test-disk:
-    nix build -L --no-link .#checks.x86_64-linux.disk
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if command -v rom >/dev/null 2>&1; then
+        rom build .#checks.x86_64-linux.disk -- --no-link
+    else
+        nix build -L --no-link .#checks.x86_64-linux.disk
+    fi
 
 # Test a disposable UEFI VM with ssh, console or plain storage (requires KVM)
 test-remote storage="ssh":
@@ -83,7 +89,13 @@ ok: fmt validate
 
 # Build a host without activating it; creates ./result
 build host=`hostname`:
-    nix build .#nixosConfigurations.{{ quote(host) }}.config.system.build.toplevel --out-link ./result
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if command -v rom >/dev/null 2>&1; then
+        rom build .#nixosConfigurations.{{ quote(host) }}.config.system.build.toplevel -- --out-link ./result
+    else
+        nix build .#nixosConfigurations.{{ quote(host) }}.config.system.build.toplevel --out-link ./result
+    fi
 
 # Compare the target's active system with a local build without uploading it
 diff-remote host target="":
