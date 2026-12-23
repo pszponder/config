@@ -37,6 +37,11 @@ THEME_COMMANDS=(
 	theme-set-pi
 	theme-set-gnome
 	theme-set-vscode
+	theme-set-zed
+	theme-set-obsidian
+	theme-set-herdr-app
+	theme-set-codex
+	theme-restart-opencode
 	theme-set-noctalia
 	theme-set-omarchy
 )

@@ -87,8 +87,8 @@ backup_conflicts() {
 	mv -- "$@" "$backup_dir/"
 }
 
-# Back up an edited CLI config before its profile-specific template replaces
-# it. A matching render or the old managed symlink can migrate directly.
+# Back up an edited CLI config before the dotfiles' template or link replaces
+# it. A matching render or the managed symlink can migrate directly.
 backup_cli_config() {
 	local repo=$1 mise=$2 preview=$3 file=$4
 	local target=${XDG_CONFIG_HOME:-"$HOME/.config"}/$file
@@ -319,6 +319,7 @@ main() {
 
 	backup_cli_config "$repo_dir" "$mise_bin" "$preview" atuin/config.toml
 	backup_cli_config "$repo_dir" "$mise_bin" "$preview" btop/btop.conf
+	backup_cli_config "$repo_dir" "$mise_bin" "$preview" opencode/cli.json
 	case $active_profile in
 	workstation | noctalia | omarchy) backup_ghostty_config "$preview" ;;
 	esac

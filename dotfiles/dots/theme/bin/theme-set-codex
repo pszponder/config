@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Link the theme's bat syntax theme as Codex's "dotfiles" TUI theme.
+# Usage: theme-set-codex
+# Codex names a custom theme after its file in $CODEX_HOME/themes and reads it
+# at startup. The dotfiles' Codex config selects "dotfiles".
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+CODEX_HOME_PATH=${CODEX_HOME:-$HOME/.codex}
+
+[[ -d $CODEX_HOME_PATH ]] || exit 0
+mkdir -p "$CODEX_HOME_PATH/themes"
+ln -nsf "$CURRENT_THEME_PATH/bat.tmTheme" "$CODEX_HOME_PATH/themes/dotfiles.tmTheme"

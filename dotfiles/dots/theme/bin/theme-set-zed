@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Publish the generated theme to Zed, which reloads its themes folder live.
+# Usage: theme-set-zed [--activate]
+# --activate selects the "Dotfiles" theme in Zed's settings. Skips machines
+# where Zed has no config directory.
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+set -uo pipefail
+
+ZED_CONFIG_PATH="${XDG_CONFIG_HOME:-$HOME/.config}/zed"
+ZED_THEME_PATH="$ZED_CONFIG_PATH/themes/dotfiles.json"
+ZED_THEME_NAME=Dotfiles
+
+# settings.json is JSONC, so set the key in place, as theme-set-vscode does.
+# A theme object (separate light and dark themes) is left for the user to edit.
+activate() {
+	local settings="$ZED_CONFIG_PATH/settings.json"
+	[[ -f $settings ]] || printf '{\n}\n' >"$settings"
+	if grep -Eq '"theme"[[:space:]]*:[[:space:]]*\{' "$settings"; then
+		echo "Zed's \"theme\" setting is an object; set it to \"$ZED_THEME_NAME\" by hand." >&2
+		return 1
+	fi
+	if ! grep -q '"theme"' "$settings"; then
+		sed -i --follow-symlinks -E '0,/\{/{s/\{/{\ "theme": "",/}' "$settings"
+	fi
+	sed -i --follow-symlinks -E \
+		"s|(\"theme\"[[:space:]]*:[[:space:]]*\")[^\"]*(\")|\1$ZED_THEME_NAME\2|" "$settings"
+}
+
+main() {
+	local tmp
+	if [[ ! -d $ZED_CONFIG_PATH ]]; then
+		if [[ ${1:-} == --activate ]]; then
+			echo "Open Zed once before activating its theme." >&2
+			return 1
+		fi
+		return 0
+	fi
+	[[ -f $CURRENT_THEME_PATH/zed.json ]] || return 0
+
+	# Write a real file: Zed reloads on changes in its themes folder.
+	mkdir -p "${ZED_THEME_PATH%/*}"
+	if ! cmp -s "$CURRENT_THEME_PATH/zed.json" "$ZED_THEME_PATH"; then
+		tmp=$(mktemp "$ZED_THEME_PATH.XXXXXX")
+		cp "$CURRENT_THEME_PATH/zed.json" "$tmp" && mv "$tmp" "$ZED_THEME_PATH"
+	fi
+
+	if [[ ${1:-} == --activate ]]; then
+		activate
+	fi
+}
+
+main "$@"

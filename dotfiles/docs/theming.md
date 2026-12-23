@@ -15,7 +15,7 @@ One palette colours your CLI and desktop apps on every machine. The `theme` comm
 | Install a gallery theme | `theme install https://github.com/<owner>/omarchy-<name>-theme` |
 | Remove an installed theme | `theme remove <name>` |
 | Recolour the terminal you are in, for example over SSH | `theme osc` |
-| Use the theme in Claude Code or Pi | `theme activate claude` · `theme activate pi` |
+| Select the theme once in an app that keeps its own choice | `theme activate claude`, `pi`, `zed`, `obsidian` or `herdr` |
 
 `theme toggle` moves between the default dark and light themes. Change them in `~/.config/theme/config.toml`, using the keys from [config.toml](../dots/theme/config.toml).
 
@@ -38,6 +38,11 @@ Setters skip apps that are not installed, so servers and workstations run the sa
 | fzf | `fzf.opts`, through [env.sh](../dots/shell/env.sh) | New shells use it. |
 | Claude Code, Pi | `claude.json`, `pi.json`, copied into each app's theme folder | Claude Code reloads it while running. Run `theme activate` once per app. |
 | tmux, Starship, Herdr, eza | The terminal's 16 colours | They change with the terminal. |
+| opencode | The `system` theme from [cli.json](../dots/opencode/cli.json), which reads the terminal's colours | Running sessions reload. |
+| Zed | `zed.json`, copied to `~/.config/zed/themes/dotfiles.json` as the `Dotfiles` theme | Zed reloads it while running. Run `theme activate zed` once. |
+| Obsidian | `obsidian.css`, copied into each vault as the `Dotfiles` theme | Run `theme activate obsidian` once. New vaults get it at the next switch. |
+| Herdr desktop app | `herdr-app.json`, copied to Herdr's themes as `dotfiles` | Herdr reloads it while running. Run `theme activate herdr` once. |
+| Codex | `bat.tmTheme`, linked as `$CODEX_HOME/themes/dotfiles.tmTheme` | Read at startup. Pick `dotfiles` once with `/theme`; the Codex docs do not say how custom themes are named in `config.toml`, so the [config template](../dots/codex/config.toml.tera) still names Catppuccin Mocha. |
 | Ghostty | `ghostty.conf`, through `config-file` in [config.ghostty](../dots/ghostty/config.ghostty) | Running terminals reload. |
 | VS Code, VSCodium, Cursor | The marketplace theme named in `vscode.json`, or a generated `Dotfiles` theme from `vscode-theme.json` | `workbench.colorTheme` changes. The marketplace extension is installed if missing. Editors without a config directory are skipped. |
 | GTK and portal apps | The palette's `mode` | `color-scheme` and `gtk-theme` change through `gsettings`, inside a desktop session only. |
@@ -97,7 +102,7 @@ Run `just test-theme` from the repository root after changing a template or sett
 | Ghostty, VS Code, GNOME light or dark mode             | Done    |
 | Noctalia backend, wallpapers in themes and Super+Alt+T | Done    |
 | Omarchy backend                                        | Done    |
-| Desktop apps: Zed, Obsidian, Herdr                     | Planned |
+| Desktop apps: Zed, Obsidian, Herdr, opencode and Codex | Done    |
 | Browsers                                               | Planned |
 | `theme menu` picker                                    | Planned |
 

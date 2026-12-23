@@ -302,6 +302,40 @@ STUB
 	rm "$tmp/bin/omarchy-theme-set"
 }
 
+# Desktop apps get the theme once they have a config directory, and select it on request.
+test_desktop_apps() {
+	local zed=$HOME/.config/zed vault=$HOME/notes herdr=$HOME/.config/herdr-app
+	theme set catppuccin
+	[[ ! -e $zed && ! -e $herdr && ! -e $HOME/.config/obsidian && ! -e $HOME/.codex ]]
+	grep -qx 'pkill <-SIGUSR2> <-x> <opencode>' "$LOG"
+
+	mkdir -p "$zed" "$vault/.obsidian" "$HOME/elsewhere" "$herdr" "$HOME/.codex" "$HOME/.config/obsidian"
+	jq -n --arg a "$vault" --arg b "$HOME/elsewhere" '{vaults: {a: {path: $a}, b: {path: $b}}}' >"$HOME/.config/obsidian/obsidian.json"
+	printf '%s\n' '#!/usr/bin/env bash' '[[ $1 == --version ]] && echo "herdr-app 0.1.12" && exit' 'echo "herdr-app $*" >>"$LOG"' >"$tmp/bin/herdr-app"
+	chmod +x "$tmp/bin/herdr-app"
+	theme set plain
+	jq -e '.themes[0].appearance == "dark" and .themes[0].style["editor.background"] == "#1a1b26"' "$zed/themes/dotfiles.json" >/dev/null
+	grep -q -- '--background-primary: #1a1b26' "$vault/.obsidian/themes/Dotfiles/theme.css"
+	jq -e '.name == "Dotfiles"' "$vault/.obsidian/themes/Dotfiles/manifest.json" >/dev/null
+	[[ ! -e $HOME/elsewhere/.obsidian ]]
+	jq -e '.background == "#1a1b26" and (.ansi | length) == 16' "$herdr/themes/dotfiles.json" >/dev/null
+	[[ $(readlink "$HOME/.codex/themes/dotfiles.tmTheme") == "$HOME/$current/theme/bat.tmTheme" ]]
+
+	theme activate zed
+	grep -q '"theme": "Dotfiles"' "$zed/settings.json"
+	theme activate obsidian
+	[[ $(jq -r .cssTheme "$vault/.obsidian/appearance.json") == Dotfiles ]]
+	theme activate herdr
+	grep -qx 'herdr-app do app.theme --name dotfiles' "$LOG"
+	# A light theme reaches the same files.
+	theme set catppuccin-latte
+	jq -e '.themes[0].appearance == "light"' "$zed/themes/dotfiles.json" >/dev/null
+	printf '{\n  "theme": { "mode": "system", "light": "One Light", "dark": "One Dark" }\n}\n' >"$zed/settings.json"
+	theme activate zed 2>/dev/null && exit 1
+	grep -q '"mode": "system"' "$zed/settings.json"
+	rm "$tmp/bin/herdr-app"
+}
+
 # Refuse URLs that would run a helper, names that escape the folder, and bundled removals.
 test_install_and_remove() {
 	if theme install 'ext::sh -c touch% pwned' 2>/dev/null; then exit 1; fi
@@ -377,6 +411,7 @@ STUB
 	test_editors_and_gnome
 	test_noctalia
 	test_omarchy
+	test_desktop_apps
 	test_install_and_remove
 	test_awk_variants
 	test_neovim_spec

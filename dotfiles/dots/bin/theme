@@ -21,7 +21,8 @@ Usage: theme <command> [arguments]
   dir <name>          Print the folder that holds a theme
   color <key>         Print one colour of the current theme
   osc                 Recolour this terminal with escape sequences
-  activate <app>      Select the generated theme in an app (claude, pi)
+  activate <app>      Select the generated theme in an app
+                      (claude, pi, zed, obsidian, herdr)
 EOF
 }
 
@@ -42,9 +43,10 @@ main() {
 		;;
 	activate)
 		case ${1:-} in
-		claude | pi) exec "theme-set-$1" --activate ;;
+		claude | pi | zed | obsidian) exec "theme-set-$1" --activate ;;
+		herdr) exec theme-set-herdr-app --activate ;;
 		*)
-			echo "Usage: theme activate claude|pi" >&2
+			echo "Usage: theme activate claude|pi|zed|obsidian|herdr" >&2
 			exit 1
 			;;
 		esac

@@ -75,10 +75,13 @@ test_omarchy() {
 	echo stock >"$home/.bashrc"
 	echo stock >"$config/mimeapps.list"
 	echo stock >"$config/xdg-terminals.list"
+	mkdir -p "$config/opencode"
+	echo stock >"$config/opencode/cli.json"
 	run_profile ./bootstrap.sh --role workstation --desktop omarchy --dry-run --only dotfiles
 	[[ ! -e $config/dotfiles && ! -e $config/omarchy/themes ]]
 	grep -Fq "Ghostty config requires backup before apply: $config/ghostty/config" "$tmp/log"
 	grep -Fq "CLI config requires backup before apply: $config/btop/btop.conf" "$tmp/log"
+	grep -Fq "CLI config requires backup before apply: $config/opencode/cli.json" "$tmp/log"
 	grep -qx stock "$config/ghostty/config"
 	# Declining keeps every stock file and saves no profile.
 	if run_profile ./bootstrap.sh --role workstation --desktop omarchy --only dotfiles </dev/null; then
@@ -92,11 +95,13 @@ test_omarchy() {
 	grep -qx 'color_theme = "dotfiles"' "$config/btop/btop.conf"
 	[[ ! -e $config/ghostty/config && -f $config/ghostty/config.ghostty && -f $config/Code/User/settings.json ]]
 	for stock in "$home"/.shell-config.backup.*/.bashrc "$config"/btop/.dotfiles-backup.*/btop.conf \
-		"$config"/ghostty/.dotfiles-backup.*/config "$config/mimeapps.list" "$config/xdg-terminals.list"; do
+		"$config"/ghostty/.dotfiles-backup.*/config "$config"/opencode/.dotfiles-backup.*/cli.json \
+		"$config/mimeapps.list" "$config/xdg-terminals.list"; do
 		grep -qx stock "$stock"
 	done
 	[[ ! -e $config/environment.d && ! -e $home/.local/bin/browser && ! -e $home/.local/bin/terminal ]]
 	[[ $config/omarchy/hooks/theme-set.d/50-dotfiles -ef dots/omarchy/hooks/theme-set.d/50-dotfiles ]]
+	[[ $config/opencode/cli.json -ef dots/opencode/cli.json ]]
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
 	# A later run follows the saved marker without asking again.
 	run_profile ./bootstrap.sh --only dotfiles </dev/null
