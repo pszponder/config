@@ -68,7 +68,7 @@ Symlinked files can take effect as soon as you edit them. Keep an existing termi
 - [ ] Review `just dots status` and `just dots diff`. Confirm the expected profile and inspect conflicts. Neither command applies changes.
 - [ ] Open fresh shells. Check prompt rendering, history search, Git identity in a repository, and completion. Confirm existing SSH identities remain available without generating new keys.
 - [ ] Open Neovim and VS Code. Check startup, Vim bindings and formatting on a scratch file. Verify Ghostty fonts and btop colors.
-- [ ] On Noctalia, try the launcher, terminal, browser, file manager, workspace switching and light/dark themes. Verify the wallpaper follows the theme.
+- [ ] On Noctalia, try the launcher, terminal, browser, file manager, workspace switching and light/dark themes. Press Super+Alt+T and use Noctalia's own light/dark switch. Both should change the theme, palette and wallpaper.
 - [ ] For session changes, log out and back in after saving work. For system changes, review `just nix preview` first. Test activation separately with `just nix test` only when ready to change the running machine. Verify login and devices before making the change persistent.
 - [ ] After a planned reboot, rerun `just smoke` and inspect `just dots diff` for unexpected drift.
 

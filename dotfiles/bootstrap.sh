@@ -131,11 +131,15 @@ prune_profile_links() {
 	local -a links=()
 	config=${XDG_CONFIG_HOME:-"$HOME/.config"}
 
-	# Fixed Catppuccin files that the theme command replaced (docs/theming.md).
+	# Fixed Catppuccin files and wallpaper links that the theme command replaced
+	# (docs/theming.md).
 	links+=(
 		"$config/atuin/themes/catppuccin-mocha-teal.toml" atuin/themes/catppuccin-mocha-teal.toml
 		"$config/btop/themes/catppuccin_mocha.theme" btop/themes/catppuccin_mocha.theme
 		"$config/delta/themes/catppuccin.gitconfig" delta/themes/catppuccin.gitconfig
+		"$config/noctalia/sync-wallpaper.sh" noctalia/sync-wallpaper.sh
+		"$HOME/Pictures/wallpapers/catppuccin-latte.png" wallpapers/catppuccin-latte.png
+		"$HOME/Pictures/wallpapers/catppuccin-mocha.png" wallpapers/catppuccin-mocha.png
 	)
 	if [[ $profile != noctalia ]]; then
 		links+=(

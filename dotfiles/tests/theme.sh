@@ -12,7 +12,7 @@ test_bundled() {
 	grep -qx 'Catppuccin Latte' <<<"$(theme list)"
 	theme set catppuccin
 	[[ $(theme current) == Catppuccin && $(theme color mode) == dark ]]
-	if grep -rl '{{' "$dir"; then exit 1; fi
+	if grep -rlI '{{' "$dir"; then exit 1; fi
 	# A file the theme ships wins over the template of the same name.
 	cmp "$dir/btop.theme" dots/theme/themes/catppuccin/btop.theme
 	grep -q 'aether' dots/theme/themed/neovim.lua.tpl
@@ -54,7 +54,7 @@ cyan = "#7dcfff"
 EOF
 	theme set Plain
 	[[ $(theme color mode) == dark ]]
-	if grep -rl '{{' "$dir"; then exit 1; fi
+	if grep -rlI '{{' "$dir"; then exit 1; fi
 	grep -q 'theme\[main_bg\]="#1a1b26"' "$dir/btop.theme"
 	grep -q '"omacom/aether.nvim"' "$dir/neovim.lua"
 	grep -q '<string>#1a1b26</string>' "$dir/bat.tmTheme"
@@ -106,9 +106,13 @@ EOF
 # Reselecting a theme moves to its next background; refresh keeps the current one.
 test_backgrounds() {
 	local backgrounds=$HOME/.config/theme/backgrounds/catppuccin
+	local shipped=$HOME/$current/theme/backgrounds
 	mkdir -p "$backgrounds"
 	: >"$backgrounds/a.png"
 	: >"$backgrounds/b.png"
+	# Returning to a theme brings back the background it had, here the shipped one.
+	theme set catppuccin
+	[[ $(readlink "$HOME/$current/background") == "$shipped/catppuccin-mocha.png" ]]
 	theme set catppuccin
 	[[ $(readlink "$HOME/$current/background") == "$backgrounds/a.png" ]]
 	theme set catppuccin
@@ -116,7 +120,7 @@ test_backgrounds() {
 	theme refresh
 	[[ $(readlink "$HOME/$current/background") == "$backgrounds/b.png" ]]
 	theme set catppuccin-latte
-	[[ ! -e $HOME/$current/background ]]
+	[[ $(readlink "$HOME/$current/background") == "$shipped/catppuccin-latte.png" ]]
 	theme set catppuccin
 	[[ $(readlink "$HOME/$current/background") == "$backgrounds/b.png" ]]
 }
@@ -158,6 +162,74 @@ test_editors_and_gnome() {
 	DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent theme set catppuccin-latte
 	grep -qx 'gsettings <set> <org.gnome.desktop.interface> <color-scheme> <prefer-light>' "$LOG"
 	grep -qx 'gsettings <set> <org.gnome.desktop.interface> <gtk-theme> <Adwaita>' "$LOG"
+}
+
+# Noctalia gets the palette, mode and source background, and only on a change.
+# Its mode switch drives the theme through `theme mode`.
+test_noctalia() {
+	local state=$tmp/noctalia palettes=$HOME/.config/noctalia/palettes sets
+	rm -rf "$HOME/.config/theme/backgrounds"
+	mkdir -p "$state"
+	printf 'dark' >"$state/theme-mode"
+	printf 'builtin Noctalia' >"$state/color-scheme"
+	: >"$state/wallpaper"
+	cat >"$tmp/bin/noctalia" <<'STUB'
+#!/usr/bin/env bash
+# Answer like a running Noctalia, keeping its settings in files.
+[[ ! -e $NOCTALIA_STUB/down && $1 == msg ]] || exit 1
+cmd=$2
+shift 2
+case $cmd in
+*-get) cat "$NOCTALIA_STUB/${cmd%-get}" ;;
+*-set)
+	echo "noctalia $cmd $*" >>"$LOG"
+	printf '%s' "$*" >"$NOCTALIA_STUB/${cmd%-set}"
+	echo ok
+	;;
+*) exit 1 ;;
+esac
+STUB
+	chmod +x "$tmp/bin/noctalia"
+	export NOCTALIA_STUB=$state
+
+	theme set catppuccin
+	[[ $(<"$state/color-scheme") == "builtin Catppuccin" && $(<"$state/theme-mode") == dark ]]
+	[[ $(<"$state/wallpaper") == "$PWD/dots/theme/themes/catppuccin/backgrounds/catppuccin-mocha.png" ]]
+	[[ ! -e $palettes ]]
+	sets=$(grep -c '^noctalia' "$LOG")
+	theme refresh
+	theme sync
+	[[ $(grep -c '^noctalia' "$LOG") == "$sets" ]]
+
+	# Noctalia's own toggle reports light; the default light theme follows once.
+	theme mode light
+	[[ $(theme current --folder) == catppuccin-latte && $(<"$state/theme-mode") == light ]]
+	[[ $(<"$state/wallpaper") == */catppuccin-latte/backgrounds/catppuccin-latte.png ]]
+	sets=$(grep -c '^noctalia' "$LOG")
+	theme mode light
+	[[ $(grep -c '^noctalia' "$LOG") == "$sets" ]]
+
+	# Other themes get a generated palette, which is set again after it changes.
+	theme set plain
+	[[ $(<"$state/color-scheme") == "custom Dotfiles" && $(<"$state/theme-mode") == dark ]]
+	jq -e '.version == 2 and .dark.primary == "#7aa2f7" and .light.surface == "#1a1b26"' "$palettes/Dotfiles.json" >/dev/null
+	sets=$(grep -c '^noctalia color-scheme-set' "$LOG")
+	sed -i 's/^accent = .*/accent = "#ff9e64"/' "$HOME/.config/theme/themes/plain/colors.toml"
+	theme refresh
+	[[ $(grep -c '^noctalia color-scheme-set' "$LOG") == $((sets + 1)) ]]
+	jq -e '.dark.primary == "#ff9e64"' "$palettes/Dotfiles.json" >/dev/null
+
+	# An installed theme may only name a builtin or community palette.
+	echo 'custom ../../escape' >"$HOME/.config/theme/themes/stranger/noctalia-palette"
+	theme set stranger 2>/dev/null
+	[[ $(<"$state/color-scheme") == "custom Dotfiles" ]]
+
+	# Without a running Noctalia the switch still succeeds.
+	touch "$state/down"
+	sets=$(grep -c '^noctalia' "$LOG")
+	theme set catppuccin
+	[[ $(grep -c '^noctalia' "$LOG") == "$sets" ]]
+	rm "$tmp/bin/noctalia"
 }
 
 # Refuse URLs that would run a helper, names that escape the folder, and bundled removals.
@@ -230,6 +302,7 @@ STUB
 	test_backgrounds
 	test_agents_and_hooks
 	test_editors_and_gnome
+	test_noctalia
 	test_install_and_remove
 	test_awk_variants
 	test_neovim_spec

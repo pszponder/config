@@ -6,10 +6,12 @@ One palette colours your CLI and desktop apps on every machine. The `theme` comm
 
 | Task | Command |
 | --- | --- |
-| Switch between Catppuccin Mocha and Latte | `theme toggle` |
+| Switch between Catppuccin Mocha and Latte | `theme toggle`, or Super+Alt+T on Noctalia |
+| Use the default theme for a mode unless the current one has it | `theme mode light` · `theme mode dark` |
 | Apply a theme | `theme set catppuccin-latte` or `theme set "Catppuccin Latte"` |
 | List themes or show the current one | `theme list` · `theme current` |
 | Apply the current theme again after editing a template | `theme refresh` |
+| Push the current theme to the desktop without re-rendering | `theme sync` |
 | Install a gallery theme | `theme install https://github.com/<owner>/omarchy-<name>-theme` |
 | Remove an installed theme | `theme remove <name>` |
 | Recolour the terminal you are in, for example over SSH | `theme osc` |
@@ -39,15 +41,26 @@ Setters skip apps that are not installed, so servers and workstations run the sa
 | Ghostty | `ghostty.conf`, through `config-file` in [config.ghostty](../dots/ghostty/config.ghostty) | Running terminals reload. |
 | VS Code, VSCodium, Cursor | The marketplace theme named in `vscode.json`, or a generated `Dotfiles` theme from `vscode-theme.json` | `workbench.colorTheme` changes. The marketplace extension is installed if missing. Editors without a config directory are skipped. |
 | GTK and portal apps | The palette's `mode` | `color-scheme` and `gtk-theme` change through `gsettings`, inside a desktop session only. |
+| Noctalia | The palette named in `noctalia-palette`, or the generated `noctalia.json`, plus the mode and background | `noctalia msg` sets only the values that differ. |
 
 The bundled Catppuccin themes ship the upstream Catppuccin files for btop, bat, Atuin and fzf, and use the Catppuccin VS Code extension. Other themes get those files from the templates.
+
+## Noctalia
+
+The theme command owns Noctalia's palette, mode and wallpaper. It sets them through IPC, which Noctalia saves in `~/.local/state/noctalia/settings.toml`. The `[theme]` values in [config.toml](../dots/noctalia/config.toml) only cover the first start.
+
+- **Super+Alt+T** runs `theme toggle`.
+- **Noctalia's own switch** (or its `auto` schedule) runs the `theme_mode_changed` hook, which calls `theme mode`. The default theme for the new mode is applied unless the current theme already has that mode. Setting the mode from the theme command fires the same hook, which then does nothing.
+- **When Noctalia starts**, the `started` hook runs `theme sync`, which catches up on switches made while Noctalia was not running.
+- **Palette**: the bundled Catppuccin themes name Noctalia's built-in `Catppuccin` palette in `noctalia-palette`. Other themes get `palettes/Dotfiles.json`, rendered from their colours. An installed theme can name a `builtin` or `community` palette.
+- **Wallpaper**: Noctalia gets the theme's background from its source folder, because `current/theme` is replaced on every switch.
 
 The VS Code [settings template](../dots/Code/User/settings.json) reads the theme name from `~/.local/state/theme/vscode-theme`, so applying dotfiles keeps the current theme.
 
 ## Add a theme
 
 - **From the gallery**: `theme install <git-url>` clones into `~/.config/theme/themes/<name>` and applies it. A theme from a repository cannot supply Lua, terminal configs, `vscode.json` or symlinks, because those run code or read other files. The templates replace them.
-- **Your own**: create `~/.config/theme/themes/<name>/colors.toml` with at least `background`, `foreground`, `accent` and the eight base colours. Add `mode = "light"` for a light theme.
+- **Your own**: create `~/.config/theme/themes/<name>/colors.toml` with at least `background`, `foreground`, `accent` and the eight base colours. Add `mode = "light"` for a light theme. Put wallpapers in its `backgrounds/` folder.
 - **On every machine**: copy the folder into [dots/theme/themes](../dots/theme/themes) and commit it. Keep its LICENSE.
 
 A folder in `~/.config/theme/themes` with the same name as a bundled theme overrides the bundled files.
@@ -73,7 +86,7 @@ Run `just test-theme` from the repository root after changing a template or sett
 | `theme` command and CLI apps                           | Done    |
 | Omarchy profile owns Ghostty, btop and `.bashrc`       | Done    |
 | Ghostty, VS Code, GNOME light or dark mode             | Done    |
-| Noctalia backend, wallpapers in themes and Super+Alt+T | Planned |
+| Noctalia backend, wallpapers in themes and Super+Alt+T | Done    |
 | Omarchy backend                                        | Planned |
 | Desktop apps: Zed, Obsidian, Herdr                     | Planned |
 | Browsers                                               | Planned |

@@ -143,9 +143,14 @@ test_nixos() {
 	config=$home/.config
 	mkdir -p "$home" "$tmp/etc/dotfiles"
 	touch "$tmp/NIXOS" "$tmp/etc/dotfiles/workstation" "$tmp/etc/dotfiles/noctalia"
+	# Links from before wallpapers moved into the themes.
+	mkdir -p "$home/Pictures/wallpapers" "$config/noctalia"
+	ln -s "$PWD/dots/wallpapers/catppuccin-mocha.png" "$home/Pictures/wallpapers/catppuccin-mocha.png"
+	ln -s "$PWD/dots/noctalia/sync-wallpaper.sh" "$config/noctalia/sync-wallpaper.sh"
 	run_profile ./bootstrap.sh --only dotfiles,final-hook
-	[[ -L $config/noctalia/config.toml && -L $config/umbriel/config.toml ]]
-	[[ -L $home/Pictures/wallpapers/catppuccin-mocha.png && -L $home/.local/bin/files ]]
+	[[ -L $config/noctalia/config.toml && -L $config/umbriel/config.toml && -L $home/.local/bin/files ]]
+	grep -Fq 'spawn ~/.local/bin/theme toggle' "$config/umbriel/config.toml"
+	[[ $(readlink "$home/.local/state/theme/current/background") == */current/theme/backgrounds/catppuccin-mocha.png ]]
 	grep -Fqx 'config-file = ?"~/.local/state/theme/current/theme/ghostty.conf"' "$config/ghostty/config.ghostty"
 	[[ -s $home/.local/state/theme/current/theme/ghostty.conf ]]
 	grep -q '"workbench.colorTheme": "Catppuccin Mocha"' "$config/Code/User/settings.json"
@@ -158,11 +163,11 @@ test_nixos() {
 	if grep -q 'edited since mise last wrote it' "$tmp/log"; then
 		exit 1
 	fi
-	[[ -s $config/noctalia/sync-wallpaper.sh ]]
 	run_profile mise config ls
 	grep -q config.nixos.toml "$tmp/log"
 	run_profile ./bootstrap.sh --role server --only dotfiles
 	[[ ! -L $config/mimeapps.list && ! -L $config/xdg-terminals.list ]]
+	[[ ! -L $home/Pictures/wallpapers/catppuccin-mocha.png && ! -L $config/noctalia/sync-wallpaper.sh ]]
 	run_profile mise config ls
 	if grep -Eq 'config\.(workstation|noctalia)\.toml' "$tmp/log"; then
 		exit 1
@@ -188,9 +193,10 @@ main() {
 	tmp=$(mktemp -d)
 	trap 'rm -rf -- "$tmp"' EXIT
 	trap 'tail -20 "$tmp/log"' ERR
-	# The theme hook must not reach the host's editors (WSL can expose Windows VS Code).
+	# The theme hook must not reach the host's editors (WSL can expose Windows
+	# VS Code) or a running Noctalia.
 	mkdir "$tmp/stub-bin"
-	for tool in code code-insiders codium cursor; do
+	for tool in code code-insiders codium cursor noctalia; do
 		printf '%s\n' '#!/bin/sh' 'exit 0' >"$tmp/stub-bin/$tool"
 		chmod +x "$tmp/stub-bin/$tool"
 	done

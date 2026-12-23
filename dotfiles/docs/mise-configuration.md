@@ -14,7 +14,7 @@ mise dot status
 
 - [Shared](../dots/mise/config.toml) supplies shell configuration and CLI tools.
 - [Workstation](../dots/mise/config.workstation.toml) adds Ghostty and VS Code. Its `default-apps` entries add default apps, `environment.d` and launchers.
-- [Noctalia](../dots/mise/config.noctalia.toml) adds Umbriel, Luciole, GTK bookmarks and wallpapers.
+- [Noctalia](../dots/mise/config.noctalia.toml) adds Umbriel, Luciole and GTK bookmarks. Wallpapers come with the [colour themes](theming.md).
 - Omarchy takes the shared and workstation apps, including Bash, btop and Ghostty. Omarchy keeps its desktop, session environment and default-app lists, and the [bashrc](../dots/bash/bashrc) loads Omarchy's environment bootstrap.
 
 ## How layers combine
