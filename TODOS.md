@@ -10,6 +10,76 @@
 - [ ] Verify full installation on Ubuntu Server and Ubuntu Desktop and on Kamigawa when hardware is available.
 - [x] Extend `dotfiles/bootstrap.sh`, installer argument handling and mise profile selection for `./bootstrap.sh --role workstation --desktop omarchy`. Persist the choice, reject desktop flags on servers and preserve NixOS defaults, generic workstations and CLI-only unknown hosts. Keep package selection independent.
 
+## Colour themes (`colorthemes` branch)
+
+Handoff for finishing the unified theme system. The `theme` command applies one palette, light or dark mode and wallpaper to CLI apps everywhere and to GUI apps and the desktop on workstations. It uses Omarchy's theme format, so themes from [themes.omarchy.org](https://themes.omarchy.org/) work. Start with [theming.md](dotfiles/docs/theming.md), which describes every app, setter and design decision.
+
+### State
+
+All work is committed on `colorthemes`, ten commits ahead of `main` (`267be17` to `d3a6371`). Nothing is pushed and no pull request exists. Everything below "Done" has passed the automated tests in WSL with stand-in programs, but has never run on a real desktop, a NixOS rebuild or Omarchy.
+
+Done:
+
+- `theme` command and CLI apps: Neovim, bat, delta, btop, Atuin, fzf, Claude Code, Pi, tmux, Starship, eza and the terminal's 16 colours.
+- The Omarchy profile owns Ghostty, btop and `.bashrc` from the dotfiles.
+- Ghostty, VS Code (and VSCodium, Cursor), GTK light or dark mode, and GNOME's wallpaper.
+- Noctalia backend: palette, mode and wallpaper through `noctalia msg`, plus the `started` and `theme_mode_changed` hooks. Super+Alt+T toggles.
+- Omarchy backend: `theme set` hands off to `omarchy-theme-set`, and Omarchy's menu calls back through [the hook](dotfiles/dots/omarchy/hooks/theme-set.d/50-dotfiles).
+- Zed, Obsidian, Herdr desktop app, opencode and Codex (`tui.theme = "dotfiles"`, confirmed from the Codex source).
+- Browsers: Pywalfox for Firefox, and the `BrowserThemeColor` policy for Chromium, Chrome and Brave through a root helper with one passwordless sudo rule.
+- `theme menu`: an fzf picker with a palette preview. Super+Shift+T opens it on Noctalia.
+- Wallpapers live only in `dotfiles/dots/theme/themes/*/backgrounds`. `nixconfig/assets` is gone.
+
+Out of scope by decision: Discord keeps its own theme.
+
+### Automated checks
+
+Run these from the repository root before every commit. In WSL, the lint tools are not installed globally, so run them through mise.
+
+```sh
+just test-theme && just test-profiles && just test-shells && just test-scripts
+mise x shfmt@3.15.0 shellcheck@0.12.0 npm:oxfmt@0.84.0 -- just check-dots
+(cd nixconfig && nixfmt --check tests/security.nix modules/browsers/*.nix modules/gnome/*.nix && nix flake check --no-build)
+```
+
+Known failures that predate this branch: shellcheck SC2337 in `dotfiles/dots/bin/sshkeygen`, and oxfmt in `TODOS.md`, `dotfiles/dots/mise/config.toml` and `dotfiles/dots/mise/config.noctalia.toml`. A new file under `nixconfig/` must be `git add`ed before the flake can see it.
+
+### Test on real machines
+
+- [ ] **NixOS workstation (tpx1)**
+  - [ ] Rebuild with the branch checked out. Run `umbriel config validate`.
+  - [ ] Run `./bootstrap.sh` from `dotfiles/` and review the dry run first. Expect mise to warn that templates such as VS Code `settings.json` and `~/.codex/config.toml` were edited; let it overwrite them.
+  - [ ] Run `theme toggle` and press Super+Alt+T. Check Ghostty, Neovim, bat, btop, fzf, Starship, VS Code, Zed, Obsidian, Herdr, a new Codex session, GTK apps, Noctalia's palette and mode, and the wallpaper.
+  - [ ] Press Super+Shift+T. Check the fzf list starts on the current theme, the preview swatches render in Ghostty, Esc changes nothing and Enter applies.
+  - [ ] Switch with Noctalia's own light or dark toggle. Expect the default theme for that mode to follow, with no loop.
+  - [ ] Log out and in. Expect Noctalia's `started` hook to run `theme sync` with the same theme.
+  - [ ] Run `theme activate zed`, `obsidian`, `herdr`, `claude` and `pi` once each, then switch again.
+  - [ ] Install a gallery theme with `theme install <git-url>`, apply it, then `theme remove` it.
+- [ ] **Browsers on NixOS**
+  - [ ] Run `sudo -l` and check that the only passwordless line is `theme-browser-policy` with six hex digits.
+  - [ ] Firefox: confirm Pywalfox is installed and connected to its native host (the add-on's settings show it). Switch themes with Firefox open. Related: the NixOS item "Investigate why extensions are missing".
+  - [ ] Chromium or Chrome: check `chrome://policy` shows `BrowserThemeColor` and the toolbar changes while the browser is running.
+  - [ ] Dark Reader: set _Automation → System colour scheme_ once and confirm pages follow the mode.
+- [ ] **Omarchy** (`./bootstrap.sh --role workstation --desktop omarchy`)
+  - [ ] Confirm the dotfiles' `.bashrc`, Ghostty and btop configs are linked and Omarchy's shell environment still loads.
+  - [ ] Pick a theme in Omarchy's menu. Expect dotfiles apps to follow and Omarchy not to be called back.
+  - [ ] Run `theme set <name>` for a dotfiles-only theme. Expect it linked into `~/.config/omarchy/themes` and applied by Omarchy. Setting the same theme twice must not change the wallpaper.
+  - [ ] Confirm `theme list` shows Omarchy's themes and VS Code is left to the theme command.
+- [ ] **Server or Ubuntu CLI-only**: run `theme toggle` over SSH and `theme osc` in the session. Expect CLI apps only and no errors from missing desktop tools. Without fzf, `theme menu` shows a numbered list.
+
+### Known risks to watch
+
+- The sudo security check in [security.nix](nixconfig/tests/security.nix) matches the rendered sudoers line exactly, including whitespace. If a nixpkgs update changes that formatting, `nix flake check` fails; update the expected line after confirming the rule is still that narrow.
+- Removed links in a mise group shared between profiles, such as `environment.d`, may not be pruned. Bootstrap's `prune_profile_links` retires the known ones only with an explicit `--role`.
+- Noctalia IPC, Pywalfox's native host path and Chrome's `--refresh-platform-policy` were checked against documentation and source, not against running programs.
+- On non-NixOS machines that are not Omarchy, Firefox needs `pipx install pywalfox` and `pywalfox install`, and Chromium browsers are left alone because there is no policy helper.
+
+### Finish
+
+- [ ] Fix anything the manual tests find, with a test in `dotfiles/tests/theme.sh` where the stand-ins can cover it.
+- [ ] Decide whether the Dotfiles item "Enable vscode light/dark modes" is still wanted, since the theme command now sets VS Code's theme.
+- [ ] Push `colorthemes` and open a pull request to `main`.
+
 ## Repository
 
 - [ ] root README.md mentions installation of just, doesn't just already get installed through the setup.sh / bootstrap process?
