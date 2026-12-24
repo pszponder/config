@@ -7,6 +7,7 @@ One palette colours your CLI and desktop apps on every machine. The `theme` comm
 | Task | Command |
 | --- | --- |
 | Switch between Catppuccin Mocha and Latte | `theme toggle`, or Super+Alt+T on Noctalia |
+| Pick a theme from a list with a palette preview | `theme menu`, or Super+Shift+T on Noctalia |
 | Use the default theme for a mode unless the current one has it | `theme mode light` · `theme mode dark` |
 | Apply a theme | `theme set catppuccin-latte` or `theme set "Catppuccin Latte"` |
 | List themes or show the current one | `theme list` · `theme current`. On Omarchy the list includes Omarchy's themes. |
@@ -16,6 +17,8 @@ One palette colours your CLI and desktop apps on every machine. The `theme` comm
 | Remove an installed theme | `theme remove <name>` |
 | Recolour the terminal you are in, for example over SSH | `theme osc` |
 | Select the theme once in an app that keeps its own choice | `theme activate claude`, `pi`, `zed`, `obsidian` or `herdr` |
+
+`theme menu` uses fzf and starts on the current theme. Enter applies the highlighted theme and Esc closes the list. Without fzf it shows a numbered list. From a desktop shortcut it opens in a terminal through `xdg-terminal-exec`; if the switch fails, that window waits for Enter.
 
 `theme toggle` moves between the default dark and light themes. Change them in `~/.config/theme/config.toml`, using the keys from [config.toml](../dots/theme/config.toml).
 
@@ -56,7 +59,7 @@ The bundled Catppuccin themes ship the upstream Catppuccin files for btop, bat, 
 
 The theme command owns Noctalia's palette, mode and wallpaper. It sets them through IPC, which Noctalia saves in `~/.local/state/noctalia/settings.toml`. The `[theme]` values in [config.toml](../dots/noctalia/config.toml) only cover the first start.
 
-- **Super+Alt+T** runs `theme toggle`.
+- **Super+Alt+T** runs `theme toggle`, and **Super+Shift+T** opens `theme menu`.
 - **Noctalia's own switch** (or its `auto` schedule) runs the `theme_mode_changed` hook, which calls `theme mode`. The default theme for the new mode is applied unless the current theme already has that mode. Setting the mode from the theme command fires the same hook, which then does nothing.
 - **When Noctalia starts**, the `started` hook runs `theme sync`, which catches up on switches made while Noctalia was not running.
 - **Palette**: the bundled Catppuccin themes name Noctalia's built-in `Catppuccin` palette in `noctalia-palette`. Other themes get `palettes/Dotfiles.json`, rendered from their colours. An installed theme can name a `builtin` or `community` palette.
@@ -114,7 +117,7 @@ Run `just test-theme` from the repository root after changing a template or sett
 | Omarchy backend                                        | Done    |
 | Desktop apps: Zed, Obsidian, Herdr, opencode and Codex | Done    |
 | Browsers                                               | Done    |
-| `theme menu` picker                                    | Planned |
+| `theme menu` picker                                    | Done    |
 
 ## Credits
 

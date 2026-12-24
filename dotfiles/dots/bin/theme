@@ -9,6 +9,7 @@ Usage: theme <command> [arguments]
 
   set <name>          Apply a theme to every app
   toggle              Switch between the default dark and light themes
+  menu                Pick a theme from a list with a palette preview
   mode <dark|light>   Use the default theme for a mode unless the current one has it
   list [--folders]    List the available themes
   current             Show the current theme
@@ -38,7 +39,7 @@ main() {
 		shift
 	fi
 	case $cmd in
-	set | toggle | mode | list | current | default | refresh | sync | install | remove | dir | color | osc)
+	set | toggle | menu | mode | list | current | default | refresh | sync | install | remove | dir | color | osc)
 		exec "theme-$cmd" "$@"
 		;;
 	activate)

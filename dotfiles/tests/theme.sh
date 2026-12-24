@@ -395,6 +395,61 @@ STUB
 	export THEME_BROWSER_POLICY_HELPER=$tmp/no-policy-helper
 }
 
+# The menu starts on the current theme, previews palettes and applies the pick.
+test_menu() {
+	local out position
+	cat >"$tmp/bin/fzf" <<'STUB'
+#!/usr/bin/env bash
+line=fzf
+line+=$(printf ' <%s>' "$@")
+printf '%s\n' "$line" >>"$LOG"
+cat >"$tmp_list"
+[[ -n ${FZF_PICK:-} ]] || exit 130
+printf '%s\n' "$FZF_PICK"
+STUB
+	chmod +x "$tmp/bin/fzf"
+	export tmp_list=$tmp/fzf-list
+	theme set catppuccin
+
+	: >"$LOG"
+	FZF_PICK='Catppuccin Latte' theme menu --in-terminal </dev/null
+	[[ $(theme current --folder) == catppuccin-latte ]]
+	grep -qx 'Catppuccin Latte' "$tmp_list"
+	position=$(grep -nxF Catppuccin "$tmp_list" | cut -d: -f1)
+	grep -q '^fzf .*<Current: Catppuccin>' "$LOG"
+	grep -qF "<load:pos($position)>" "$LOG"
+	grep -q "<--preview> <.*/theme-menu --preview {}>" "$LOG"
+
+	# Closing the list changes nothing; a failed switch is reported.
+	theme menu --in-terminal </dev/null
+	[[ $(theme current --folder) == catppuccin-latte ]]
+	if FZF_PICK=Nope theme menu --in-terminal </dev/null 2>/dev/null; then exit 1; fi
+
+	out=$(theme menu --preview 'Catppuccin Latte')
+	grep -qx 'Catppuccin Latte (light)' <<<"$out"
+	grep -qF $'\e[48;2;239;241;245m' <<<"$out"
+	grep -q 'background  *#eff1f5' <<<"$out"
+	# A theme with only an alacritty.toml is converted for the preview.
+	out=$(theme menu --preview Legacy)
+	grep -q 'red  *#d20f39' <<<"$out"
+	grep -qx 'No palette to preview.' <<<"$(theme menu --preview Nope)"
+
+	# Without fzf the menu numbers the themes; Ctrl+D closes it.
+	position=$(theme list | grep -nxF Catppuccin | cut -d: -f1)
+	THEME_MENU_FZF=no-such-fzf theme menu --in-terminal <<<"$position" 2>/dev/null
+	[[ $(theme current --folder) == catppuccin ]]
+	THEME_MENU_FZF=no-such-fzf theme menu --in-terminal </dev/null 2>/dev/null
+	[[ $(theme current --folder) == catppuccin ]]
+
+	# From a desktop shortcut it opens itself in a terminal.
+	ln -s record "$tmp/bin/xdg-terminal-exec"
+	: >"$LOG"
+	theme menu </dev/null >/dev/null
+	grep -qx "xdg-terminal-exec <$PWD/dots/theme/bin/theme-menu> <--in-terminal>" "$LOG"
+	rm "$tmp/bin/xdg-terminal-exec" "$tmp/bin/fzf"
+	unset tmp_list
+}
+
 # Refuse URLs that would run a helper, names that escape the folder, and bundled removals.
 test_install_and_remove() {
 	if theme install 'ext::sh -c touch% pwned' 2>/dev/null; then exit 1; fi
@@ -473,6 +528,7 @@ STUB
 	test_omarchy
 	test_desktop_apps
 	test_browsers
+	test_menu
 	test_install_and_remove
 	test_awk_variants
 	test_neovim_spec

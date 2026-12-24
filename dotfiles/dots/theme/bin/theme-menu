@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# Pick a theme from a list and apply it.
+# Usage: theme-menu [--in-terminal]
+# In a terminal it shows an fzf list with a palette preview, or a numbered list
+# without fzf. From a desktop shortcut, with no terminal, it opens itself in one
+# with --in-terminal, which keeps the window open when the switch fails.
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+# Tests name a missing command here to reach the numbered list.
+FZF=${THEME_MENU_FZF:-fzf}
+
+# Print one colour as a swatch, its name and its value.
+swatch() {
+	local name=$1 value=$2
+	if [[ $value =~ ^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$ ]]; then
+		printf '\e[48;2;%d;%d;%dm      \e[0m %-11s %s\n' \
+			"0x${BASH_REMATCH[1]}" "0x${BASH_REMATCH[2]}" "0x${BASH_REMATCH[3]}" "$name" "$value"
+	else
+		printf '%6s %-11s %s\n' "" "$name" "$value"
+	fi
+}
+
+# Print a theme's palette for the fzf preview. A theme with only an
+# alacritty.toml gets its palette converted in a scratch folder, as theme-set
+# does when it applies one.
+preview() {
+	local name=$1 folder dir colors="" alacritty="" scratch="" key value line first last
+	local -A palette=()
+	folder=$(theme_folder_name "$name")
+	# Later folders overlay earlier ones, so the last palette found wins.
+	while IFS= read -r dir; do
+		[[ -f $dir/colors.toml ]] && colors=$dir/colors.toml
+		[[ -f $dir/alacritty.toml ]] && alacritty=$dir/alacritty.toml
+	done < <(theme_folders "$folder")
+	if [[ -z $colors && -n $alacritty ]]; then
+		scratch=$(mktemp -d)
+		cp "$alacritty" "$scratch/alacritty.toml"
+		theme-colors-from-alacritty "$scratch" >/dev/null 2>&1 && colors=$scratch/colors.toml
+	fi
+	if [[ -z $colors || ! -f $colors ]]; then
+		echo "No palette to preview."
+		[[ -z $scratch ]] || rm -rf -- "$scratch"
+		return 0
+	fi
+
+	while IFS=$'\t' read -r key value; do
+		palette[$key]=$value
+	done < <(theme-color --file "$colors" --all)
+	[[ -z $scratch ]] || rm -rf -- "$scratch"
+
+	printf '%s (%s)\n\n' "$name" "${palette[mode]:-dark}"
+	for key in background foreground accent muted red green yellow blue magenta cyan; do
+		swatch "$key" "${palette[$key]:-}"
+	done
+	# The terminal's 16 colours, as tmux, Starship and eza show them.
+	printf '\n'
+	for line in "0 7" "8 15"; do
+		read -r first last <<<"$line"
+		for ((key = first; key <= last; key++)); do
+			value=${palette[color$key]:-}
+			if [[ $value =~ ^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$ ]]; then
+				printf '\e[48;2;%d;%d;%dm    \e[0m' \
+					"0x${BASH_REMATCH[1]}" "0x${BASH_REMATCH[2]}" "0x${BASH_REMATCH[3]}"
+			else
+				printf '    '
+			fi
+		done
+		printf '\n'
+	done
+}
+
+# Print the chosen theme, or nothing when the menu is closed.
+pick() {
+	local themes=$1 current=$2 self position
+	local -a list=() options=(--prompt 'Theme> ' --header "Current: $current" --no-multi)
+	if command -v "$FZF" >/dev/null 2>&1; then
+		self=$(readlink -f -- "$0")
+		options+=(--preview "$(printf '%q' "$self") --preview {}" --preview-window 'right,50%')
+		# Start on the current theme.
+		position=$(grep -nxF -- "$current" <<<"$themes" | cut -d: -f1)
+		[[ -z $position ]] || options+=(--bind "load:pos($position)")
+		"$FZF" "${options[@]}" <<<"$themes" || true
+		return 0
+	fi
+
+	mapfile -t list <<<"$themes"
+	echo "Current: $current" >&2
+	PS3='Theme number (Ctrl+D to cancel): '
+	select theme in "${list[@]}"; do
+		if [[ -n $theme ]]; then
+			printf '%s\n' "$theme"
+			return 0
+		fi
+	done
+}
+
+main() {
+	local in_terminal=false themes current choice
+	case ${1:-} in
+	--preview)
+		shift
+		preview "$*"
+		return
+		;;
+	--in-terminal) in_terminal=true ;;
+	"") ;;
+	*)
+		echo "Usage: theme menu" >&2
+		return 1
+		;;
+	esac
+
+	if [[ $in_terminal == false && (! -t 0 || ! -t 1) ]]; then
+		if command -v xdg-terminal-exec >/dev/null 2>&1; then
+			exec xdg-terminal-exec "$(readlink -f -- "$0")" --in-terminal
+		fi
+		echo "theme menu needs a terminal: run it in one, or install xdg-terminal-exec." >&2
+		return 1
+	fi
+
+	themes=$(theme-list)
+	current=$(theme-current)
+	choice=$(pick "$themes" "$current")
+	[[ -n $choice ]] || return 0
+
+	if theme-set "$choice"; then
+		return 0
+	fi
+	# A window opened for the menu closes on exit; keep the error readable.
+	if [[ $in_terminal == true && -t 0 ]]; then
+		read -rp "Press Enter to close. " _
+	fi
+	return 1
+}
+
+main "$@"
