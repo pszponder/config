@@ -162,6 +162,16 @@ test_editors_and_gnome() {
 	DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent theme set catppuccin-latte
 	grep -qx 'gsettings <set> <org.gnome.desktop.interface> <color-scheme> <prefer-light>' "$LOG"
 	grep -qx 'gsettings <set> <org.gnome.desktop.interface> <gtk-theme> <Adwaita>' "$LOG"
+	# GNOME gets the background's source file for both modes.
+	local uri=file://$PWD/dots/theme/themes/catppuccin-latte/backgrounds/catppuccin-latte.png
+	grep -qx "gsettings <set> <org.gnome.desktop.background> <picture-uri> <$uri>" "$LOG"
+	grep -qx "gsettings <set> <org.gnome.desktop.background> <picture-uri-dark> <$uri>" "$LOG"
+	# A path with spaces and symbols is percent-encoded.
+	mkdir -p "$HOME/.config/theme/backgrounds/plain"
+	cp dots/theme/themes/catppuccin/backgrounds/catppuccin-mocha.png "$HOME/.config/theme/backgrounds/plain/my wall #1.png"
+	DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent theme set plain
+	grep -qx "gsettings <set> <org.gnome.desktop.background> <picture-uri> <file://$HOME/.config/theme/backgrounds/plain/my%20wall%20%231.png>" "$LOG"
+	rm -r "$HOME/.config/theme/backgrounds/plain"
 }
 
 # Noctalia gets the palette, mode and source background, and only on a change.

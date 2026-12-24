@@ -48,6 +48,29 @@ theme_folder_name() {
 	printf '%s' "$name"
 }
 
+# Print the file a staged background was copied from. current/theme is
+# replaced on every switch, so a desktop that keeps the wallpaper's path needs
+# the source. A symlinked source is never followed; without a match the staged
+# path is printed.
+# Usage: background_source <staged-file> <theme-folder-name>
+background_source() {
+	local staged=$1 theme=$2 name dir
+	local -a folders=()
+	name=${staged##*/}
+	if [[ -n $theme && $staged == "$CURRENT_THEME_PATH/backgrounds/"* ]]; then
+		# The last folder's copy is the one that was staged.
+		mapfile -t folders < <(theme_folders "$theme" | tac)
+		for dir in "${folders[@]}"; do
+			if [[ -f $dir/backgrounds/$name && ! -L $dir/backgrounds/$name ]] &&
+				cmp -s "$dir/backgrounds/$name" "$staged"; then
+				printf '%s' "$dir/backgrounds/$name"
+				return
+			fi
+		done
+	fi
+	printf '%s' "$staged"
+}
+
 # Helpers call each other by name.
 case ":$PATH:" in
 *":$DOTFILES_THEME_PATH/bin:"*) ;;

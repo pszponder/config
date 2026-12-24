@@ -31,7 +31,9 @@ A theme is a folder with a `colors.toml` palette, as in [catppuccin](../dots/the
 3. Links a background from the theme's `backgrounds/` or `~/.config/theme/backgrounds/<theme>/` to `current/background`.
 4. Runs each app setter, then any scripts in `~/.config/theme/hooks/theme-set.d/`. Each hook receives the theme name.
 
-Setters skip apps that are not installed, so servers and workstations run the same command.
+Setters skip apps that are not installed, so servers and workstations run the same command. Discord is not themed and keeps its own light or dark theme.
+
+Wallpapers live only in each theme's `backgrounds/` folder, or in `~/.config/theme/backgrounds/<theme>/` for your own. Desktops that keep the wallpaper's path, such as Noctalia and GNOME, get the file in that folder, because `current/theme` is replaced on every switch.
 
 | App | Reads | On a switch |
 | --- | --- | --- |
@@ -45,10 +47,10 @@ Setters skip apps that are not installed, so servers and workstations run the sa
 | Zed | `zed.json`, copied to `~/.config/zed/themes/dotfiles.json` as the `Dotfiles` theme | Zed reloads it while running. Run `theme activate zed` once. |
 | Obsidian | `obsidian.css`, copied into each vault as the `Dotfiles` theme | Run `theme activate obsidian` once. New vaults get it at the next switch. |
 | Herdr desktop app | `herdr-app.json`, copied to Herdr's themes as `dotfiles` | Herdr reloads it while running. Run `theme activate herdr` once. |
-| Codex | `bat.tmTheme`, linked as `$CODEX_HOME/themes/dotfiles.tmTheme` | Read at startup. Pick `dotfiles` once with `/theme`; the Codex docs do not say how custom themes are named in `config.toml`, so the [config template](../dots/codex/config.toml.tera) still names Catppuccin Mocha. |
+| Codex | `bat.tmTheme`, linked as `$CODEX_HOME/themes/dotfiles.tmTheme` | The [config template](../dots/codex/config.toml.tera) selects `tui.theme = "dotfiles"`, which Codex loads from that file. New sessions use it. |
 | Ghostty | `ghostty.conf`, through `config-file` in [config.ghostty](../dots/ghostty/config.ghostty) | Running terminals reload. |
 | VS Code, VSCodium, Cursor | The marketplace theme named in `vscode.json`, or a generated `Dotfiles` theme from `vscode-theme.json` | `workbench.colorTheme` changes. The marketplace extension is installed if missing. Editors without a config directory are skipped. |
-| GTK and portal apps | The palette's `mode` | `color-scheme` and `gtk-theme` change through `gsettings`, inside a desktop session only. |
+| GTK and portal apps, GNOME | The palette's `mode` and the background | `color-scheme`, `gtk-theme` and GNOME's wallpaper change through `gsettings`, inside a desktop session only. |
 | Noctalia | The palette named in `noctalia-palette`, or the generated `noctalia.json`, plus the mode and background | `noctalia msg` sets only the values that differ. |
 | Firefox | `pywal-colors.json`, copied to `~/.cache/wal/colors.json` for the Pywalfox add-on | Pywalfox recolours open windows. See [Browsers](#browsers). |
 | Chromium, Chrome, Brave | The palette's `background`, set as the `BrowserThemeColor` policy | Running browsers reload their policies. See [Browsers](#browsers). |
@@ -63,7 +65,7 @@ The theme command owns Noctalia's palette, mode and wallpaper. It sets them thro
 - **Noctalia's own switch** (or its `auto` schedule) runs the `theme_mode_changed` hook, which calls `theme mode`. The default theme for the new mode is applied unless the current theme already has that mode. Setting the mode from the theme command fires the same hook, which then does nothing.
 - **When Noctalia starts**, the `started` hook runs `theme sync`, which catches up on switches made while Noctalia was not running.
 - **Palette**: the bundled Catppuccin themes name Noctalia's built-in `Catppuccin` palette in `noctalia-palette`. Other themes get `palettes/Dotfiles.json`, rendered from their colours. An installed theme can name a `builtin` or `community` palette.
-- **Wallpaper**: Noctalia gets the theme's background from its source folder, because `current/theme` is replaced on every switch.
+- **Wallpaper**: Noctalia gets the theme's background from its source folder.
 
 ## Omarchy
 
@@ -105,7 +107,7 @@ Run `just test-theme` from the repository root after changing a template or sett
 ## Design
 
 - **Dotfiles own every app config** on NixOS, Omarchy and servers. The desktop (compositor, bar, launcher, GTK and Qt) belongs to Noctalia or Omarchy.
-- **One desktop backend per profile** applies the palette, light or dark mode and wallpaper. It uses `noctalia msg` on Noctalia, hands off to `omarchy-theme-set` on Omarchy and uses `gsettings` for GNOME's light or dark mode.
+- **One desktop backend per profile** applies the palette, light or dark mode and wallpaper. It uses `noctalia msg` on Noctalia, hands off to `omarchy-theme-set` on Omarchy and uses `gsettings` for GNOME's light or dark mode and wallpaper.
 - **Browsers** take the toolbar colour from a Chromium policy and from Pywalfox in Firefox. Web pages follow light or dark mode through Dark Reader.
 
 | Step                                                   | Status  |
