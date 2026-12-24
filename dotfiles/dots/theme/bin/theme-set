@@ -42,6 +42,7 @@ THEME_COMMANDS=(
 	theme-set-herdr-app
 	theme-set-codex
 	theme-restart-opencode
+	theme-set-browser
 	theme-set-noctalia
 	theme-set-omarchy
 )

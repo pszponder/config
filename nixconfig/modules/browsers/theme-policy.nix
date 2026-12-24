@@ -34,6 +34,7 @@ in
   security.sudo.extraRules = [
     {
       groups = [ "wheel" ];
+      runAs = "root";
       commands = [
         {
           command = "/run/current-system/sw/bin/theme-browser-policy [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]";

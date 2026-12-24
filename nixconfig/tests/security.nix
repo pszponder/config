@@ -39,10 +39,20 @@ let
             && lib.hasInfix "ForceCommand /bin/systemd-tty-ask-password-agent --query" early.extraConfig
           else
             !early.enable;
+        # Every sudo rule asks for a password except one: the theme command's
+        # browser colour helper (modules/browsers/theme-policy.nix), for wheel,
+        # as root, with exactly one six-digit hex argument. The whole rendered
+        # line must match, so a wider rule still fails.
         passwordProtectedSudo =
+          let
+            themePolicyRule = "%wheel  ALL=(root)    NOPASSWD: /run/current-system/sw/bin/theme-browser-policy [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]";
+            passwordless = lib.filter (lib.hasInfix "NOPASSWD") (
+              lib.splitString "\n" c.security.sudo.configFile
+            );
+          in
           c.security.sudo.enable
           && c.security.sudo.wheelNeedsPassword
-          && !lib.hasInfix "NOPASSWD" c.security.sudo.configFile;
+          && lib.all (line: line == themePolicyRule) passwordless;
         consoleAutoLogin =
           c.services.displayManager.autoLogin.enable
           -> (!server && c.machine.storage == "console" && root.type == "luks" && root.askPassword);

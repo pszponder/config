@@ -336,6 +336,65 @@ test_desktop_apps() {
 	rm "$tmp/bin/herdr-app"
 }
 
+# Firefox gets pywal's colour cache; Chrome a policy written through sudo, once per colour.
+test_browsers() {
+	local cache=$HOME/.cache/wal/colors.json policy=$tmp/policies/chrome
+	theme set catppuccin
+	cmp "$cache" "$HOME/$current/theme/pywal-colors.json"
+	jq -e '(.colors | length) == 16 and .colors.color0 == "#1e1e2e" and has("wallpaper")' "$cache" >/dev/null
+	grep -qx 'pywalfox <dark>' "$LOG"
+	grep -qx 'pywalfox <update>' "$LOG"
+	# Without the root helper there is no sudo call.
+	if grep -q '^sudo' "$LOG"; then exit 1; fi
+
+	mkdir -p "$policy"
+	export THEME_BROWSER_POLICY_DIRS=$policy$'\n'$tmp/policies/brave
+	export THEME_BROWSER_POLICY_HELPER=$tmp/policy-helper
+	printf '%s\n' '#!/bin/sh' 'exit 0' >"$THEME_BROWSER_POLICY_HELPER"
+	# This sudo plays root: it records the call and writes like the helper.
+	# Replace the link to record rather than writing through it.
+	rm "$tmp/bin/sudo"
+	cat >"$tmp/bin/sudo" <<'STUB'
+#!/usr/bin/env bash
+echo "sudo $*" >>"$LOG"
+[[ ! -e $SUDO_DENIED ]] || exit 1
+printf '{"BrowserThemeColor": "#%s"}\n' "$3" >"${THEME_BROWSER_POLICY_DIRS%%$'\n'*}/dotfiles-theme.json"
+STUB
+	printf '%s\n' '#!/bin/sh' '[ "$2" = chrome ]' >"$tmp/bin/pgrep"
+	ln -sf record "$tmp/bin/google-chrome-stable"
+	chmod +x "$THEME_BROWSER_POLICY_HELPER" "$tmp/bin/sudo" "$tmp/bin/pgrep"
+	export SUDO_DENIED=$tmp/sudo-denied
+
+	theme set catppuccin
+	grep -qx "sudo -n $THEME_BROWSER_POLICY_HELPER 1e1e2e" "$LOG"
+	[[ $(<"$policy/dotfiles-theme.json") == '{"BrowserThemeColor": "#1e1e2e"}' && ! -e $tmp/policies/brave ]]
+	grep -qx 'google-chrome-stable <--refresh-platform-policy> <--no-startup-window>' "$LOG"
+	theme refresh
+	[[ $(grep -c '^sudo' "$LOG") == 1 ]]
+	theme set catppuccin-latte
+	grep -qx "sudo -n $THEME_BROWSER_POLICY_HELPER eff1f5" "$LOG"
+	grep -qx 'pywalfox <light>' "$LOG"
+
+	# Without the sudo rule the switch reports the browser and carries on.
+	touch "$SUDO_DENIED"
+	theme set catppuccin 2>"$tmp/stderr" || true
+	grep -q 'sudo has no passwordless rule' "$tmp/stderr"
+	[[ $(theme current --folder) == catppuccin ]]
+
+	# On Omarchy, Omarchy's own setter writes the policy.
+	rm "$SUDO_DENIED"
+	printf '%s\n' '#!/bin/sh' 'exit 0' >"$tmp/bin/omarchy-theme-set"
+	chmod +x "$tmp/bin/omarchy-theme-set"
+	local before
+	before=$(grep -c '^sudo' "$LOG")
+	theme set catppuccin-latte
+	[[ $(grep -c '^sudo' "$LOG") == "$before" ]]
+	rm "$tmp/bin/omarchy-theme-set" "$tmp/bin/pgrep" "$tmp/bin/google-chrome-stable" "$tmp/bin/sudo"
+	ln -s record "$tmp/bin/sudo"
+	unset THEME_BROWSER_POLICY_DIRS SUDO_DENIED
+	export THEME_BROWSER_POLICY_HELPER=$tmp/no-policy-helper
+}
+
 # Refuse URLs that would run a helper, names that escape the folder, and bundled removals.
 test_install_and_remove() {
 	if theme install 'ext::sh -c touch% pwned' 2>/dev/null; then exit 1; fi
@@ -382,8 +441,8 @@ main() {
 	trap 'echo "Failed at line $LINENO" >&2' ERR
 	export HOME=$tmp/home LOG=$tmp/log
 	unset XDG_CONFIG_HOME XDG_STATE_HOME BAT_CONFIG_DIR CLAUDE_CONFIG_DIR DBUS_SESSION_BUS_ADDRESS
-	# Never read the host's Omarchy themes; test_omarchy builds its own.
-	export OMARCHY_PATH=$tmp/omarchy-share
+	# Never read the host's Omarchy themes or reach its browser policy helper.
+	export OMARCHY_PATH=$tmp/omarchy-share THEME_BROWSER_POLICY_HELPER=$tmp/no-policy-helper
 	mkdir -p "$HOME" "$tmp/bin"
 	cat >"$tmp/bin/record" <<'STUB'
 #!/usr/bin/env bash
@@ -392,12 +451,13 @@ main() {
 line=${0##*/}
 (($# == 0)) || line+=$(printf ' <%s>' "$@")
 printf '%s\n' "$line" >>"$LOG"
-# pkill reports that nothing matched, as on a machine without the app running.
-[[ ${0##*/} != pkill ]]
+# pkill reports that nothing matched, as on a machine without the app running,
+# and sudo that it needs a password.
+[[ ${0##*/} != pkill && ${0##*/} != sudo ]]
 STUB
 	chmod +x "$tmp/bin/record"
-	# Editors and gsettings are recorded too, never the host's own.
-	for tool in pkill bat batcat code code-insiders codium cursor gsettings dconf; do
+	# Editors, gsettings, Pywalfox and sudo are recorded too, never the host's own.
+	for tool in pkill bat batcat code code-insiders codium cursor gsettings dconf pywalfox sudo; do
 		ln -s record "$tmp/bin/$tool"
 	done
 	export PATH="$tmp/bin:$PWD/dots/bin:$PATH"
@@ -412,6 +472,7 @@ STUB
 	test_noctalia
 	test_omarchy
 	test_desktop_apps
+	test_browsers
 	test_install_and_remove
 	test_awk_variants
 	test_neovim_spec

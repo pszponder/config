@@ -25,12 +25,7 @@ fi
 color=$1
 failed=0
 staged=""
-cleanup() {
-	if [[ -n $staged ]]; then
-		rm -f "$staged"
-	fi
-}
-trap cleanup EXIT
+trap '[[ -z $staged ]] || rm -f "$staged"' EXIT
 
 for dir in "${policy_dirs[@]}"; do
 	[[ -d $dir && ! -L $dir ]] || continue

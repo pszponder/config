@@ -13,9 +13,7 @@ Open a new Bash, Zsh or Fish session to load vi bindings and available integrati
 
 ## Colors
 
-Run `theme toggle`, or press Super+Alt+T on Noctalia, to switch between Catppuccin Mocha and Latte. The switch covers CLI tools, LazyVim, Ghostty, VS Code, GTK light or dark mode, and Noctalia's palette and wallpaper. See [colour themes](theming.md) for other themes and the apps they cover.
-
-Browsers keep their own settings until that guide's browser step is done. The NixOS Firefox policy installs Catppuccin Mocha Mauve.
+Run `theme toggle`, or press Super+Alt+T on Noctalia, to switch between Catppuccin Mocha and Latte. The switch covers CLI tools, LazyVim, Ghostty, VS Code, GTK light or dark mode, browser toolbars, and Noctalia's palette and wallpaper. See [colour themes](theming.md) for other themes and the apps they cover.
 
 ## System updates
 

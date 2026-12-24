@@ -6,6 +6,7 @@ set -Eeuo pipefail
 # Use only the fixture home and offline mise state. Keep the last log for failures.
 run_profile() {
 	env -i PATH="$tmp/stub-bin:$PATH" HOME="$home" XDG_CONFIG_HOME="$config" \
+		THEME_BROWSER_POLICY_HELPER="$tmp/no-policy-helper" \
 		DOTFILES_BROWSER_SOCKET="$tmp/unused.sock" MISE_TRUSTED_CONFIG_PATHS="$tmp/dotfiles" MISE_OFFLINE=1 "$@" >"$tmp/log" 2>&1
 }
 
@@ -202,9 +203,9 @@ main() {
 	trap 'rm -rf -- "$tmp"' EXIT
 	trap 'tail -20 "$tmp/log"' ERR
 	# The theme hook must not reach the host's editors (WSL can expose Windows
-	# VS Code) or a running Noctalia.
+	# VS Code), a running Noctalia or Firefox, or sudo.
 	mkdir "$tmp/stub-bin"
-	for tool in code code-insiders codium cursor noctalia; do
+	for tool in code code-insiders codium cursor noctalia pywalfox sudo; do
 		printf '%s\n' '#!/bin/sh' 'exit 0' >"$tmp/stub-bin/$tool"
 		chmod +x "$tmp/stub-bin/$tool"
 	done

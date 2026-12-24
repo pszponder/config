@@ -47,6 +47,8 @@ Setters skip apps that are not installed, so servers and workstations run the sa
 | VS Code, VSCodium, Cursor | The marketplace theme named in `vscode.json`, or a generated `Dotfiles` theme from `vscode-theme.json` | `workbench.colorTheme` changes. The marketplace extension is installed if missing. Editors without a config directory are skipped. |
 | GTK and portal apps | The palette's `mode` | `color-scheme` and `gtk-theme` change through `gsettings`, inside a desktop session only. |
 | Noctalia | The palette named in `noctalia-palette`, or the generated `noctalia.json`, plus the mode and background | `noctalia msg` sets only the values that differ. |
+| Firefox | `pywal-colors.json`, copied to `~/.cache/wal/colors.json` for the Pywalfox add-on | Pywalfox recolours open windows. See [Browsers](#browsers). |
+| Chromium, Chrome, Brave | The palette's `background`, set as the `BrowserThemeColor` policy | Running browsers reload their policies. See [Browsers](#browsers). |
 
 The bundled Catppuccin themes ship the upstream Catppuccin files for btop, bat, Atuin and fzf, and use the Catppuccin VS Code extension. Other themes get those files from the templates.
 
@@ -71,6 +73,14 @@ Omarchy themes its own desktop: Hyprland, its shell, notifications, the wallpape
 
 The VS Code [settings template](../dots/Code/User/settings.json) reads the theme name from `~/.local/state/theme/vscode-theme`, so applying dotfiles keeps the current theme.
 
+## Browsers
+
+Browsers colour their toolbars from the theme. Web pages follow light or dark mode only through Dark Reader.
+
+- **Firefox** uses the [Pywalfox](https://github.com/Frewacom/pywalfox) add-on, which reads `~/.cache/wal/colors.json`. On NixOS the [Firefox module](../../nixconfig/modules/browsers/firefox.nix) installs the add-on and its native host. Elsewhere, install the add-on, install the `pywalfox` Python package (for example `pipx install pywalfox`) and run `pywalfox install` once.
+- **Chromium, Chrome and Brave** take the toolbar colour from a managed policy in `/etc/chromium`, `/etc/opt/chrome` or `/etc/brave`. Only root can write there, so the theme command runs a root helper, `theme-browser-policy`, through `sudo -n`. On NixOS, [theme-policy.nix](../../nixconfig/modules/browsers/theme-policy.nix) installs the helper with one passwordless sudo rule: wheel users, as root, that helper only, with a single six-digit hex colour. Without the rule, `theme set` prints a notice and leaves the browsers alone. On Omarchy, `omarchy-theme-set` writes the same policy.
+- **Dark Reader**: set _Automation → System colour scheme_ once, so pages follow the GTK light or dark mode.
+
 ## Add a theme
 
 - **From the gallery**: `theme install <git-url>` clones into `~/.config/theme/themes/<name>` and applies it. A theme from a repository cannot supply Lua, terminal configs, `vscode.json` or symlinks, because those run code or read other files. The templates replace them.
@@ -93,7 +103,7 @@ Run `just test-theme` from the repository root after changing a template or sett
 
 - **Dotfiles own every app config** on NixOS, Omarchy and servers. The desktop (compositor, bar, launcher, GTK and Qt) belongs to Noctalia or Omarchy.
 - **One desktop backend per profile** applies the palette, light or dark mode and wallpaper. It uses `noctalia msg` on Noctalia, hands off to `omarchy-theme-set` on Omarchy and uses `gsettings` for GNOME's light or dark mode.
-- **Browsers** will take the toolbar colour from a Chromium policy and from Pywalfox in Firefox. Web pages will follow light or dark mode through Dark Reader.
+- **Browsers** take the toolbar colour from a Chromium policy and from Pywalfox in Firefox. Web pages follow light or dark mode through Dark Reader.
 
 | Step                                                   | Status  |
 | ------------------------------------------------------ | ------- |
@@ -103,7 +113,7 @@ Run `just test-theme` from the repository root after changing a template or sett
 | Noctalia backend, wallpapers in themes and Super+Alt+T | Done    |
 | Omarchy backend                                        | Done    |
 | Desktop apps: Zed, Obsidian, Herdr, opencode and Codex | Done    |
-| Browsers                                               | Planned |
+| Browsers                                               | Done    |
 | `theme menu` picker                                    | Planned |
 
 ## Credits
