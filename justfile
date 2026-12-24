@@ -30,7 +30,7 @@ check-dots:
             setup.sh scripts/*.sh
             dotfiles/*.sh dotfiles/scripts/bootstrap-*.sh dotfiles/tests/*.sh
             dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh,omarchy/hooks/*/*,theme/bin/*,theme/lib/*.sh}
-            dotfiles/dots/{shell/*.sh,shell/aliases*,claude/*.sh,noctalia/*.sh}
+            dotfiles/dots/{shell/*.sh,shell/aliases*,claude/*.sh}
         )
         shfmt -ln bash -d "${files[@]}"
         shellcheck -s bash -S warning "${files[@]}"
