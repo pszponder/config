@@ -47,7 +47,11 @@ command -v kexec systemctl tar
 test ! -e /sys/kernel/kexec_loaded || test "$(cat /sys/kernel/kexec_loaded)" = 0
 CHECK
 	[[ ! -e $state ]] || die "Previous session exists at $state. Review it before starting over."
-	nix build --no-write-lock-file --out-link "$work/image" .#remote-installer
+	if command -v rom >/dev/null 2>&1; then
+		rom build .#remote-installer -- --no-write-lock-file --out-link "$work/image"
+	else
+		nix build --no-write-lock-file --out-link "$work/image" .#remote-installer
+	fi
 	local required available
 	required=$(du -Lb --total "$work/image/initrd.gz" "$work/image/bzImage" | tail -1 | cut -f1)
 	available=$(df -B1 --output=avail "$work" | tail -1)
@@ -134,7 +138,11 @@ configure_connection() {
 # Build first, confirm the exact disk, then provision using credentials held on tmpfs.
 install_system() {
 	# Build the system and Disko from the same snapshot before asking to erase.
-	nix build --no-write-lock-file --out-link "$work/build" ".#install-$host"
+	if command -v rom >/dev/null 2>&1; then
+		rom build ".#install-$host" -- --no-write-lock-file --out-link "$work/build"
+	else
+		nix build --no-write-lock-file --out-link "$work/build" ".#install-$host"
+	fi
 	build=$work/build
 	disk=$(jq -er .disk "$build/metadata")
 	storage=$(jq -er .storage "$build/metadata")

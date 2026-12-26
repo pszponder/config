@@ -7,13 +7,13 @@ font_scale = 1.15
 margin_ends = 0
 margin_edge = 0
 background_opacity = 0.88
-center = ["clock", "weather", "notifications"]
-end = ["media", "group:g3", "network", "group:g1", "group:g2", "battery", "tray", "control-center"]
+center = ["group:g3", "clock", "weather", "notifications"]
+end = ["media", "group:g2", "group:g1", "network", "battery", "tray"]
 radius = 0
 reserve_space = false
 scale = 1.2
 smart_auto_hide = true
-start = ["session", "workspaces"]
+start = ["session", "control-center", "workspaces"]
 
 [[bar.default.capsule_group]]
 accordion = true
@@ -49,7 +49,9 @@ opacity = 1.0
 padding = 6.0
 
 [dock]
+active_opacity = 0.98
 auto_hide_reveal_delay_ms = 150
+background_opacity = 0.0
 enabled = true
 reserve_space = false
 show_dots = true
@@ -71,6 +73,7 @@ theme_mode_changed = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpa
 
 [shell]
 font_family = "CaskaydiaCove Nerd Font"
+umbriel_overview_close_on_launch_enabled = true
 
 [shell.greeter_sync]
 auto_sync = true
@@ -174,6 +177,9 @@ hide_when_full = true
 [widget.clock]
 format = "{:%I:%M %p}"
 
+[widget.control-center]
+glyph = "settings"
+
 [widget.media]
 hide_when_no_media = true
 peek = true
@@ -183,6 +189,9 @@ peek = true
 
 [widget.notifications]
 hide_when_no_unread = true
+
+[widget.session]
+enabled = false
 
 [widget.sysmon]
 stat = "ram_pct"
