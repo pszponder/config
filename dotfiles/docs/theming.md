@@ -53,9 +53,11 @@ Wallpapers live only in each theme's `backgrounds/` folder, or in `~/.config/the
 | GTK and portal apps, GNOME | The palette's `mode` and the background | `color-scheme`, `gtk-theme` and GNOME's wallpaper change through `gsettings`, inside a desktop session only. |
 | Noctalia | The palette named in `noctalia-palette`, or the generated `noctalia.json`, plus the mode and background | `noctalia msg` sets only the values that differ. |
 | Firefox | `pywal-colors.json`, copied to `~/.cache/wal/colors.json` for the Pywalfox add-on | Pywalfox recolours open windows. See [Browsers](#browsers). |
-| Chromium, Chrome, Brave | The palette's `background`, set as the `BrowserThemeColor` policy | Running browsers reload their policies. See [Browsers](#browsers). |
+| Chromium, Chrome, Brave | `chromium-color`, a tinted background set as the `BrowserThemeColor` policy | Running browsers reload their policies. See [Browsers](#browsers). |
 
 The bundled Catppuccin themes ship the upstream Catppuccin files for btop, bat, Atuin and fzf, and use the Catppuccin VS Code extension. Other themes get those files from the templates.
+
+The generated Obsidian theme colours headings, emphasis, list markers, indentation guides and task decorations from the active palette. Catppuccin uses sapphire for bold, level-five headings and list markers. Other palettes use `blue` by default and can set `obsidian_bold` to override it. A theme that supplies its own `obsidian.css` controls these styles through that file.
 
 ## Noctalia
 
@@ -87,9 +89,9 @@ The VS Code [settings template](../dots/Code/User/settings.json) reads the theme
 
 ## Browsers
 
-Browsers colour their toolbars from the theme. Web pages follow light or dark mode only through Dark Reader.
+The bundled Catppuccin themes use the same mauve accent as Noctalia in both modes. Firefox uses the accent directly. Chromium browsers generate shades from the palette background tinted with 12% accent, so the frame follows the theme's light or dark mode. Dark Reader controls web page colours.
 
-- **Firefox** uses the [Pywalfox](https://github.com/Frewacom/pywalfox) add-on, which reads `~/.cache/wal/colors.json`. On NixOS the [Firefox module](../../nixconfig/modules/browsers/firefox.nix) installs the add-on and its native host. Elsewhere, install the add-on, install the `pywalfox` Python package (for example `pipx install pywalfox`) and run `pywalfox install` once.
+- **Firefox** uses the [Pywalfox](https://github.com/Frewacom/pywalfox) add-on, which reads `~/.cache/wal/colors.json`. The dotfiles fill the accent slots used by Pywalfox's default palette templates in both modes. If you customised the palette templates, reset them in Pywalfox's settings. If a static Firefox theme is active, select **System theme — auto** in **Add-ons and themes**, then click **Fetch Pywal colors** in Pywalfox. On NixOS the [Firefox module](../../nixconfig/modules/browsers/firefox.nix) installs the add-on, and the [browser theme module](../../nixconfig/modules/browsers/theme-policy.nix) installs its native host. Elsewhere, install the add-on, install the `pywalfox` Python package (for example `pipx install pywalfox`) and run `pywalfox install` once.
 - **Chromium, Chrome and Brave** take the toolbar colour from a managed policy in `/etc/chromium`, `/etc/opt/chrome` or `/etc/brave`. Only root can write there, so the theme command runs a root helper, `theme-browser-policy`, through `sudo -n`. On NixOS, [theme-policy.nix](../../nixconfig/modules/browsers/theme-policy.nix) installs the helper with one passwordless sudo rule: wheel users, as root, that helper only, with a single six-digit hex colour. Without the rule, `theme set` prints a notice and leaves the browsers alone. On Omarchy, `omarchy-theme-set` writes the same policy.
 - **Dark Reader**: set _Automation → System colour scheme_ once, so pages follow the GTK light or dark mode.
 
@@ -120,7 +122,7 @@ Run `just test-theme` from the repository root after changing a template or sett
 
 - **Dotfiles own every app config** on NixOS, Omarchy and servers. The desktop (compositor, bar, launcher, GTK and Qt) belongs to Noctalia or Omarchy.
 - **One desktop backend per profile** applies the palette, light or dark mode and wallpaper. It uses `noctalia msg` on Noctalia, hands off to `omarchy-theme-set` on Omarchy and uses `gsettings` for GNOME's light or dark mode and wallpaper.
-- **Browsers** take the toolbar colour from a Chromium policy and from Pywalfox in Firefox. Web pages follow light or dark mode through Dark Reader.
+- **Browsers** use a tinted palette background through Chromium policy and the palette accent through Pywalfox in Firefox. Web pages follow light or dark mode through Dark Reader.
 
 | Step                                                   | Status |
 | ------------------------------------------------------ | ------ |

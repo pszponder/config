@@ -313,6 +313,7 @@ resolve_theme_colors() {
 		alias_theme_color "$key" "${ansi_alias[$key]}"
 	done
 	alias_theme_color accent color4
+	alias_theme_color obsidian_bold blue
 
 	# Keep canonical themes compatible with old user templates and consumers
 	# that still query the short palette names directly.

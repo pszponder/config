@@ -329,6 +329,8 @@ test_desktop_apps() {
 	theme set plain
 	jq -e '.themes[0].appearance == "dark" and .themes[0].style["editor.background"] == "#1a1b26"' "$zed/themes/dotfiles.json" >/dev/null
 	grep -q -- '--background-primary: #1a1b26' "$vault/.obsidian/themes/Dotfiles/theme.css"
+	grep -q -- '--bold-color: #7aa2f7;' "$vault/.obsidian/themes/Dotfiles/theme.css"
+	grep -q -- '--list-marker-color: #7aa2f7;' "$vault/.obsidian/themes/Dotfiles/theme.css"
 	jq -e '.name == "Dotfiles"' "$vault/.obsidian/themes/Dotfiles/manifest.json" >/dev/null
 	[[ ! -e $HOME/elsewhere/.obsidian ]]
 	jq -e '.background == "#1a1b26" and (.ansi | length) == 16' "$herdr/themes/dotfiles.json" >/dev/null
@@ -343,6 +345,12 @@ test_desktop_apps() {
 	# A light theme reaches the same files.
 	theme set catppuccin-latte
 	jq -e '.themes[0].appearance == "light"' "$zed/themes/dotfiles.json" >/dev/null
+	grep -q -- '--bold-color: #209fb5;' "$vault/.obsidian/themes/Dotfiles/theme.css"
+	grep -q -- '--italic-color: #40a02b;' "$vault/.obsidian/themes/Dotfiles/theme.css"
+	grep -q -- '--h5-color: #209fb5;' "$vault/.obsidian/themes/Dotfiles/theme.css"
+	grep -q -- '--list-marker-color: #209fb5;' "$vault/.obsidian/themes/Dotfiles/theme.css"
+	grep -q -- '--indentation-guide-width: 2px;' "$vault/.obsidian/themes/Dotfiles/theme.css"
+	grep -q -- '--checklist-done-color: #40a02b;' "$vault/.obsidian/themes/Dotfiles/theme.css"
 	printf '{\n  "theme": { "mode": "system", "light": "One Light", "dark": "One Dark" }\n}\n' >"$zed/settings.json"
 	theme activate zed 2>/dev/null && exit 1
 	grep -q '"mode": "system"' "$zed/settings.json"
@@ -354,7 +362,9 @@ test_browsers() {
 	local cache=$HOME/.cache/wal/colors.json policy=$tmp/policies/chrome
 	theme set catppuccin
 	cmp "$cache" "$HOME/$current/theme/pywal-colors.json"
-	jq -e '(.colors | length) == 16 and .colors.color0 == "#1e1e2e" and has("wallpaper")' "$cache" >/dev/null
+	jq -e 'has("wallpaper") and (.colors | length == 16 and
+		.color0 == "#1e1e2e" and .color7 == "#cdd6f4" and
+		.color10 == "#cba6f7" and .color13 == "#cba6f7")' "$cache" >/dev/null
 	grep -qx 'pywalfox <dark>' "$LOG"
 	grep -qx 'pywalfox <update>' "$LOG"
 	# Without the root helper there is no sudo call.
@@ -380,14 +390,17 @@ STUB
 	export SUDO_DENIED=$tmp/sudo-denied
 
 	theme set catppuccin
-	grep -qx "sudo -n $THEME_BROWSER_POLICY_HELPER 1e1e2e" "$LOG"
-	[[ $(<"$policy/dotfiles-theme.json") == '{"BrowserThemeColor": "#1e1e2e"}' && ! -e $tmp/policies/brave ]]
+	grep -qx "sudo -n $THEME_BROWSER_POLICY_HELPER 332e46" "$LOG"
+	[[ $(<"$policy/dotfiles-theme.json") == '{"BrowserThemeColor": "#332e46"}' && ! -e $tmp/policies/brave ]]
 	grep -qx 'google-chrome-stable <--refresh-platform-policy> <--no-startup-window>' "$LOG"
 	theme refresh
 	[[ $(grep -c '^sudo' "$LOG") == 1 ]]
 	theme set catppuccin-latte
-	grep -qx "sudo -n $THEME_BROWSER_POLICY_HELPER eff1f5" "$LOG"
+	grep -qx "sudo -n $THEME_BROWSER_POLICY_HELPER e3dbf4" "$LOG"
+	[[ $(<"$policy/dotfiles-theme.json") == '{"BrowserThemeColor": "#e3dbf4"}' ]]
 	grep -qx 'pywalfox <light>' "$LOG"
+	jq -e '.colors | .color0 == "#4c4f69" and .color7 == "#eff1f5" and
+		.color3 == "#8839ef" and .color5 == "#8839ef"' "$cache" >/dev/null
 
 	# Without the sudo rule the switch reports the browser and carries on.
 	touch "$SUDO_DENIED"

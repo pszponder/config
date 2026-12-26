@@ -1,6 +1,6 @@
 mode = "light"
 
-accent = "#1e66f5"
+accent = "#8839ef"
 selection = "#ccd0da"
 muted = "#acb0be"
 
@@ -20,6 +20,7 @@ orange = "#d84e2b"
 green = "#40a02b"
 cyan = "#179299"
 blue = "#1e66f5"
+obsidian_bold = "#209fb5" # Sapphire, as in Catppuccin for Obsidian.
 magenta = "#ea76cb"
 brown = "#6c2715"
 
@@ -30,5 +31,5 @@ bright_cyan = "#179299"
 bright_blue = "#1e66f5"
 bright_magenta = "#ea76cb"
 
-# Catppuccin's mauve, which the palette above has no key for, for the app icons.
+# Catppuccin mauve for the app icons.
 icon_mark = "#8839ef"

@@ -374,6 +374,16 @@ if [[ -f $COLORS_FILE ]]; then
 		add_template_value "$key" "${THEME_COLORS[$key]}"
 	done
 
+	# Pywalfox's default templates expect dark and light bases in slots 0
+	# and 7 respectively, and derive more surfaces and text colours from them.
+	if [[ ${THEME_COLORS[mode]} == light ]]; then
+		add_template_value pywal_dark_base "${THEME_COLORS[foreground]}"
+		add_template_value pywal_light_base "${THEME_COLORS[background]}"
+	else
+		add_template_value pywal_dark_base "${THEME_COLORS[background]}"
+		add_template_value pywal_light_base "${THEME_COLORS[foreground]}"
+	fi
+
 	add_function_values
 	render_templates
 

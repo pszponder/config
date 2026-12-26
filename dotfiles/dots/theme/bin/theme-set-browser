@@ -54,11 +54,18 @@ policy_is_current() {
 
 set_chromium() {
 	local hex browser name command chrome=google-chrome-stable
+	local color_file=$CURRENT_THEME_PATH/chromium-color
 	local -a pids=()
 	command -v omarchy-theme-set >/dev/null 2>&1 && return 0
 	[[ -x $POLICY_HELPER ]] || return 0
 
-	hex=$(theme-color background)
+	# Chromium builds its frame from this seed, so keep the palette's
+	# background brightness with a small tint of its accent.
+	if [[ -f $color_file ]]; then
+		hex=$(<"$color_file")
+	else
+		hex=$(theme-color background)
+	fi
 	hex=${hex#\#}
 	hex=${hex,,}
 	[[ $hex =~ ^[0-9a-f]{6}$ ]] || return 1
