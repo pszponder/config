@@ -67,6 +67,7 @@ source = "builtin"
 [theme.templates]
 enable_builtin_templates = true
 builtin_ids = ["luciole", "umbriel"]
+enable_community_templates = false
 
 # Noctalia's own light and dark switches pick the matching default theme.
 [hooks]

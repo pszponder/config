@@ -73,7 +73,7 @@ preview() {
 }
 
 # Print the chosen theme, or nothing when the menu is closed.
-pick() {
+pick() (
 	local themes=$1 current=$2 self position
 	local -a list=() options=(--prompt 'Theme> ' --header "Current: $current" --no-multi)
 	if command -v "$FZF" >/dev/null 2>&1; then
@@ -82,6 +82,13 @@ pick() {
 		# Start on the current theme.
 		position=$(grep -nxF -- "$current" <<<"$themes" | cut -d: -f1)
 		[[ -z $position ]] || options+=(--bind "load:pos($position)")
+		# Existing desktop sessions can still point to the retired shell/fzf.opts.
+		if [[ -n ${FZF_DEFAULT_OPTS_FILE:-} && ! -r $FZF_DEFAULT_OPTS_FILE ]]; then
+			unset FZF_DEFAULT_OPTS_FILE
+			if [[ -r $CURRENT_THEME_PATH/fzf.opts ]]; then
+				export FZF_DEFAULT_OPTS_FILE="$CURRENT_THEME_PATH/fzf.opts"
+			fi
+		fi
 		"$FZF" "${options[@]}" <<<"$themes" || true
 		return 0
 	fi
@@ -95,7 +102,7 @@ pick() {
 			return 0
 		fi
 	done
-}
+)
 
 main() {
 	local in_terminal=false themes current choice

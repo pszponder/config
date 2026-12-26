@@ -14,5 +14,6 @@ pkill -SIGUSR1 -x kitty
 # Ghostty's SSH helper also runs as ghostty, but only the GUI handles reloads,
 # and SIGUSR2 would end the helper. An older pkill without --require-handler
 # exits 2; skip the reload rather than signal every ghostty process.
-pkill -SIGUSR2 --require-handler -x ghostty 2>/dev/null
+# NixOS reports the GTK wrapper's name, truncated to 15 characters.
+pkill -SIGUSR2 --require-handler -x 'ghostty|\.ghostty-wrappe' 2>/dev/null
 (($? <= 2))

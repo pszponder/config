@@ -25,6 +25,7 @@ test_bundled() {
 	[[ $(readlink "$HOME/.config/bat/themes/dotfiles.tmTheme") == "$dir/bat.tmTheme" ]]
 	grep -qx 'bat <cache> <--build>' "$LOG"
 	grep -qx 'pkill <-SIGUSR2> <-x> <btop>' "$LOG"
+	grep -Fxq 'pkill <-SIGUSR2> <--require-handler> <-x> <ghostty|\.ghostty-wrappe>' "$LOG"
 	# Agents without a config directory are left alone.
 	[[ ! -e $HOME/.claude && ! -e $HOME/.pi ]]
 
@@ -128,6 +129,7 @@ test_backgrounds() {
 # Agents get the generated theme once their config exists, and select it on request.
 test_agents_and_hooks() {
 	mkdir -p "$HOME/.claude" "$HOME/.pi/agent" "$HOME/.config/theme/hooks/theme-set.d"
+	# shellcheck disable=SC2016
 	echo 'echo "$1" >"$HOME/hook-ran"' >"$HOME/.config/theme/hooks/theme-set.d/10-record"
 	theme set catppuccin-latte
 	[[ $(<"$HOME/hook-ran") == catppuccin-latte ]]
@@ -239,7 +241,6 @@ STUB
 	sets=$(grep -c '^noctalia' "$LOG")
 	theme set catppuccin
 	[[ $(grep -c '^noctalia' "$LOG") == "$sets" ]]
-	rm "$tmp/bin/noctalia"
 }
 
 # Omarchy's themes are offered too, and each side's switch reaches the other once.
@@ -271,6 +272,7 @@ STUB
 	chmod +x "$tmp/bin/omarchy-theme-set" "$tmp/bin/omarchy-theme-available"
 
 	# Count the dotfiles' switches through their own theme-set hook.
+	# shellcheck disable=SC2016
 	echo 'echo "$1" >>"$HOME/dotfiles-switches"' >"$HOME/.config/theme/hooks/theme-set.d/20-count"
 	grep -qx 'Tokyo Night' <<<"$(theme list)"
 	grep -qx 'Cloned' <<<"$(theme list)"
@@ -321,6 +323,7 @@ test_desktop_apps() {
 
 	mkdir -p "$zed" "$vault/.obsidian" "$HOME/elsewhere" "$herdr" "$HOME/.codex" "$HOME/.config/obsidian"
 	jq -n --arg a "$vault" --arg b "$HOME/elsewhere" '{vaults: {a: {path: $a}, b: {path: $b}}}' >"$HOME/.config/obsidian/obsidian.json"
+	# shellcheck disable=SC2016
 	printf '%s\n' '#!/usr/bin/env bash' '[[ $1 == --version ]] && echo "herdr-app 0.1.12" && exit' 'echo "herdr-app $*" >>"$LOG"' >"$tmp/bin/herdr-app"
 	chmod +x "$tmp/bin/herdr-app"
 	theme set plain
@@ -370,6 +373,7 @@ echo "sudo $*" >>"$LOG"
 [[ ! -e $SUDO_DENIED ]] || exit 1
 printf '{"BrowserThemeColor": "#%s"}\n' "$3" >"${THEME_BROWSER_POLICY_DIRS%%$'\n'*}/dotfiles-theme.json"
 STUB
+	# shellcheck disable=SC2016
 	printf '%s\n' '#!/bin/sh' '[ "$2" = chrome ]' >"$tmp/bin/pgrep"
 	ln -sf record "$tmp/bin/google-chrome-stable"
 	chmod +x "$THEME_BROWSER_POLICY_HELPER" "$tmp/bin/sudo" "$tmp/bin/pgrep"
@@ -410,6 +414,7 @@ test_menu() {
 	local out position
 	cat >"$tmp/bin/fzf" <<'STUB'
 #!/usr/bin/env bash
+[[ -z ${FZF_DEFAULT_OPTS_FILE:-} || -r $FZF_DEFAULT_OPTS_FILE ]] || exit 2
 line=fzf
 line+=$(printf ' <%s>' "$@")
 printf '%s\n' "$line" >>"$LOG"
@@ -422,7 +427,7 @@ STUB
 	theme set catppuccin
 
 	: >"$LOG"
-	FZF_PICK='Catppuccin Latte' theme menu --in-terminal </dev/null
+	FZF_DEFAULT_OPTS_FILE="$tmp/retired-fzf.opts" FZF_PICK='Catppuccin Latte' theme menu --in-terminal </dev/null
 	[[ $(theme current --folder) == catppuccin-latte ]]
 	grep -qx 'Catppuccin Latte' "$tmp_list"
 	position=$(grep -nxF Catppuccin "$tmp_list" | cut -d: -f1)
@@ -504,11 +509,14 @@ main() {
 	tmp=$(mktemp -d)
 	trap 'rm -rf -- "$tmp"' EXIT
 	trap 'echo "Failed at line $LINENO" >&2' ERR
-	export HOME=$tmp/home LOG=$tmp/log
-	unset XDG_CONFIG_HOME XDG_STATE_HOME BAT_CONFIG_DIR CLAUDE_CONFIG_DIR DBUS_SESSION_BUS_ADDRESS
+	export HOME=$tmp/home LOG=$tmp/log XDG_RUNTIME_DIR=$tmp/runtime
+	unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_STATE_HOME BAT_CONFIG_DIR CLAUDE_CONFIG_DIR CODEX_HOME DBUS_SESSION_BUS_ADDRESS HERDR_APP_HOME NOCTALIA_CONFIG_HOME
 	# Never read the host's Omarchy themes or reach its browser policy helper.
 	export OMARCHY_PATH=$tmp/omarchy-share THEME_BROWSER_POLICY_HELPER=$tmp/no-policy-helper
 	mkdir -p "$HOME" "$tmp/bin"
+	mkdir -m 700 "$XDG_RUNTIME_DIR"
+	printf '%s\n' '#!/bin/sh' 'exit 1' >"$tmp/bin/noctalia"
+	chmod +x "$tmp/bin/noctalia"
 	cat >"$tmp/bin/record" <<'STUB'
 #!/usr/bin/env bash
 # Preserve argument boundaries so tests can distinguish one path from two.

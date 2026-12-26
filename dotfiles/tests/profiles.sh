@@ -203,9 +203,9 @@ main() {
 	trap 'rm -rf -- "$tmp"' EXIT
 	trap 'tail -20 "$tmp/log"' ERR
 	# The theme hook must not reach the host's editors (WSL can expose Windows
-	# VS Code), a running Noctalia or Firefox, or sudo.
+	# VS Code), a running desktop or terminal, or sudo.
 	mkdir "$tmp/stub-bin"
-	for tool in code code-insiders codium cursor noctalia pywalfox sudo; do
+	for tool in code code-insiders codium cursor noctalia pkill pywalfox sudo; do
 		printf '%s\n' '#!/bin/sh' 'exit 0' >"$tmp/stub-bin/$tool"
 		chmod +x "$tmp/stub-bin/$tool"
 	done

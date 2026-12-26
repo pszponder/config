@@ -67,6 +67,13 @@ The theme command owns Noctalia's palette, mode and wallpaper. It sets them thro
 - **Palette**: the bundled Catppuccin themes name Noctalia's built-in `Catppuccin` palette in `noctalia-palette`. Other themes get `palettes/Dotfiles.json`, rendered from their colours. An installed theme can name a `builtin` or `community` palette.
 - **Wallpaper**: Noctalia gets the theme's background from its source folder.
 
+An existing Noctalia session can have saved template selections that override `config.toml`. Before applying these dotfiles, check `noctalia msg config-get theme.templates`. If Noctalia was theming apps directly, run these commands to give the theme command control. A Noctalia app template can edit a symlinked config in the checkout when the palette changes.
+
+```sh
+noctalia msg config-set theme.templates.enable_community_templates false
+noctalia msg config-set theme.templates.builtin_ids '["luciole", "umbriel"]'
+```
+
 ## Omarchy
 
 Omarchy themes its own desktop: Hyprland, its shell, notifications, the wallpaper, and apps such as the browser and Obsidian. The theme command and Omarchy's theme menu stay in step.
@@ -85,6 +92,11 @@ Browsers colour their toolbars from the theme. Web pages follow light or dark mo
 - **Firefox** uses the [Pywalfox](https://github.com/Frewacom/pywalfox) add-on, which reads `~/.cache/wal/colors.json`. On NixOS the [Firefox module](../../nixconfig/modules/browsers/firefox.nix) installs the add-on and its native host. Elsewhere, install the add-on, install the `pywalfox` Python package (for example `pipx install pywalfox`) and run `pywalfox install` once.
 - **Chromium, Chrome and Brave** take the toolbar colour from a managed policy in `/etc/chromium`, `/etc/opt/chrome` or `/etc/brave`. Only root can write there, so the theme command runs a root helper, `theme-browser-policy`, through `sudo -n`. On NixOS, [theme-policy.nix](../../nixconfig/modules/browsers/theme-policy.nix) installs the helper with one passwordless sudo rule: wheel users, as root, that helper only, with a single six-digit hex colour. Without the rule, `theme set` prints a notice and leaves the browsers alone. On Omarchy, `omarchy-theme-set` writes the same policy.
 - **Dark Reader**: set _Automation → System colour scheme_ once, so pages follow the GTK light or dark mode.
+
+If Noctalia previously themed your browsers, check for two overrides before testing the new setup:
+
+- Firefox can prefer `~/.mozilla/native-messaging-hosts/pywalfox.json` over the system manifest. If its `path` points to Noctalia, move the file to a backup location and restart Firefox so it loads the NixOS Pywalfox host.
+- Chrome can report a `BrowserThemeColor` conflict in `chrome://policy` if a legacy `noctalia-color.json` also sets it. Back up that file and remove its `BrowserThemeColor` entry from the managed policy directory so `dotfiles-theme.json` supplies the color.
 
 ## Add a theme
 
@@ -110,16 +122,16 @@ Run `just test-theme` from the repository root after changing a template or sett
 - **One desktop backend per profile** applies the palette, light or dark mode and wallpaper. It uses `noctalia msg` on Noctalia, hands off to `omarchy-theme-set` on Omarchy and uses `gsettings` for GNOME's light or dark mode and wallpaper.
 - **Browsers** take the toolbar colour from a Chromium policy and from Pywalfox in Firefox. Web pages follow light or dark mode through Dark Reader.
 
-| Step                                                   | Status  |
-| ------------------------------------------------------ | ------- |
-| `theme` command and CLI apps                           | Done    |
-| Omarchy profile owns Ghostty, btop and `.bashrc`       | Done    |
-| Ghostty, VS Code, GNOME light or dark mode             | Done    |
-| Noctalia backend, wallpapers in themes and Super+Alt+T | Done    |
-| Omarchy backend                                        | Done    |
-| Desktop apps: Zed, Obsidian, Herdr, opencode and Codex | Done    |
-| Browsers                                               | Done    |
-| `theme menu` picker                                    | Done    |
+| Step                                                   | Status |
+| ------------------------------------------------------ | ------ |
+| `theme` command and CLI apps                           | Done   |
+| Omarchy profile owns Ghostty, btop and `.bashrc`       | Done   |
+| Ghostty, VS Code, GNOME light or dark mode             | Done   |
+| Noctalia backend, wallpapers in themes and Super+Alt+T | Done   |
+| Omarchy backend                                        | Done   |
+| Desktop apps: Zed, Obsidian, Herdr, opencode and Codex | Done   |
+| Browsers                                               | Done   |
+| `theme menu` picker                                    | Done   |
 
 ## Credits
 
