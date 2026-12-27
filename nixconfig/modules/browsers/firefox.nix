@@ -138,6 +138,9 @@
           "browser.download.open_pdf_attachments_inline" = true;
           "browser.bookmarks.openInTabClosesMenu" = false;
           "findbar.highlightAll" = true;
+
+          # Leave Ctrl+. available for shortcuts in web editors.
+          "widget.gtk.native-emoji-dialog" = false;
         }
     );
 
