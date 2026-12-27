@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     # Temporary fallback for devenv and cmake-language-server until both build on unstable.
-    nixpkgs-devtools.url = "github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
     llm-agents.url = "github:numtide/llm-agents.nix";
     # Track CI-published builds and keep their upstream dependency pins.
     noctalia.url = "github:noctalia-dev/noctalia/cachix";

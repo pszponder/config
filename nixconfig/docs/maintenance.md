@@ -26,6 +26,14 @@ git diff -- flake.lock
 
 Use `just update` without an input to refresh all dependencies. The `just upgrade` shortcut also prompts for activation.
 
+Prefer `nixos-unstable` for workstation packages. If a package fails there, select it explicitly from `stablePkgs` in [packages.nix](../modules/packages.nix) and document the failure. Only `devenv` and `cmake-language-server` currently use `nixos-26.11`. Update that branch separately with `just update nixpkgs-stable`.
+
+After refreshing unstable, retry the affected packages without changing the system. Remove the corresponding `stablePkgs.` prefix for each package that builds and works again, then rebuild the host.
+
+```sh
+nix build --no-link --keep-going --inputs-from . nixpkgs#devenv nixpkgs#cmake-language-server
+```
+
 ### Example configuration change
 
 Review changes, validate the flake and compare the build with the running system. Run the preview in a terminal so sudo can prompt.
