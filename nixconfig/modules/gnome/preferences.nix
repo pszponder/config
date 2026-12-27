@@ -41,13 +41,8 @@
             "discord.desktop"
           ];
         };
-        "org/gnome/desktop/background" = {
-          # Inserting a local path into a string copies the image into the Nix
-          # store so the wallpaper remains available outside this checkout.
-          picture-uri = "file://${../../assets/catppuccin-latte.png}";
-          picture-uri-dark = "file://${../../assets/catppuccin-mocha.png}";
-          picture-options = "zoom";
-        };
+        # The dotfiles' theme command sets the wallpaper itself.
+        "org/gnome/desktop/background".picture-options = "zoom";
       };
     }
   ];

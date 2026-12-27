@@ -1,0 +1,4 @@
+# Defaults for `theme mode`, toggling an unpaired theme, and initial setup.
+# Override either one in ~/.config/theme/config.toml.
+dark = "catppuccin"
+light = "catppuccin-latte"

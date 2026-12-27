@@ -3,6 +3,8 @@
   # These URLs choose the sources. flake.lock records the exact revisions.
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Use the stable release for packages explicitly selected from it.
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
     llm-agents.url = "github:numtide/llm-agents.nix";
     # Track CI-published builds and keep their upstream dependency pins.
     noctalia.url = "github:noctalia-dev/noctalia/cachix";

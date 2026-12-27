@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Apply a theme chosen in Omarchy to the apps the dotfiles manage.
+# Omarchy runs this after its own theme switch, with the theme's folder name.
+# A switch that started with the theme command is already applied.
+
+[[ -z ${DOTFILES_THEME_TO_OMARCHY:-} && -n ${1:-} ]] || exit 0
+DOTFILES_THEME_FROM_OMARCHY=1 exec "$HOME/.local/bin/theme" set "$1"

@@ -1,5 +1,6 @@
 [tui]
-theme = "catppuccin-mocha"
+# The theme command links each theme's palette to $CODEX_HOME/themes/dotfiles.tmTheme.
+theme = "dotfiles"
 # All options available through /statusline
 status_line = [
   "current-dir",

@@ -1,0 +1,27 @@
+{
+  "wallpaper": "",
+  "alpha": "100",
+  "special": {
+    "background": "{{ background }}",
+    "foreground": "{{ foreground }}",
+    "cursor": "{{ bright_foreground }}"
+  },
+  "colors": {
+    "color0": "{{ pywal_dark_base }}",
+    "color1": "{{ red }}",
+    "color2": "{{ green }}",
+    "color3": "{{ accent }}",
+    "color4": "{{ blue }}",
+    "color5": "{{ accent }}",
+    "color6": "{{ cyan }}",
+    "color7": "{{ pywal_light_base }}",
+    "color8": "{{ muted }}",
+    "color9": "{{ bright_red }}",
+    "color10": "{{ accent }}",
+    "color11": "{{ bright_yellow }}",
+    "color12": "{{ bright_blue }}",
+    "color13": "{{ accent }}",
+    "color14": "{{ bright_cyan }}",
+    "color15": "{{ bright_foreground }}"
+  }
+}

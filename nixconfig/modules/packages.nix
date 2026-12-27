@@ -1,6 +1,7 @@
 { inputs, pkgs, ... }:
 let
   system = pkgs.stdenv.hostPlatform.system;
+  stablePkgs = inputs.nixpkgs-stable.legacyPackages.${system};
   # Select the agent packages built for this host’s architecture.
   llmAgents = inputs.llm-agents.packages.${system};
 in
@@ -31,10 +32,9 @@ in
       bubblewrap
       clang-tools
       llmAgents.claude-code
-      cmake-language-server
       llmAgents.codex
       delta
-      devenv
+      stablePkgs.devenv
       direnv
       eza
       fd
@@ -42,6 +42,7 @@ in
       gawk
       gcc
       gh
+      gnumake
       llmAgents.herdr
       llmAgents.herdr-core
       jujutsu

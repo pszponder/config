@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Install a theme from a git repository, such as one from themes.omarchy.org.
+# Adapted from Omarchy's omarchy-theme-install (MIT, see ../LICENSE-omarchy).
+# Usage: theme-install <git-repo-url>
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+REPO_URL="${1:-}"
+if [[ -z $REPO_URL ]]; then
+	echo "Usage: theme install <git-repo-url>" >&2
+	echo "Find themes at https://themes.omarchy.org/" >&2
+	exit 1
+fi
+
+# Refuse a URL that names a git option or a transport helper before cloning.
+theme-git-url-check "$REPO_URL" || exit 1
+
+# Strip a user@host: prefix from scp-style SSH URLs so basename sees just the
+# path. git reads a URL as scp-style when a colon appears before any slash.
+REPO_PATH="$REPO_URL"
+[[ $REPO_PATH != *"://"* && $REPO_PATH == *:* && ${REPO_PATH%%:*} != */* ]] && REPO_PATH="${REPO_PATH#*:}"
+THEME_NAME=$(basename -- "$REPO_PATH" .git | sed -E 's/^omarchy-//; s/-theme$//' | tr '[:upper:]' '[:lower:]')
+THEME_PATH="$USER_THEMES_PATH/$THEME_NAME"
+
+# The name comes from the URL and is joined into a path that is about to be
+# removed, so it is held to the characters a theme name needs. A repo called
+# `..` would otherwise take the themes folder with it. Pin the locale so the
+# bracket range is plain ASCII.
+if ! (
+	LC_ALL=C
+	[[ $THEME_NAME =~ ^[a-z0-9_][a-z0-9._+-]*$ ]]
+); then
+	echo "Error: '$REPO_URL' does not give a usable theme name." >&2
+	exit 1
+fi
+
+if [[ -d $THEME_PATH ]]; then
+	rm -rf "$THEME_PATH"
+fi
+
+mkdir -p "$USER_THEMES_PATH"
+if ! git clone --depth 1 -- "$REPO_URL" "$THEME_PATH"; then
+	echo "Error: Failed to clone theme repo." >&2
+	exit 1
+fi
+
+# theme-set stages only the files an installed theme may contribute and names
+# anything it dropped.
+exec theme-set "$THEME_NAME"

@@ -13,10 +13,7 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
   { default = true, target = "{{ xdg_config_home }}/bat" },
 ] }
 "btop/btop.conf" = { mode = "template", variants = [
-  { profile = "repo-shell", target = "{{ xdg_config_home }}/btop/btop.conf" },
-] }
-"delta" = { mode = "symlink-each", variants = [
-  { default = true, target = "{{ xdg_config_home }}/delta" },
+  { default = true, target = "{{ xdg_config_home }}/btop/btop.conf" },
 ] }
 "fish" = { mode = "symlink-each", variants = [
   { default = true, target = "{{ xdg_config_home }}/fish" },
@@ -31,6 +28,10 @@ root = "{{ config_source | canonicalize | dirname | dirname }}"
   "LICENSE",
 ], variants = [
   { default = true, target = "{{ xdg_config_home }}/nvim-lazyvim" },
+] }
+# opencode's "system" theme follows the terminal's colours (docs/theming.md).
+"opencode/cli.json" = { mode = "symlink", variants = [
+  { default = true, target = "{{ xdg_config_home }}/opencode/cli.json" },
 ] }
 "shell" = { mode = "symlink-each", variants = [
   { default = true, target = "{{ xdg_config_home }}/shell" },
@@ -80,28 +81,19 @@ variants = [
 "~/scratch" = {}
 
 [bootstrap.hooks.post-dotfiles]
-description = "Build the Bat theme cache if Bat is installed"
+description = "Apply the current colour theme, or the default one on a new machine"
 run = '''
-# Rebuild the theme cache with the available Bat executable after linking themes.
+# Render each app's theme files from the linked checkout. Keep the theme already
+# chosen on this machine. theme-set-bat rebuilds Bat's cache when Bat exists.
 main() {
-    if [ -f "${BAT_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/bat}/themes/Catppuccin Mocha.tmTheme" ]; then
-        if bat_bin=$(mise which bat 2>/dev/null); then
-            "$bat_bin" cache --build
-        elif command -v bat >/dev/null 2>&1; then
-            bat cache --build
-        elif command -v batcat >/dev/null 2>&1; then
-            batcat cache --build
-        fi
+    theme="$HOME/.local/bin/theme"
+    [ -x "$theme" ] || return 0
+    if [ -f "$HOME/.local/state/theme/current/theme.name" ]; then
+        "$theme" refresh
+    else
+        "$theme" set "$("$theme" default dark)"
     fi
 }
 
 main
 '''
-
-[dotfiles."atuin/themes"]
-mode = "symlink-each"
-variants = [{ default = true, target = "{{ xdg_config_home }}/atuin/themes" }]
-
-[dotfiles."btop/themes"]
-mode = "symlink-each"
-variants = [{ profile = "repo-shell", target = "{{ xdg_config_home }}/btop/themes" }]

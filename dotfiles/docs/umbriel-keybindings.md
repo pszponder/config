@@ -23,7 +23,7 @@ To stack two side-by-side windows, focus the right window and press **Mod+Ctrl+H
 
 ## Appearance
 
-Press Mod+Alt+T to toggle Noctalia between Catppuccin Mocha and Latte.
+Press Mod+Alt+T to switch between light and dark variants of the active theme. Unpaired themes switch to the default for the opposite mode. The shortcut runs `theme toggle`, which recolours the apps and Noctalia and applies the theme's wallpaper if it has one. See [colour themes](theming.md).
 
 ## Apps and workspaces
 

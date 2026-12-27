@@ -29,8 +29,8 @@ check-dots:
         local -a files=(
             setup.sh scripts/*.sh
             dotfiles/*.sh dotfiles/scripts/bootstrap-*.sh dotfiles/tests/*.sh
-            dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh}
-            dotfiles/dots/{shell/*.sh,shell/aliases*,claude/*.sh,noctalia/*.sh}
+            dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh,omarchy/hooks/*/*,theme/bin/*,theme/lib/*.sh}
+            dotfiles/dots/{shell/*.sh,shell/aliases*,claude/*.sh}
         )
         shfmt -ln bash -d "${files[@]}"
         shellcheck -s bash -S warning "${files[@]}"
@@ -49,6 +49,10 @@ test-profiles:
 test-shells:
     bash dotfiles/tests/shells.sh
 
+# Switch themes in a temporary home with app reloads recorded, not sent
+test-theme:
+    bash dotfiles/tests/theme.sh
+
 # Exercise user commands without updating the machine or generating keys
 test-scripts:
     bash dotfiles/tests/scripts.sh
@@ -58,7 +62,7 @@ test-containers:
     bash dotfiles/tests/containers.sh
 
 # Require every automated suite, including container coverage
-test-all: check test-profiles test-shells test-scripts test-containers
+test-all: check test-profiles test-shells test-theme test-scripts test-containers
 
 # Inspect installed links and dependencies without applying changes
 smoke:

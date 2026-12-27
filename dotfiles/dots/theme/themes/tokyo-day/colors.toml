@@ -1,0 +1,33 @@
+# Palette from https://github.com/bjarneo/omarchy-tokyo-night-day-v2-theme/blob/9d203bb8c7092f0fb152a18900d8a745b05bd08c/colors.toml
+
+mode = "light"
+accent = "#2e7de9"
+active_selection_background = "#b9bfd6"
+muted = "#9ea4b7"
+
+background = "#e1e2e7"
+dark_background = "#d4d4d9"
+darker_background = "#c6c7cb"
+lighter_background = "#d0d2db"
+
+foreground = "#34446b"
+dark_foreground = "#777f97"
+secondary_foreground = "#4c5671"
+light_foreground = "#505d7f"
+bright_foreground = "#26324e"
+
+red = "#f32a64"
+yellow = "#8c6c3e"
+orange = "#b15c00"
+green = "#587539"
+cyan = "#007197"
+blue = "#2e7de9"
+magenta = "#9854f1"
+brown = "#814c36"
+
+bright_red = "#d02f66"
+bright_yellow = "#7b6447"
+bright_green = "#516c42"
+bright_cyan = "#0a688f"
+bright_blue = "#2f72d1"
+bright_magenta = "#8551d8"

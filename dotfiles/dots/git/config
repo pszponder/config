@@ -75,16 +75,16 @@
     conflictStyle = zdiff3
     autoStash = true # auto stash before merge
 
-[include]
-    path = ../delta/themes/catppuccin.gitconfig
-
 [delta]
-    features = catppuccin-mocha
-    dark = true
     hyperlinks = true # enable hyperlinks
     line-numbers = true # show line numbers
     side-by-side = true # show diffs side-by-side
     navigate = true # allow navigating between hunks
+
+# Delta's colours follow the current theme. `theme set` writes this file; git
+# skips the include until it exists.
+[include]
+    path = ~/.local/state/theme/current/theme/delta.gitconfig
 
 [push]
     default = current # 'simple' or 'current' for current branch only

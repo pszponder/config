@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Sync the generated theme to every Obsidian vault.
+# Usage: theme-set-obsidian [--activate]
+# Adapted from Omarchy's omarchy-theme-set-obsidian (MIT, see ../LICENSE-omarchy).
+# --activate also selects the theme in each vault's appearance settings.
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+set -uo pipefail
+
+OBSIDIAN_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/obsidian/obsidian.json"
+THEME_FOLDER_NAME=Dotfiles
+
+activate=0
+case ${1:-} in
+--activate) activate=1 ;;
+"") ;;
+*)
+	echo "Usage: theme-set-obsidian [--activate]" >&2
+	exit 1
+	;;
+esac
+
+[[ -f $CURRENT_THEME_PATH/obsidian.css ]] || exit 0
+if [[ ! -f $OBSIDIAN_CONFIG ]]; then
+	if ((activate == 1)); then
+		echo "Open Obsidian and add a vault before activating its theme." >&2
+		exit 1
+	fi
+	exit 0
+fi
+
+jq -r '.vaults | values[].path' "$OBSIDIAN_CONFIG" 2>/dev/null | while IFS= read -r vault_path; do
+	[[ -d $vault_path/.obsidian ]] || continue
+
+	theme_dir="$vault_path/.obsidian/themes/$THEME_FOLDER_NAME"
+	mkdir -p "$theme_dir"
+
+	[[ -f $theme_dir/manifest.json ]] || cat >"$theme_dir/manifest.json" <<EOF
+{
+  "name": "$THEME_FOLDER_NAME",
+  "version": "1.0.0",
+  "minAppVersion": "0.16.0",
+  "description": "Follows the colours of the dotfiles theme command",
+  "author": "dotfiles"
+}
+EOF
+	cp "$CURRENT_THEME_PATH/obsidian.css" "$theme_dir/theme.css"
+
+	if ((activate == 1)); then
+		appearance="$vault_path/.obsidian/appearance.json"
+		[[ -s $appearance ]] || printf '{}\n' >"$appearance"
+		tmp=$(mktemp)
+		if jq --arg theme "$THEME_FOLDER_NAME" '.cssTheme = $theme' "$appearance" >"$tmp"; then
+			mv "$tmp" "$appearance"
+		else
+			rm -f "$tmp"
+		fi
+	fi
+done

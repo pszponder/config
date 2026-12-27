@@ -24,13 +24,16 @@ env = [
 {% elif os() == "linux" %}
   "linux",
 {% endif %}
-{% if profile != "omarchy" %}
-  "repo-shell",
+{% if profile == "workstation" or profile == "noctalia" or profile == "omarchy" %}
+  "workstation",
 {% endif %}
 {% if profile == "workstation" or profile == "noctalia" %}
-  "workstation",
+  "default-apps",
 {% endif %}
 {% if profile == "noctalia" %}
   "noctalia",
+{% endif %}
+{% if profile == "omarchy" %}
+  "omarchy",
 {% endif %}
 ]

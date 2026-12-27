@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Print the default dark or light theme from config.toml.
+# The user's ~/.config/theme/config.toml takes precedence over the bundled one.
+# Usage: theme-default [dark|light]
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+main() {
+	local mode=${1:-dark} file key value
+	if [[ $mode != dark && $mode != light ]]; then
+		echo "Usage: theme default [dark|light]" >&2
+		exit 1
+	fi
+
+	for file in "$THEME_CONFIG_PATH/config.toml" "$DOTFILES_THEME_PATH/config.toml"; do
+		[[ -f $file ]] || continue
+		while IFS='=' read -r key value; do
+			key=${key//[[:space:]]/}
+			[[ $key == "$mode" ]] || continue
+			value=${value#*[\"\']}
+			value=${value%%[\"\']*}
+			if [[ -n $value ]]; then
+				echo "$value"
+				return
+			fi
+		done <"$file"
+	done
+
+	echo "No default $mode theme in config.toml" >&2
+	exit 1
+}
+
+main "$@"

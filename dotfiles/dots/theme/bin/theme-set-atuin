@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Point Atuin at the current theme. atuin/config.toml selects the "dotfiles"
+# theme, which Atuin reads from this link at each start.
+# Usage: theme-set-atuin
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+source_path="$CURRENT_THEME_PATH/atuin.toml"
+[[ -f $source_path ]] || exit 0
+
+themes_dir="${XDG_CONFIG_HOME:-$HOME/.config}/atuin/themes"
+mkdir -p "$themes_dir"
+ln -nsf "$source_path" "$themes_dir/dotfiles.toml"

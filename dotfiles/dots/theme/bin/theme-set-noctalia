@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Apply the current theme's palette, light or dark mode and background to Noctalia.
+# Usage: theme-set-noctalia
+# Skips machines where Noctalia is not running. Every change makes Noctalia
+# reload and run its hooks, so each value is only set when it differs.
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+set -uo pipefail
+
+NOCTALIA_CONFIG_PATH=${NOCTALIA_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/noctalia}
+GENERATED_PALETTE_NAME=Dotfiles
+
+noctalia_msg() {
+	local reply
+	reply=$(noctalia msg "$@" 2>/dev/null) || return 1
+	[[ $reply != error:* ]] || return 1
+	printf '%s' "$reply"
+}
+
+# A theme can name a Noctalia palette in noctalia-palette, for example
+# "builtin Catppuccin". Otherwise Noctalia gets the palette rendered from
+# colors.toml. Installed themes may only name builtin or community palettes.
+palette_choice() {
+	local source="" name=""
+	if [[ -f $CURRENT_THEME_PATH/noctalia-palette ]]; then
+		read -r source name <"$CURRENT_THEME_PATH/noctalia-palette"
+		if [[ $source =~ ^(builtin|community)$ && $name =~ ^[^[:cntrl:]]+$ ]]; then
+			printf '%s %s' "$source" "$name"
+			return
+		fi
+		echo "Ignoring noctalia-palette: expected 'builtin <name>' or 'community <name>'" >&2
+	fi
+	printf 'custom %s' "$GENERATED_PALETTE_NAME"
+}
+
+set_palette() {
+	local choice current changed=false
+	local source=$CURRENT_THEME_PATH/noctalia.json
+	local target=$NOCTALIA_CONFIG_PATH/palettes/$GENERATED_PALETTE_NAME.json
+
+	choice=$(palette_choice)
+	if [[ $choice == "custom $GENERATED_PALETTE_NAME" ]]; then
+		[[ -f $source ]] || return 0
+		if ! cmp -s "$source" "$target"; then
+			mkdir -p "${target%/*}"
+			cp "$source" "$target.tmp" && mv "$target.tmp" "$target" || return 1
+			changed=true
+		fi
+	fi
+
+	current=$(noctalia_msg color-scheme-get)
+	# Setting the palette again makes Noctalia read a rewritten file.
+	if [[ $changed == true || $current != "$choice" ]]; then
+		# shellcheck disable=SC2086 # Noctalia joins the name's words itself.
+		noctalia_msg color-scheme-set $choice >/dev/null
+	fi
+}
+
+set_mode() {
+	local mode current
+	mode=$(theme-color mode)
+	current=$(noctalia_msg theme-mode-get)
+	if [[ $current != "$mode" ]]; then
+		noctalia_msg theme-mode-set "$mode" >/dev/null
+	fi
+}
+
+set_background() {
+	local staged background current
+	staged=$(readlink "$CURRENT_BACKGROUND_LINK" 2>/dev/null) || return 0
+	[[ -f $staged ]] || return 0
+	background=$(background_source "$staged" "$THEME_FOLDER")
+	current=$(noctalia_msg wallpaper-get)
+	if [[ $current != "$background" ]]; then
+		noctalia_msg wallpaper-set "$background" >/dev/null
+	fi
+}
+
+main() {
+	local status=0
+	command -v noctalia >/dev/null 2>&1 || return 0
+	[[ $(noctalia_msg theme-mode-get) =~ ^(dark|light)$ ]] || return 0
+	THEME_FOLDER=$(theme-current --folder 2>/dev/null) || THEME_FOLDER=""
+
+	set_palette || status=1
+	set_mode || status=1
+	set_background || status=1
+	return "$status"
+}
+
+main "$@"
