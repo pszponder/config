@@ -104,6 +104,8 @@ Use these shortcuts with a trusted mise configuration.
 
 ### Sync another machine
 
+On Omarchy, **Update → Omarchy** runs the [post-update hook](../dots/omarchy/hooks/post-update.d/50-dotfiles) after system updates. It pulls the checkout's configured upstream with `git pull --ff-only`, applies dotfiles with `mise dot apply --yes`, and upgrades mise tools with `mise up`. If the pull fails, the hook stops before running mise. If you already bootstrapped the Omarchy profile, run `mise dot apply` once from the updated checkout to install the hook.
+
 After pushing changes, run these commands from `dotfiles/` on the other machine. Symlinked files change as soon as Git updates the checkout.
 
 ```sh

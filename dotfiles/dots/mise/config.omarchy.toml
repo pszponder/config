@@ -1,5 +1,5 @@
-# Omarchy desktop layer. Omarchy runs these hooks after its own theme switches,
-# so a theme chosen in Omarchy's menu also reaches the dotfiles' apps.
+# Omarchy desktop layer. Sync dotfiles and mise tools after system updates,
+# and apply Omarchy's theme switches to the dotfiles' apps.
 [dotfiles]
 "omarchy/hooks" = { mode = "symlink-each", variants = [
   { default = true, target = "{{ xdg_config_home }}/omarchy/hooks" },

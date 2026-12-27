@@ -154,6 +154,7 @@ prune_profile_links() {
 	if [[ $profile != omarchy ]]; then
 		links+=(
 			"$config/omarchy/hooks/theme-set.d/50-dotfiles" omarchy/hooks/theme-set.d/50-dotfiles
+			"$config/omarchy/hooks/post-update.d/50-dotfiles" omarchy/hooks/post-update.d/50-dotfiles
 		)
 	fi
 	# Omarchy keeps its own default-app lists and launchers.

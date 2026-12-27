@@ -102,6 +102,7 @@ test_omarchy() {
 	done
 	[[ ! -e $config/environment.d && ! -e $home/.local/bin/browser && ! -e $home/.local/bin/terminal ]]
 	[[ $config/omarchy/hooks/theme-set.d/50-dotfiles -ef dots/omarchy/hooks/theme-set.d/50-dotfiles ]]
+	[[ $config/omarchy/hooks/post-update.d/50-dotfiles -ef dots/omarchy/hooks/post-update.d/50-dotfiles ]]
 	[[ $config/opencode/cli.json -ef dots/opencode/cli.json ]]
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
 	# A later run follows the saved marker without asking again.
@@ -116,6 +117,7 @@ test_omarchy() {
 	run_profile ./bootstrap.sh --role server --only dotfiles </dev/null
 	[[ -f $config/dotfiles/server && ! -e $config/Code/User/keybindings.json ]]
 	[[ ! -e $config/omarchy/hooks/theme-set.d/50-dotfiles ]]
+	[[ ! -e $config/omarchy/hooks/post-update.d/50-dotfiles ]]
 	grep -qx stock "$config/mimeapps.list"
 }
 
