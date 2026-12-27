@@ -47,6 +47,16 @@ test_conflicts() {
 	config=$home/.config
 	mkdir -p "$config/mise"
 	echo "# local settings" >"$config/mise/config.toml"
+	# A failed first apply should restore files that have no replacement.
+	mkdir "$tmp/failing-bin"
+	printf '%s\n' '#!/bin/sh' 'exit 42' >"$tmp/failing-bin/mise"
+	chmod +x "$tmp/failing-bin/mise"
+	if PATH="$tmp/failing-bin:$PATH" run_profile ./bootstrap.sh --only dotfiles <<<y; then
+		exit 1
+	else
+		[[ $? == 42 ]]
+	fi
+	grep -qx "# local settings" "$config/mise/config.toml"
 	# Even with backup consent, an old mise must fail before moving local files.
 	mkdir "$tmp/old-bin"
 	printf '%s\n' '#!/bin/sh' 'main() { echo "mise bootstrap --force-dotfiles"; }' 'main "$@"' >"$tmp/old-bin/mise"
@@ -60,7 +70,16 @@ test_conflicts() {
 		exit 1
 	fi
 	grep -qx "# local settings" "$config/mise/config.toml"
-	run_profile ./bootstrap.sh --role server --only dotfiles <<<y
+	echo stock >"$home/.bashrc"
+	if run_profile ./bootstrap.sh --role server --only dotfiles <<<$'y\nn'; then exit 1; fi
+	grep -qx "# local settings" "$config/mise/config.toml"
+	grep -qx stock "$home/.bashrc"
+	run_profile ./bootstrap.sh --role server --only dotfiles <<<$'y\ny'
+	touch "$config/dotfiles/noctalia"
+	run_profile mise config ls
+	if grep -q config.noctalia.toml "$tmp/log"; then exit 1; fi
+	run_profile bash tests/smoke.sh || true
+	grep -q 'Checking installed profile: server' "$tmp/log"
 	run_profile ./bootstrap.sh --only dotfiles </dev/null
 	[[ $config/mise/config.toml -ef dots/mise/config.toml ]]
 	backups=("$config"/mise.backup.*/config.toml)

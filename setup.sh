@@ -5,9 +5,10 @@ set -euo pipefail
 
 main() {
 	cd "$(dirname "$0")"
-	case "$*" in
+	case "${1:-}" in
 	install)
-		exec bash nixconfig/install.sh
+		shift
+		exec bash nixconfig/install.sh "$@"
 		;;
 	dots)
 		if ((EUID == 0)) || mountpoint -q /iso; then
@@ -15,7 +16,8 @@ main() {
 			exit 1
 		fi
 		cd dotfiles
-		exec ./bootstrap.sh
+		shift
+		exec ./bootstrap.sh "$@"
 		;;
 	*)
 		echo "Usage: sudo bash setup.sh install (minimal NixOS USB) or bash setup.sh dots (first boot)" >&2

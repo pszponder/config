@@ -9,19 +9,7 @@ The [bootstrap guide](machine-configuration.md#git-and-ssh) covers the existing 
 
 ## 1. Create and register account keys
 
-Follow the [key generation procedure](ssh-setup.md#2-generate-a-key-pair) for each account. Create the directories first. **Skip any key that already exists.**
-
-```sh
-mkdir -p ~/.ssh/github/pszponder ~/.ssh/github/work-account ~/.ssh/bitbucket/work-account
-chmod 700 ~/.ssh ~/.ssh/github ~/.ssh/bitbucket \
-    ~/.ssh/github/pszponder ~/.ssh/github/work-account ~/.ssh/bitbucket/work-account
-
-ssh-keygen -t ed25519 -f ~/.ssh/github/pszponder/personal -C "personal-github from laptop"
-ssh-keygen -t ed25519 -f ~/.ssh/github/work-account/work -C "work-github from laptop"
-ssh-keygen -t ed25519 -f ~/.ssh/bitbucket/work-account/work -C "work-bitbucket from laptop"
-```
-
-Use a passphrase for each key and choose filenames that do not overwrite existing keys. Replace `pszponder` and `work-account` throughout this guide with your account names or chosen local directory labels.
+Use the [key generation procedure](ssh-setup.md#2-generate-a-key-pair) for each account. Use the paths in the table below without the final `.pub` for the private keys. Replace `pszponder` and `work-account` with your directory names throughout this guide. Skip existing keys.
 
 Display each `.pub` file and register it in the corresponding account's **SSH authentication key** settings, following the provider's instructions:
 

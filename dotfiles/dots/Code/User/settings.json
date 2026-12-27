@@ -279,15 +279,10 @@
   "editor.insertSpaces": true, // Default to tabs
   "editor.tabSize": 4, // Default to 4 spaces
   "editor.detectIndentation": true, // Auto detect indentation
-  "[javascript]": {},
   "js/ts.updateImportsOnFileMove.enabled": "always",
-  "[typescriptreact]": {},
-  "[typescript]": {},
   "[css]": {
     "editor.suggest.insertMode": "replace"
   },
-  "[json]": {},
-  "[csharp]": {},
   "[python]": {
     "editor.tabSize": 4,
     "editor.insertSpaces": true,
@@ -451,7 +446,6 @@
     "#_("
   ],
   "cSpell.userWords": [],
-  "[jsonc]": {},
   "githubPullRequests.createOnPublishBranch": "never",
   "redhat.telemetry.enabled": true,
   "mermaid.vscode.aiExportName": false,

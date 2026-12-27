@@ -142,8 +142,8 @@ Preview a role change without installing packages. Substitute the [flags for you
 
 Preview can prompt to install mise. It reports CLI conflicts and obsolete links but skips shell and mise backups.
 
-On apply, bootstrap checks marker paths and mise compatibility before offering backups. It links mise first, applies the selected layers and prunes retired links on explicit profile changes.
+On apply, bootstrap checks marker paths and mise compatibility before offering backups. It collects all backup approvals before moving any files. It then links mise, applies the selected layers and prunes retired links on explicit profile changes.
 
-If interrupted, check `mise dot status` and the printed backup directories. Links may have changed even if the previous marker remains. Compare the originals before restoring files, then repeat the preview.
+On failure, bootstrap restores backups where the original path remains vacant and leaves other backups for manual review. If interrupted, check `mise dot status` and the printed backup directories. Links may have changed even if the previous marker remains. Compare the originals before restoring files, then repeat the preview.
 
 For more options, see the [mise CLI reference](https://mise.jdx.dev/cli/).

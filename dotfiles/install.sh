@@ -6,6 +6,10 @@ set -euo pipefail
 # Clone the dotfiles repository into the standard checkout directory.
 # $1 Path to the new checkout.
 clone_dotfiles() {
+	if ((EUID == 0)); then
+		echo "Run dotfile setup as your regular user." >&2
+		return 1
+	fi
 	local checkout=$1
 
 	mkdir -p -- "$(dirname -- "$checkout")"

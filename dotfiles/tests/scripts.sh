@@ -6,20 +6,21 @@ set -Eeuo pipefail
 # Check argument boundaries and both answers to the activation prompt.
 test_updates() {
 	# Use a private OS marker to cover both branches on any Linux host.
-	sed "s|/etc/NIXOS|$tmp/NIXOS|" dots/bin/update >"$tmp/update"
-	bash "$tmp/update" --only 'one item'
+	mkdir -p "$tmp/dotfiles/dots/bin"
+	sed "s|/etc/NIXOS|$tmp/NIXOS|" dots/bin/update >"$tmp/dotfiles/dots/bin/update"
+	bash "$tmp/dotfiles/dots/bin/update" --only 'one item'
 	[[ $(<"$LOG") == 'topgrade <--only> <one item>' ]]
 	: >"$tmp/NIXOS"
-	mkdir -p "$HOME/repos/github/pszponder/config/nixconfig"
-	: >"$HOME/repos/github/pszponder/config/nixconfig/flake.nix"
+	mkdir -p "$tmp/nixconfig"
+	: >"$tmp/nixconfig/flake.nix"
 	: >"$LOG"
-	if bash "$tmp/update" unexpected 2>"$tmp/error"; then exit 1; fi
+	if bash "$tmp/dotfiles/dots/bin/update" unexpected 2>"$tmp/error"; then exit 1; fi
 	grep -q "Usage on NixOS" "$tmp/error"
 	[[ ! -s $LOG ]]
-	bash "$tmp/update" <<<n 2>"$tmp/prompt"
+	bash "$tmp/dotfiles/dots/bin/update" <<<n 2>"$tmp/prompt"
 	[[ $(<"$LOG") == 'just <update>' ]]
 	: >"$LOG"
-	bash "$tmp/update" <<<yes 2>"$tmp/prompt"
+	bash "$tmp/dotfiles/dots/bin/update" <<<yes 2>"$tmp/prompt"
 	grep -q "Build and activate" "$tmp/prompt"
 	[[ $(<"$LOG") == $'just <update>\njust <--yes> <switch> <fixture>' ]]
 }
@@ -36,6 +37,17 @@ test_helpers() {
 	grep -q "Refusing to overwrite" "$tmp/error"
 	[[ -L $HOME/.ssh/default.pub && ! -s $LOG ]]
 	[[ $(<"$HOME/.ssh/github/pszponder/personal") == original ]]
+	# Exercise the real key writer with a mock generator and no controlling TTY.
+	mkdir -p "$tmp/fixture/bin" "$tmp/fixture/lib"
+	cp dots/bin/sshkeygen "$tmp/fixture/bin/"
+	cp dots/lib/logging.sh "$tmp/fixture/lib/"
+	sed 's|</dev/tty|</dev/null|' dots/lib/ssh-keys.sh >"$tmp/fixture/lib/ssh-keys.sh"
+	bash "$tmp/fixture/bin/sshkeygen" -d "$HOME/.ssh" -n fresh -c "test key" -A -q
+	[[ $(<"$LOG") == "ssh-keygen <-t> <ed25519> <-f> <$HOME/.ssh/fresh> <-C> <test key>" ]]
+	[[ $(stat -c %a "$HOME/.ssh") == 700 ]]
+	[[ $(stat -c %a "$HOME/.ssh/fresh") == 600 ]]
+	[[ $(stat -c %a "$HOME/.ssh/fresh.pub") == 644 ]]
+	: >"$LOG"
 	dots/bin/files 'directory with spaces'
 	[[ $(<"$LOG") == 'luciole <directory with spaces>' ]]
 }
@@ -48,7 +60,7 @@ main() {
 	trap 'echo "Failed at line $LINENO" >&2' ERR
 	export HOME=$tmp LOG=$tmp/log
 	mkdir "$tmp/bin"
-	for tool in bash chmod dirname flock grep ln mkdir readlink rm sed; do
+	for tool in bash chmod dirname flock grep ln mkdir readlink rm sed stat cp; do
 		ln -s "$(command -v "$tool")" "$tmp/bin/$tool"
 	done
 	cat >"$tmp/record" <<'STUB'
@@ -58,6 +70,10 @@ main() {
 	printf '%s' "${0##*/}" >>"$LOG"
 	printf ' <%s>' "$@" >>"$LOG"
 	echo >>"$LOG"
+	if [[ ${0##*/} == ssh-keygen ]]; then
+		: >"$4"
+		: >"$4.pub"
+	fi
 }
 main "$@"
 STUB

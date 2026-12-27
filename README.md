@@ -14,13 +14,19 @@ This repository manages Piotr’s Linux dotfiles with mise and NixOS systems wit
 
 ## Get the repository
 
-The scripts expect this checkout path. If the installer already created it, skip the clone.
+Use the standard checkout path for automatic Git identity selection. If the installer already created it, skip the clone.
 
 ```sh
 git clone https://github.com/pszponder/config.git ~/repos/github/pszponder/config
 ```
 
-After workstation setup, open a new shell and list the available commands.
+From the checkout root, preview a [dotfile profile](dotfiles/README.md#choose-a-profile) after reviewing and trusting the mise configuration.
+
+```sh
+bash setup.sh dots --role workstation --desktop omarchy --dry-run
+```
+
+Workstation setup installs Just. Open a new shell to list the available commands.
 
 ```sh
 cd ~/repos/github/pszponder/config

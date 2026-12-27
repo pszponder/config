@@ -59,9 +59,9 @@ backup_shell_config() {
 	backup_conflicts "shell config" "$HOME/.shell-config.backup.XXXXXX" "${conflicts[@]}"
 }
 
-# Move the supplied paths together only after the user approves the list.
+# Queue the supplied paths after the user approves this group.
 backup_conflicts() {
-	local description=$1 backup_template=$2 backup_dir answer
+	local description=$1 backup_template=$2 path answer
 	shift 2
 	if [[ $# -eq 0 ]]; then
 		return 0
@@ -75,9 +75,38 @@ backup_conflicts() {
 		return 1
 	fi
 
-	backup_dir=$(mktemp -d "$backup_template")
-	printf 'Backing up %s to %s\n' "$description" "$backup_dir" >&2
-	mv -- "$@" "$backup_dir/"
+	for path in "$@"; do
+		originals+=("$path")
+		destinations+=("$backup_template")
+	done
+}
+
+# Wait for every approval before moving any files.
+apply_backups() {
+	local i path template="" directory
+	for i in "${!originals[@]}"; do
+		path=${originals[i]}
+		if [[ $template != "${destinations[i]}" ]]; then
+			template=${destinations[i]}
+			directory=$(mktemp -d "$template")
+		fi
+		destinations[i]=$directory/${path##*/}
+		printf 'Backing up %s to %s\n' "$path" "$directory" >&2
+		mv -- "$path" "$directory/"
+		moved=$((i + 1))
+	done
+}
+
+restore_backups() {
+	local i path
+	for ((i = moved - 1; i >= 0; i--)); do
+		path=${originals[i]}
+		if [[ ! -e $path && ! -L $path ]]; then
+			mv -- "${destinations[i]}" "$path" || true
+		else
+			echo "Review preserved backup: ${destinations[i]}" >&2
+		fi
+	done
 }
 
 # Back up an edited CLI config before its profile-specific template replaces
@@ -175,7 +204,8 @@ parse_options() {
 				preview=true
 			fi
 			if [[ $arg == --help || $arg == -h ]]; then
-				echo "Dotfile options: --role server|workstation [--desktop none|noctalia|omarchy]"
+				echo "Usage: ./bootstrap.sh [--role server|workstation [--desktop none|noctalia|omarchy]] [--dry-run] [mise bootstrap options]"
+				exit 0
 			fi
 			args+=("$arg")
 			;;
@@ -242,36 +272,28 @@ prepare_mise() {
 	fi
 }
 
-# Use the explicit selection first, then follow the marker order in miserc.toml.
-resolve_shell_profile() {
-	# Only Omarchy owns its own Bash and btop files. Match miserc.toml
-	# precedence even when previewing a transition away from Omarchy.
-	shell_profile=${DOTFILES_PROFILE:-}
-	if [[ -z $shell_profile ]]; then
-		for arg in "${profiles[@]}"; do
-			if [[ -e $profile_dir/$arg ]]; then
-				shell_profile=$arg
-				break
-			fi
-		done
-	fi
-}
-
 # Resolve the requested profile and persist its marker only after a successful apply.
 main() {
 	local repo_dir mise_bin shell_profile arg preview=false
 	repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
-	local -a profiles=(server workstation omarchy noctalia)
 	local profile="" profile_dir
 	local -a args=()
 	profile_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}/dotfiles
 
 	parse_options "$@"
+	if ((EUID == 0)); then
+		echo "Run bootstrap as your regular user." >&2
+		return 1
+	fi
 	set -- "${args[@]}"
+	local -a profiles=()
+	# shellcheck source=/dev/null
+	source "$repo_dir/scripts/profile.sh"
+	originals=() destinations=() moved=0
 	validate_markers
 	prepare_mise
-	resolve_shell_profile
+	shell_profile=$(resolve_profile "${profile_dir%/*}")
 
 	backup_cli_config "$repo_dir" "$mise_bin" "$preview" atuin/config.toml
 	if [[ $shell_profile != omarchy ]]; then
@@ -288,9 +310,12 @@ main() {
 	fi
 
 	backup_shell_config "$repo_dir/dots" "$shell_profile"
+	trap restore_backups EXIT
+	apply_backups
 	DOTFILES_PROFILE=server MISE_CONFIG_DIR="$repo_dir/dots/mise" "$mise_bin" -C "$repo_dir" dot apply "${profile_dir%/*}/mise"
+	"$mise_bin" -C "$repo_dir" bootstrap "$@"
+	trap - EXIT
 	if [[ -n $profile ]]; then
-		"$mise_bin" -C "$repo_dir" bootstrap "$@"
 		prune_profile_links "$repo_dir/dots" "$profile" false
 		mkdir -p "$profile_dir"
 		touch "$profile_dir/$profile"
@@ -299,9 +324,7 @@ main() {
 				rm -f -- "$profile_dir/$arg"
 			fi
 		done
-		return
 	fi
-	exec "$mise_bin" -C "$repo_dir" bootstrap "$@"
 }
 
 main "$@"

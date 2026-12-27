@@ -20,24 +20,9 @@ main() {
 	config=${XDG_CONFIG_HOME:-$HOME/.config}
 	failures=0
 
-	# Follow miserc.toml precedence without invoking mise or trusting project files.
-	profile=${DOTFILES_PROFILE:-}
-	if [[ -z $profile ]]; then
-		for marker in server workstation omarchy noctalia; do
-			if [[ -e $config/dotfiles/$marker ]]; then
-				profile=$marker
-				break
-			fi
-		done
-	fi
-	if [[ -z $profile ]]; then
-		profile=server
-		if [[ -e /etc/dotfiles/noctalia ]]; then
-			profile=noctalia
-		elif [[ -e /etc/dotfiles/workstation ]]; then
-			profile=workstation
-		fi
-	fi
+	# shellcheck source=/dev/null
+	source "$dots/../scripts/profile.sh"
+	profile=$(resolve_profile "$config")
 	echo "Checking installed profile: $profile"
 	for tool in mise git ssh-keygen flock; do
 		command -v "$tool" >/dev/null || missing "$tool is absent from PATH"
