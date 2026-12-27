@@ -21,6 +21,8 @@ flowchart TD
     H --> T["hosts/tpx1/default.nix"]
     K --> G["Noctalia Shell, Greeter, Umbriel and Luciole"]
     T --> G
+    T --> D["Podman, printing and virtual machines"]
+    K --> D
     T --> C["Kanata and fingerprint support"]
     K --> W["profiles/workstation.nix"]
     T --> W
@@ -83,7 +85,7 @@ Add `../../modules/firmware.nix` to the host’s existing `imports` list. To sha
 
 ### Change a desktop
 
-Follow [GNOME’s entry point](../modules/gnome/default.nix) for a desktop with several settings files or [COSMIC](../modules/cosmic.nix) for a small module. Keep the login manager and desktop session together. Replace the old desktop import in the host file and check that only the intended login manager is enabled. Verify login and screen locking after reboot.
+Use [Noctalia](../modules/noctalia/default.nix) as a desktop module example. Keep the login manager and desktop session together. Replace the old desktop import in the host file and check that only the intended login manager is enabled. Verify login and screen locking after reboot.
 
 ### Add a host
 
@@ -93,11 +95,11 @@ Follow [Add a host](adding-a-host.md) to create a template, generate hardware fi
 
 - **Disk and login.** The EFI partition is unencrypted. LUKS2 protects root, including home directories and the Nix store, while the disk is locked. With automatic login enabled, anyone who unlocks the disk can enter Piotr’s desktop. See [passwords and automatic login](first-boot.md#changing-passwords-or-disabling-automatic-login) for independent password changes and the host override.
 - **Credentials.** Keep passwords and private keys out of Nix expressions and repository assets. Referenced files can end up in the Nix store, where local users can read them. The VM passphrase in the disk test is disposable.
-- **Binary caches.** [base.nix](../modules/base.nix) adds Numtide’s cache and its public signing key for prebuilt tools. Review changes to the cache URL and trusted keys together. Verify a replacement key independently before trusting it.
+- **Binary caches.** [base.nix](../modules/base.nix) defines the Numtide and Noctalia caches and public signing keys used by the installer and workstations for prebuilt tools. Review changes to the cache URL and trusted keys together. Verify a replacement key independently before trusting it.
 - **Services.** Both profiles require password-protected sudo. Servers allow key-only SSH for Piotr on TCP port 22. Workstations default to SSH disabled and no globally opened firewall ports. Checks cover the selected SSH policy, local printing and rootless Podman. Review the intended exposure before changing these defaults. Keep the [printer certificate renewal instructions](../modules/printing/maintenance.md#renew-the-printer-certificate) with the operational checks.
 
 ## Maintaining desktop overrides
 
 - [Encrypted login](../modules/encrypted-login.nix) controls the first login. [The Noctalia greeter](../modules/noctalia/greeter.nix) adapts greetd's initial session handling. When updating greetd, verify the first session after disk unlock and a fresh interactive login after logout before retiring the patch.
 - [Desktop packages](../modules/desktop-packages.nix) owns application packaging. Keep user preferences in the workstation mise layer and browser policy in [the Firefox module](../modules/browsers/firefox.nix).
-- GNOME reads the two Catppuccin images from `nixconfig/assets` inside the flake. Noctalia uses the portable copies under `dotfiles/dots/wallpapers`. Keep both sets identical so a standalone dotfiles checkout and the Nix flake can each resolve their own files.
+- Noctalia uses the wallpapers under `dotfiles/dots/wallpapers`.

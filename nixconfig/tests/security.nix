@@ -66,6 +66,9 @@ let
           && firewall.allowedTCPPortRanges == [ ]
           && firewall.allowedUDPPortRanges == [ ];
         administrator = user.isNormalUser && builtins.elem "wheel" user.extraGroups;
+        noPermanentLibvirt =
+          !(builtins.elem "libvirtd" user.extraGroups)
+          && !(builtins.elem "piotr" (c.users.groups.libvirtd.members or [ ]));
         signedDeployments = c.nix.settings.require-sigs && c.nix.settings.trusted-users == [ "root" ];
         remoteAccess =
           if c.machine.remoteAccess then

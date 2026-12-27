@@ -4,6 +4,9 @@
   imports = [
     ../../profiles/workstation.nix
     ../../modules/noctalia
+    ../../modules/podman.nix
+    ../../modules/virtualisation.nix
+    ../../modules/printing
     ../../modules/kanata
     ../../modules/fingerprint.nix
   ];

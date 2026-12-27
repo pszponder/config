@@ -13,8 +13,6 @@ in
     ../modules/desktop-packages.nix
     ../modules/browsers
     ../modules/webapps
-    ../modules/printing
-    ../modules/virtualisation.nix
   ];
   environment.systemPackages = lib.mkIf (role == "workstation") (
     import ../modules/cli-tools.nix pkgs

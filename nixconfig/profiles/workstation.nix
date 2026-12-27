@@ -13,9 +13,6 @@
     ../modules/desktop-packages.nix
     ../modules/browsers
     ../modules/webapps
-    ../modules/podman.nix
-    ../modules/virtualisation.nix
-    ../modules/printing
   ];
 
   machine.role = "workstation";
