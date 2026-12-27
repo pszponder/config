@@ -12,11 +12,11 @@
 	hunk-header-file-style = bold
 	hunk-header-line-number-style = bold "{{ light_foreground }}"
 	hunk-header-style = file line-number syntax
-	line-numbers-left-style = "{{ dark_foreground }}"
+	line-numbers-left-style = "{{ secondary_foreground or dark_foreground }}"
 	line-numbers-minus-style = bold "{{ red }}"
 	line-numbers-plus-style = bold "{{ green }}"
-	line-numbers-right-style = "{{ dark_foreground }}"
-	line-numbers-zero-style = "{{ dark_foreground }}"
+	line-numbers-right-style = "{{ secondary_foreground or dark_foreground }}"
+	line-numbers-zero-style = "{{ secondary_foreground or dark_foreground }}"
 	minus-emph-style = bold syntax "{{ mix background red 35% }}"
 	minus-style = syntax "{{ mix background red 20% }}"
 	plus-emph-style = bold syntax "{{ mix background green 35% }}"

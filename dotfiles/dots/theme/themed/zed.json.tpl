@@ -30,8 +30,8 @@
         "ghost_element.hover": "{{ mix background foreground 10% }}",
         "ghost_element.selected": "{{ selection_background }}",
         "text": "{{ foreground }}",
-        "text.muted": "{{ mix foreground background 30% }}",
-        "text.placeholder": "{{ muted }}",
+        "text.muted": "{{ secondary_foreground or mix foreground background 30% }}",
+        "text.placeholder": "{{ secondary_foreground or muted }}",
         "text.accent": "{{ accent }}",
         "icon": "{{ foreground }}",
         "icon.muted": "{{ mix foreground background 30% }}",
@@ -41,7 +41,7 @@
         "editor.foreground": "{{ foreground }}",
         "editor.gutter.background": "{{ background }}",
         "editor.active_line.background": "{{ mix background foreground 6% }}",
-        "editor.line_number": "{{ muted }}",
+        "editor.line_number": "{{ secondary_foreground or muted }}",
         "editor.active_line_number": "{{ foreground }}",
         "editor.indent_guide": "{{ mix background foreground 10% }}",
         "editor.indent_guide_active": "{{ mix background foreground 25% }}",
@@ -56,7 +56,7 @@
         "terminal.ansi.magenta": "{{ magenta }}",
         "terminal.ansi.cyan": "{{ cyan }}",
         "terminal.ansi.white": "{{ foreground }}",
-        "terminal.ansi.bright_black": "{{ muted }}",
+        "terminal.ansi.bright_black": "{{ ansi_bright_black }}",
         "terminal.ansi.bright_red": "{{ bright_red }}",
         "terminal.ansi.bright_green": "{{ bright_green }}",
         "terminal.ansi.bright_yellow": "{{ bright_yellow }}",
@@ -77,13 +77,13 @@
           {
             "cursor": "{{ accent }}",
             "background": "{{ accent }}",
-            "selection": "{{ accent }}40"
+            "selection": "{{ active_selection_background or accent 40 }}"
           }
         ],
         "syntax": {
           "attribute": { "color": "{{ yellow }}" },
           "boolean": { "color": "{{ orange }}" },
-          "comment": { "color": "{{ muted }}", "font_style": "italic" },
+          "comment": { "color": "{{ secondary_foreground or muted }}", "font_style": "italic" },
           "constant": { "color": "{{ orange }}" },
           "function": { "color": "{{ blue }}" },
           "keyword": { "color": "{{ magenta }}" },

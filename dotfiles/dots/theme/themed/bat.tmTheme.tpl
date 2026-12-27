@@ -21,13 +21,13 @@
         <key>lineHighlight</key>
         <string>{{ lighter_background }}</string>
         <key>selection</key>
-        <string>{{ selection }}</string>
+        <string>{{ active_selection_background or selection }}</string>
         <key>invisibles</key>
         <string>{{ muted }}</string>
         <key>gutter</key>
         <string>{{ background }}</string>
         <key>gutterForeground</key>
-        <string>{{ dark_foreground }}</string>
+        <string>{{ secondary_foreground or dark_foreground }}</string>
         <key>findHighlight</key>
         <string>{{ mix background yellow 35% }}</string>
       </dict>
@@ -40,7 +40,7 @@
       <key>settings</key>
       <dict>
         <key>foreground</key>
-        <string>{{ dark_foreground }}</string>
+        <string>{{ secondary_foreground or dark_foreground }}</string>
         <key>fontStyle</key>
         <string>italic</string>
       </dict>

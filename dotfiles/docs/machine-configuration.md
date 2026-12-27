@@ -13,7 +13,7 @@ Open a new Bash, Zsh or Fish session to load vi bindings and available integrati
 
 ## Colors
 
-Run `theme toggle`, or press Super+Alt+T on Noctalia, to switch between Catppuccin Mocha and Latte. Run `theme menu`, or press Super+Shift+T, to pick any theme. The switch covers CLI tools, LazyVim, Ghostty, VS Code, GTK light or dark mode, browser toolbars, and Noctalia's palette and wallpaper. See [colour themes](theming.md) for other themes and the apps they cover.
+Run `theme toggle`, or press Super+Alt+T on Noctalia, to switch between light and dark variants of the active theme. Unpaired themes switch to the default for the opposite mode. Run `theme menu`, or press Super+Shift+T, to pick any theme. The switch covers CLI tools, LazyVim, Ghostty, VS Code, GTK light or dark mode, browser toolbars, and Noctalia's palette and wallpaper. See [colour themes](theming.md) for the available themes and the apps they cover.
 
 ## System updates
 

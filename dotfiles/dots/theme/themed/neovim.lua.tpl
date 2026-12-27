@@ -12,10 +12,10 @@ return {
         lighter_bg = "{{ lighter_background }}",
 
         fg = "{{ foreground }}",
-        dark_fg = "{{ dark_foreground }}",
+        dark_fg = "{{ secondary_foreground or dark_foreground }}",
         light_fg = "{{ light_foreground }}",
         bright_fg = "{{ bright_foreground }}",
-        muted = "{{ muted }}",
+        muted = "{{ secondary_foreground or muted }}",
 
         red = "{{ red }}",
         yellow = "{{ yellow }}",
@@ -37,10 +37,13 @@ return {
         cursor = "{{ bright_foreground }}",
         foreground = "{{ foreground }}",
         background = "{{ background }}",
-        selection = "{{ selection }}",
+        selection = "{{ active_selection_background or selection }}",
         selection_foreground = "{{ selection_foreground }}",
         selection_background = "{{ selection_background }}",
       },
+      on_colors = function(colors)
+        colors.border = "{{ muted }}"
+      end,
     },
   },
   {

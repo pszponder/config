@@ -49,7 +49,8 @@ main() {
 	skip_omarchy_setters
 	name=$(theme-current --folder)
 	# Setting the same theme again would move Omarchy to its next background.
-	[[ $(cat "$OMARCHY_THEME_NAME_PATH" 2>/dev/null) != "$name" ]] || return 0
+	[[ $(cat "$OMARCHY_THEME_NAME_PATH" 2>/dev/null ||
+		cat "$HOME/.config/omarchy/current/theme.name" 2>/dev/null) != "$name" ]] || return 0
 	offer_theme_to_omarchy "$name" || return 0
 
 	# The hook Omarchy runs afterwards sees this and leaves the apps alone.

@@ -123,7 +123,7 @@ body:not(.tasks) :is(.HyperMD-task-line, .task-list-item)[data-task="-"] {
 .cm-s-obsidian span.cm-keyword { color: {{ red }}; }
 .cm-s-obsidian span.cm-string { color: {{ green }}; }
 .cm-s-obsidian span.cm-number { color: {{ yellow }}; }
-.cm-s-obsidian span.cm-comment { color: {{ muted }}; }
+.cm-s-obsidian span.cm-comment { color: {{ secondary_foreground or muted }}; }
 .cm-s-obsidian span.cm-operator { color: {{ blue }}; }
 .cm-s-obsidian span.cm-def { color: {{ blue }}; }
 

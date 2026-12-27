@@ -6,7 +6,7 @@ One palette colours your CLI and desktop apps on every machine. The `theme` comm
 
 | Task | Command |
 | --- | --- |
-| Switch between Catppuccin Mocha and Latte | `theme toggle`, or Super+Alt+T on Noctalia |
+| Switch between light and dark | `theme toggle`, or Super+Alt+T on Noctalia |
 | Pick a theme from a list with a palette preview | `theme menu`, or Super+Shift+T on Noctalia |
 | Use the default theme for a mode unless the current one has it | `theme mode light` · `theme mode dark` |
 | Apply a theme | `theme set catppuccin-latte` or `theme set "Catppuccin Latte"` |
@@ -20,7 +20,7 @@ One palette colours your CLI and desktop apps on every machine. The `theme` comm
 
 `theme menu` uses fzf and starts on the current theme. Enter applies the highlighted theme and Esc closes the list. Without fzf it shows a numbered list. From a desktop shortcut it opens in a terminal through `xdg-terminal-exec`; if the switch fails, that window waits for Enter.
 
-`theme toggle` moves between the default dark and light themes. Change them in `~/.config/theme/config.toml`, using the keys from [config.toml](../dots/theme/config.toml).
+`theme toggle` switches within the active pair of themes. The bundled pairs are Catppuccin Mocha and Latte, Gruvbox and Gruvbox Light, and Tokyo Night and Tokyo Day. For a theme without a paired variant, it uses the default for the opposite mode. Set the defaults in `~/.config/theme/config.toml` using the keys from [config.toml](../dots/theme/config.toml).
 
 ## How a switch works
 
@@ -57,6 +57,8 @@ Wallpapers live only in each theme's `backgrounds/` folder, or in `~/.config/the
 
 The bundled Catppuccin themes ship the upstream Catppuccin files for btop, bat, Atuin and fzf, and use the Catppuccin VS Code extension. Other themes get those files from the templates.
 
+Gruvbox and Tokyo use `secondary_foreground` for comments, secondary text and ANSI bright black. Their `active_selection_background` feeds the shared selection colors. Apps with a selected-text setting use `selection_foreground`, which defaults to `bright_foreground`.
+
 The generated Obsidian theme colours headings, emphasis, list markers, indentation guides and task decorations from the active palette. Catppuccin uses sapphire for bold, level-five headings and list markers. Other palettes use `blue` by default and can set `obsidian_bold` to override it. A theme that supplies its own `obsidian.css` controls these styles through that file.
 
 ## Noctalia
@@ -82,7 +84,8 @@ Omarchy themes its own desktop: Hyprland, its shell, notifications, the wallpape
 
 - **`theme set`** themes the dotfiles' apps, then hands the theme to `omarchy-theme-set`. It skips that when Omarchy already shows the theme, because setting the same theme again moves Omarchy to its next wallpaper.
 - **Omarchy's menu** runs the [theme-set hook](../dots/omarchy/hooks/theme-set.d/50-dotfiles), which runs `theme set` for the dotfiles' apps. Environment flags stop each side from calling the other back.
-- **Themes**: `theme list` and `theme set` include Omarchy's themes. A dotfiles theme of the same name overlays Omarchy's files. A dotfiles theme that Omarchy lacks is linked into `~/.config/omarchy/themes`. A theme cloned from a repository is never linked, because Omarchy trusts linked folders; install it with `omarchy-theme-install` instead.
+- **Gruvbox and Tokyo** use Omarchy's installed palette when available. A user theme in `~/.config/omarchy/themes` takes precedence over Omarchy's built-in files. The dotfiles render their app themes from that palette, preserving the shared selection fill and choosing readable secondary and selected text. On other desktops, or when Omarchy lacks the variant, the paired dotfiles theme supplies the palette.
+- **Theme files**: `theme list` and `theme set` include Omarchy's themes. Other dotfiles themes overlay same-named Omarchy files. A dotfiles theme that Omarchy lacks is linked into `~/.config/omarchy/themes`. A theme cloned from a repository is never linked, because Omarchy trusts linked folders; install it with `omarchy-theme-install` instead.
 - **VS Code** is left to the theme command: `theme-set-omarchy` turns on Omarchy's `skip-*-theme-changes` toggles for VS Code, VS Code Insiders, VSCodium and Cursor.
 
 The VS Code [settings template](../dots/Code/User/settings.json) reads the theme name from `~/.local/state/theme/vscode-theme`, so applying dotfiles keeps the current theme.
@@ -106,11 +109,11 @@ If Noctalia previously themed your browsers, check for two overrides before test
 - **Your own**: create `~/.config/theme/themes/<name>/colors.toml` with at least `background`, `foreground`, `accent` and the eight base colours. Add `mode = "light"` for a light theme. Put wallpapers in its `backgrounds/` folder.
 - **On every machine**: copy the folder into [dots/theme/themes](../dots/theme/themes) and commit it. Keep its LICENSE.
 
-A folder in `~/.config/theme/themes` with the same name as a bundled theme overrides the bundled files.
+A folder in `~/.config/theme/themes` with the same name as a bundled theme overrides the bundled files. On Omarchy, the native palette for the paired Gruvbox and Tokyo themes takes precedence for colors.
 
 ## Add an app
 
-1. Add `<file>.tpl` to [dots/theme/themed](../dots/theme/themed). Use `{{ background }}`, `{{ accent_strip }}` (no `#`), `{{ red_rgb }}` (`r,g,b`) or `{{ mix background red 20% }}`. `theme color --all` lists every key.
+1. Add `<file>.tpl` to [dots/theme/themed](../dots/theme/themed). Use `{{ background }}`, `{{ accent_strip }}` (no `#`), `{{ red_rgb }}` (`r,g,b`) or `{{ mix background red 20% }}`. An optional key can use a fallback such as `{{ secondary_foreground or muted }}`. `theme color --all` lists every key.
 2. Point the app's config at `~/.local/state/theme/current/theme/<file>`, or link the file where the app looks for themes.
 3. If the app must be told to reload, add a `theme-set-<app>` script to [dots/theme/bin](../dots/theme/bin) and list it in `THEME_COMMANDS` in [theme-set](../dots/theme/bin/theme-set).
 
@@ -138,3 +141,5 @@ Run `just test-theme` from the repository root after changing a template or sett
 ## Credits
 
 The scripts in [dots/theme/bin](../dots/theme/bin) and several templates are copied or adapted from [Omarchy](https://github.com/omacom/omarchy) under the [MIT license](../dots/theme/LICENSE-omarchy). The bundled app files come from [Catppuccin](https://github.com/catppuccin) under the MIT license.
+
+The Tokyo Night wallpaper is Liftoff Sunset from Tokyo Liftoff, based on a SpaceX photograph. The Tokyo Day wallpaper is an ImageGen daylight edit of the same artwork. See the [Tokyo Liftoff artwork credits](https://github.com/tcballard/omarchy-theme-tokyo-liftoff/blob/5804417e53ebf667823fc77ab130dd4f0cb6a5ed/CREDITS.md#backgrounds01-liftoff-sunsetpng).

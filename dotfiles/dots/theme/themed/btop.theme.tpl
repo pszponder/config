@@ -11,13 +11,13 @@ theme[title]="{{ foreground }}"
 theme[hi_fg]="{{ accent }}"
 
 # Background color of selected item in processes box
-theme[selected_bg]="{{ selection }}"
+theme[selected_bg]="{{ active_selection_background or selection }}"
 
 # Foreground color of selected item in processes box
-theme[selected_fg]="{{ accent }}"
+theme[selected_fg]="{{ active_selection_foreground or accent }}"
 
 # Color of inactive/disabled text
-theme[inactive_fg]="{{ muted }}"
+theme[inactive_fg]="{{ secondary_foreground or muted }}"
 
 # Color of text appearing on top of graphs, i.e uptime and current network graph scaling
 theme[graph_text]="{{ light_foreground }}"

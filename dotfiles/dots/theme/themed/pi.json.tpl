@@ -7,7 +7,7 @@
     "accent": "{{ accent }}",
     "selectionBackground": "{{ selection_background }}",
     "selectionForeground": "{{ selection_foreground }}",
-    "selectedBackground": "{{ mix background accent 22% }}",
+    "selectedBackground": "{{ active_selection_background or mix background accent 22% }}",
     "color0": "{{ background }}",
     "color1": "{{ red }}",
     "color2": "{{ green }}",
@@ -16,7 +16,7 @@
     "color5": "{{ magenta }}",
     "color6": "{{ cyan }}",
     "color7": "{{ foreground }}",
-    "color8": "{{ muted }}",
+    "color8": "{{ ansi_bright_black }}",
     "color9": "{{ bright_red }}",
     "color10": "{{ bright_green }}",
     "color11": "{{ bright_yellow }}",
@@ -31,8 +31,8 @@
     "panelError": "{{ mix background red 12% }}",
     "border": "{{ mix background foreground 30% }}",
     "borderMuted": "{{ mix background foreground 20% }}",
-    "mutedText": "{{ mix foreground background 34% }}",
-    "dimText": "{{ mix foreground background 52% }}"
+    "mutedText": "{{ secondary_foreground or mix foreground background 34% }}",
+    "dimText": "{{ secondary_foreground or mix foreground background 52% }}"
   },
   "colors": {
     "accent": "accent",

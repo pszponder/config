@@ -28,6 +28,16 @@ OMARCHY_THEMES_PATH="${OMARCHY_PATH:-/usr/share/omarchy}/themes"
 OMARCHY_USER_THEMES_PATH="$HOME/.config/omarchy/themes"
 THEME_SOURCE_PATHS=("$OMARCHY_THEMES_PATH" "$OMARCHY_USER_THEMES_PATH" "$BUILTIN_THEMES_PATH" "$USER_THEMES_PATH")
 
+# These paired themes use the native desktop palette on Omarchy when available.
+uses_omarchy_palette() {
+	case "$1" in
+	gruvbox | gruvbox-light | tokyo-night | tokyo-day) ;;
+	*) return 1 ;;
+	esac
+	[[ -n ${DOTFILES_THEME_FROM_OMARCHY:-} ]] || command -v omarchy-theme-set >/dev/null || return 1
+	[[ -d $OMARCHY_THEMES_PATH/$1 || -d $OMARCHY_USER_THEMES_PATH/$1 ]]
+}
+
 # Print the folders that hold a theme, lowest priority first.
 theme_folders() {
 	local root
@@ -44,6 +54,12 @@ theme_folder_name() {
 	local name=$1
 	if [[ -z $(theme_folders "$name") ]]; then
 		name=$(tr '[:upper:]' '[:lower:]' <<<"$name" | tr ' ' '-')
+		# Resolve previous bundled names while honoring a separately installed theme.
+		case "$name" in
+		gruvbox-v2 | gruvbox-light-v2)
+			[[ -n $(theme_folders "$name") ]] || name=${name%-v2}
+			;;
+		esac
 	fi
 	printf '%s' "$name"
 }

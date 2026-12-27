@@ -35,7 +35,7 @@
         "white": "{{ foreground }}"
       },
       "bright": {
-        "black": "{{ muted }}",
+        "black": "{{ ansi_bright_black }}",
         "red": "{{ bright_red }}",
         "green": "{{ bright_green }}",
         "yellow": "{{ bright_yellow }}",
@@ -80,7 +80,7 @@
         "white": "{{ foreground }}"
       },
       "bright": {
-        "black": "{{ muted }}",
+        "black": "{{ ansi_bright_black }}",
         "red": "{{ bright_red }}",
         "green": "{{ bright_green }}",
         "yellow": "{{ bright_yellow }}",

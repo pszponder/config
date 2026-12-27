@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Stage a palette for dotfiles apps from the active profile's Omarchy sources.
+# Usage: theme-stage-omarchy-palette <theme-folder-name> <output-file>
+set -euo pipefail
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+name=$1
+output=$2
+uses_omarchy_palette "$name" || exit 1
+
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+
+# Match Omarchy's overlay order. Within a cloned theme, only read real
+# palette files. An old Alacritty theme supplies color values through the
+# converter, without staging its terminal configuration.
+for root in "$OMARCHY_THEMES_PATH" "$OMARCHY_USER_THEMES_PATH"; do
+	folder=$root/$name
+	for file in colors.toml alacritty.toml light.mode; do
+		source_file=$folder/$file
+		[[ -f $source_file ]] || continue
+		if [[ -L $source_file && ! -L $folder && -d $folder/.git ]]; then
+			continue
+		fi
+		cp -- "$source_file" "$scratch/$file"
+	done
+done
+theme-colors-from-alacritty "$scratch" 2>/dev/null
+[[ -f $scratch/colors.toml ]] || exit 1
+
+theme-color --file "$scratch/colors.toml" --raw >"$scratch/raw"
+theme-color --file "$scratch/colors.toml" --all >"$scratch/resolved"
+
+# Keep the native selection fill. Prefer a legible text color from that
+# palette, falling back to black or white when needed. Secondary text gets
+# a subdued variant of the native foreground when it has enough contrast.
+awk -F '\t' '
+  function rgb(color, offset,    part, digits) {
+    part = substr(tolower(color), offset, 2)
+    digits = "0123456789abcdef"
+    return (index(digits, substr(part, 1, 1)) - 1) * 16 + index(digits, substr(part, 2, 1)) - 1
+  }
+  function valid(color) {
+    return length(color) == 7 && color ~ /^#[[:xdigit:]]+$/
+  }
+  function luminance(color,    i, channel, total) {
+    for (i = 1; i <= 3; i++) {
+      channel = rgb(color, 2*i) / 255
+      total += weight[i] * (channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055)^2.4)
+    }
+    return total + .05
+  }
+  function contrast(text, fill,    a, b) {
+    if (!valid(text) || !valid(fill)) return 0
+    a = luminance(text)
+    b = luminance(fill)
+    return a > b ? a / b : b / a
+  }
+  function readable(preferred, fill) {
+    if (contrast(preferred, fill) >= 4.5) return preferred
+    if (contrast(palette["foreground"], fill) >= 4.5) return palette["foreground"]
+    if (contrast(palette["background"], fill) >= 4.5) return palette["background"]
+    return contrast("#000000", fill) > contrast("#ffffff", fill) ? "#000000" : "#ffffff"
+  }
+  function subdued(fg, bg,    i, color) {
+    color = "#"
+    for (i = 2; i <= 6; i += 2)
+      color = color sprintf("%02x", int(rgb(fg, i)*.85 + rgb(bg, i)*.15 + .5))
+    return color
+  }
+  BEGIN {
+    split(".2126 .7152 .0722", weight, " ")
+    split("background foreground accent red green yellow blue magenta cyan", required, " ")
+  }
+  FILENAME == ARGV[1] { colors[$1] = $2; next }
+  { palette[$1] = $2 }
+  END {
+    for (i in required) if (!valid(palette[required[i]])) exit 1
+    bg = palette["background"]
+    fg = palette["foreground"]
+    colors["mode"] = palette["mode"]
+    secondary = colors["secondary_foreground"]
+    if (!valid(secondary)) secondary = subdued(fg, bg)
+    colors["secondary_foreground"] = readable(secondary, bg)
+    fill = palette["selection_background"]
+    if (valid(fill)) {
+      colors["selection"] = fill
+      colors["active_selection_background"] = fill
+      colors["selection_foreground"] = readable(palette["selection_foreground"], fill)
+    }
+    for (key in colors) printf "%s = \"%s\"\n", key, colors[key]
+  }
+' "$scratch/raw" "$scratch/resolved" | LC_ALL=C sort >"$scratch/app-colors.toml"
+mv -fT -- "$scratch/app-colors.toml" "$output"

@@ -18,7 +18,7 @@ COLORS_FILE="$NEXT_THEME_DIR/colors.toml"
 
 declare -A THEME_COLORS
 
-MIX_TOKEN_PATTERN='\{\{[[:space:]]*mix(_strip|_rgb)?[[:space:]]+[A-Za-z0-9_]+[[:space:]]+[A-Za-z0-9_]+[[:space:]]+[0-9]+([.][0-9]+)?%?[[:space:]]*\}\}'
+MIX_TOKEN_PATTERN='\{\{[[:space:]]*([A-Za-z0-9_]+ or )?mix(_strip|_rgb)?[[:space:]]+[A-Za-z0-9_]+[[:space:]]+[A-Za-z0-9_]+[[:space:]]+[0-9]+([.][0-9]+)?%?[[:space:]]*\}\}'
 GRADIENT_TOKEN_PATTERN='\{\{[[:space:]]*(hypr_gradient|gradient_start|shell_gradient)[[:space:]]+[^}]+[[:space:]]*\}\}'
 
 # Convert hex color to decimal RGB (e.g., "#1e1e2e" -> "30,30,46")
@@ -183,6 +183,7 @@ add_mix_value() {
 
 	content="${token#\{\{}"
 	content="${content%\}\}}"
+	content="${content#* or }"
 	read -r fn start_key end_key amount <<<"$content"
 
 	start="${THEME_COLORS[$start_key]:-}"
@@ -298,15 +299,33 @@ render_templates() {
       return sprintf("#%02x%02x%02x", red, green, blue)
     }
 
-    function render(line,    out, open, span, token) {
+    # An optional palette override can fall back to another color, with an
+    # optional hex alpha suffix. Mix fallbacks are already in the value table.
+    function resolve_token(token,    parts, count, key) {
+      if (token ~ /^\{\{ [a-zA-Z0-9_]+ or /) {
+        count = split(substr(token, 4, length(token) - 6), parts, " ")
+        key = "{{ " parts[1] " }}"
+        if (key in values && values[key] != "") return values[key]
+        if (token in values) return values[token]
+        key = "{{ " parts[3] " }}"
+        if (key in values && (count == 3 ||
+            (count == 4 && parts[4] ~ /^[a-fA-F0-9][a-fA-F0-9]$/)))
+          return values[key] parts[4]
+      }
+      if (token in values) return values[token]
+      return token
+    }
+
+    function render(line,    out, open, span, token, value) {
       out = ""
       while ((open = index(line, "{{")) > 0) {
         span = index(substr(line, open + 2), "}}")
         if (span == 0) break
 
         token = substr(line, open, span + 3)
-        if (token in values) {
-          out = out substr(line, 1, open - 1) values[token]
+        value = resolve_token(token)
+        if (value != token) {
+          out = out substr(line, 1, open - 1) value
           line = substr(line, open + length(token))
         } else {
           out = out substr(line, 1, open)

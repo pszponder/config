@@ -6,7 +6,7 @@
   "ansi": [
     "{{ background }}", "{{ red }}", "{{ green }}", "{{ yellow }}",
     "{{ blue }}", "{{ magenta }}", "{{ cyan }}", "{{ foreground }}",
-    "{{ muted }}", "{{ bright_red }}", "{{ bright_green }}", "{{ bright_yellow }}",
+    "{{ ansi_bright_black }}", "{{ bright_red }}", "{{ bright_green }}", "{{ bright_yellow }}",
     "{{ bright_blue }}", "{{ bright_magenta }}", "{{ bright_cyan }}", "{{ bright_foreground }}"
   ],
   "colors": {

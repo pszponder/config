@@ -244,9 +244,14 @@ resolve_theme_colors() {
 	[[ ${THEME_COLORS[lighter_background]} ]] || THEME_COLORS[lighter_background]="${THEME_COLORS[color0]:-${THEME_COLORS[background]}}"
 	[[ ${THEME_COLORS[dark_foreground]} ]] || THEME_COLORS[dark_foreground]="${THEME_COLORS[color8]:-${THEME_COLORS[foreground]}}"
 	[[ ${THEME_COLORS[muted]} ]] || THEME_COLORS[muted]="${THEME_COLORS[color8]:-${THEME_COLORS[dark_foreground]}}"
-	[[ ${THEME_COLORS[selection]} ]] || THEME_COLORS[selection]="${THEME_COLORS[selection_background]:-${THEME_COLORS[color8]:-${THEME_COLORS[color0]:-${THEME_COLORS[background]}}}}"
+	[[ ${THEME_COLORS[selection]} ]] || THEME_COLORS[selection]="${THEME_COLORS[selection_background]:-${THEME_COLORS[active_selection_background]:-${THEME_COLORS[color8]:-${THEME_COLORS[color0]:-${THEME_COLORS[background]}}}}}"
 	[[ ${THEME_COLORS[selection_background]} ]] || THEME_COLORS[selection_background]="${THEME_COLORS[selection]}"
 	[[ ${THEME_COLORS[selection_foreground]} ]] || THEME_COLORS[selection_foreground]="${THEME_COLORS[bright_foreground]}"
+	if [[ ${THEME_COLORS[active_selection_background]} ]]; then
+		THEME_COLORS[active_selection_background]="${THEME_COLORS[selection_background]}"
+		THEME_COLORS[active_selection_foreground]="${THEME_COLORS[selection_foreground]}"
+	fi
+	THEME_COLORS[ansi_bright_black]="${THEME_COLORS[secondary_foreground]:-${THEME_COLORS[muted]}}"
 	[[ ${THEME_COLORS[orange]} ]] || THEME_COLORS[orange]="${THEME_COLORS[yellow]}"
 	if [[ -z ${THEME_COLORS[brown]} ]]; then
 		mix_color "${THEME_COLORS[orange]}" "#000000" 50%
@@ -300,7 +305,7 @@ resolve_theme_colors() {
 		[color5]=magenta
 		[color6]=cyan
 		[color7]=foreground
-		[color8]=muted
+		[color8]=ansi_bright_black
 		[color9]=bright_red
 		[color10]=bright_green
 		[color11]=bright_yellow
@@ -312,6 +317,9 @@ resolve_theme_colors() {
 	for key in "${!ansi_alias[@]}"; do
 		alias_theme_color "$key" "${ansi_alias[$key]}"
 	done
+	if [[ ${THEME_COLORS[secondary_foreground]} ]]; then
+		THEME_COLORS[color8]="${THEME_COLORS[ansi_bright_black]}"
+	fi
 	alias_theme_color accent color4
 	alias_theme_color obsidian_bold blue
 

@@ -6,7 +6,7 @@ set -Eeuo pipefail
 
 current=.local/state/theme/current
 
-# Apply both bundled themes and check what each app reads.
+# Apply both Catppuccin themes and check what each app reads.
 test_bundled() {
 	local dir=$HOME/$current/theme
 	grep -qx 'Catppuccin Latte' <<<"$(theme list)"
@@ -18,6 +18,8 @@ test_bundled() {
 	grep -q 'aether' dots/theme/themed/neovim.lua.tpl
 	grep -q 'catppuccin-mocha' "$dir/neovim.lua"
 	grep -qx $'\tdark = true' "$dir/delta.gitconfig"
+	jq -e --arg accent "$(theme color accent)" --arg muted "$(theme color muted)" \
+		'.themes[0].style | .players[0].selection == ($accent + "40") and .syntax.comment.color == $muted' "$dir/zed.json" >/dev/null
 	# 35% red over the Mocha base, as catppuccin/delta computes it.
 	grep -q 'minus-emph-style = bold syntax "#694459"' "$dir/delta.gitconfig"
 	[[ $(readlink "$HOME/.config/btop/themes/dotfiles.theme") == "$dir/btop.theme" ]]
@@ -61,6 +63,65 @@ EOF
 	grep -q '<string>#1a1b26</string>' "$dir/bat.tmTheme"
 	grep -q 'bg:#1a1b26' "$dir/fzf.opts"
 	[[ $(theme dir plain) == "$HOME/.config/theme/themes/plain" ]]
+}
+
+check_shared_text_and_selection() {
+	local dir=$HOME/$current/theme secondary bg fg
+	secondary=$(theme color secondary_foreground)
+	bg=$(theme color selection_background)
+	fg=$(theme color selection_foreground)
+	[[ -n $secondary && -n $bg && -n $fg && $(theme color color8) == "$secondary" ]]
+	grep -Fxq "palette = 8=$secondary" "$dir/ghostty.conf"
+	grep -Fxq "selection-background = $bg" "$dir/ghostty.conf"
+	grep -Fxq "selection-foreground = $fg" "$dir/ghostty.conf"
+	grep -Fxq "theme[selected_bg]=\"$bg\"" "$dir/btop.theme"
+	grep -Fxq "theme[selected_fg]=\"$fg\"" "$dir/btop.theme"
+	grep -Fq "<string>$secondary</string>" "$dir/bat.tmTheme"
+	jq -e --arg bg "$bg" --arg secondary "$secondary" \
+		'.themes[0].style | .players[0].selection == $bg and .syntax.comment.color == $secondary' "$dir/zed.json" >/dev/null
+	jq -e --arg bg "$bg" --arg secondary "$secondary" \
+		'.vars | .selectedBackground == $bg and .dimText == $secondary' "$dir/pi.json" >/dev/null
+	jq -e --arg bg "$bg" --arg fg "$fg" --arg secondary "$secondary" \
+		'.colors["editor.selectionBackground"] == $bg and .colors["list.activeSelectionForeground"] == $fg
+		and .semanticTokenColors.comment.foreground == $secondary' "$dir/vscode-theme.json" >/dev/null
+}
+
+test_toggle_gruvbox() {
+	local config=$tmp/toggle-config
+	local background=$HOME/$current/background
+	mkdir -p "$config/theme"
+	printf '%s\n' 'dark = "catppuccin"' 'light = "gruvbox-light"' >"$config/theme/config.toml"
+
+	# From the unpaired dark theme, use the configured light default.
+	XDG_CONFIG_HOME="$config" theme toggle
+	[[ $(theme current) == 'Gruvbox Light' && $(theme color mode) == light ]]
+	check_shared_text_and_selection
+	cmp "$background" dots/theme/themes/gruvbox-light/backgrounds/alpine-lake-daylight.png
+	# Gruvbox uses its paired variant even when another dark default is configured.
+	XDG_CONFIG_HOME="$config" theme toggle
+	[[ $(theme current --folder) == gruvbox && $(theme color mode) == dark ]]
+	check_shared_text_and_selection
+	cmp "$background" dots/theme/themes/gruvbox/backgrounds/alpine-lake-dusk.png
+	# The old name can still be stored as the current theme after an update.
+	printf '%s\n' gruvbox-v2 >"$HOME/$current/theme.name"
+	XDG_CONFIG_HOME="$config" theme toggle
+	[[ $(theme current --folder) == gruvbox-light && $(theme color mode) == light ]]
+	cmp "$background" dots/theme/themes/gruvbox-light/backgrounds/alpine-lake-daylight.png
+}
+
+test_toggle_tokyo() {
+	local background=$HOME/$current/background
+	theme set "Tokyo Night"
+	[[ $(theme current --folder) == tokyo-night && $(theme color mode) == dark ]]
+	check_shared_text_and_selection
+	cmp "$background" dots/theme/themes/tokyo-night/backgrounds/01-liftoff-sunset.png
+	theme toggle
+	[[ $(theme current) == "Tokyo Day" && $(theme color mode) == light ]]
+	check_shared_text_and_selection
+	cmp "$background" dots/theme/themes/tokyo-day/backgrounds/liftoff-daylight.png
+	theme toggle
+	[[ $(theme current --folder) == tokyo-night && $(theme color mode) == dark ]]
+	cmp "$background" dots/theme/themes/tokyo-night/backgrounds/01-liftoff-sunset.png
 }
 
 # A theme cloned from a repo cannot ship code or follow links out of its folder.
@@ -247,9 +308,9 @@ STUB
 test_omarchy() {
 	local share=$OMARCHY_PATH omarchy_themes=$HOME/.config/omarchy/themes
 	local omarchy_state=$HOME/.local/state/omarchy
-	mkdir -p "$share/themes/tokyo-night" "$share/themes/rose-pine" "$share/themes/handheld" \
+	mkdir -p "$share/themes/kanagawa" "$share/themes/rose-pine" "$share/themes/handheld" \
 		"$HOME/.config/omarchy/hooks/theme-set.d" "$omarchy_themes/cloned/.git"
-	sed 's/^background = .*/background = "#1a1b26"/' dots/theme/themes/catppuccin/colors.toml >"$share/themes/tokyo-night/colors.toml"
+	sed 's/^background = .*/background = "#1a1b26"/' dots/theme/themes/catppuccin/colors.toml >"$share/themes/kanagawa/colors.toml"
 	cp dots/theme/themes/catppuccin-latte/colors.toml "$share/themes/rose-pine/"
 	cp dots/theme/themes/catppuccin/colors.toml "$share/themes/handheld/"
 	echo 'some-board' >"$share/themes/handheld/hardware"
@@ -274,16 +335,16 @@ STUB
 	# Count the dotfiles' switches through their own theme-set hook.
 	# shellcheck disable=SC2016
 	echo 'echo "$1" >>"$HOME/dotfiles-switches"' >"$HOME/.config/theme/hooks/theme-set.d/20-count"
-	grep -qx 'Tokyo Night' <<<"$(theme list)"
+	grep -qx 'Kanagawa' <<<"$(theme list)"
 	grep -qx 'Cloned' <<<"$(theme list)"
 	if grep -qx 'Handheld' <<<"$(theme list)"; then exit 1; fi
 
 	# The theme command hands the desktop to Omarchy, whose hook does nothing.
-	theme set "Tokyo Night"
-	[[ $(theme current --folder) == tokyo-night && $(theme color background) == "#1a1b26" ]]
-	[[ $(<"$omarchy_state/current/theme.name") == tokyo-night ]]
-	[[ $(grep -c '^omarchy-theme-set' "$LOG") == 1 && $(<"$HOME/dotfiles-switches") == tokyo-night ]]
-	grep -qx 'omarchy-theme-set <tokyo-night> to=1' "$LOG"
+	theme set "Kanagawa"
+	[[ $(theme current --folder) == kanagawa && $(theme color background) == "#1a1b26" ]]
+	[[ $(<"$omarchy_state/current/theme.name") == kanagawa ]]
+	[[ $(grep -c '^omarchy-theme-set' "$LOG") == 1 && $(<"$HOME/dotfiles-switches") == kanagawa ]]
+	grep -qx 'omarchy-theme-set <kanagawa> to=1' "$LOG"
 	[[ -e $omarchy_state/toggles/skip-vscode-theme-changes ]]
 	# Omarchy already shows it, so a refresh leaves Omarchy's background alone.
 	theme refresh
@@ -309,9 +370,50 @@ STUB
 	grep -q "Ignored in $omarchy_themes/cloned: neovim.lua" "$tmp/stderr"
 	if grep -q pwned "$HOME/$current/theme/neovim.lua"; then exit 1; fi
 
-	theme remove tokyo-night 2>"$tmp/stderr" && exit 1
+	# For the paired themes, native Omarchy palettes supply the base colors.
+	local native="$share/themes/gruvbox" override="$omarchy_themes/gruvbox"
+	local legacy="$share/themes/tokyo-night" dir="$HOME/$current/theme" switches
+	mkdir -p "$native" "$override" "$legacy"
+	cp dots/theme/themes/gruvbox/colors.toml "$native/"
+	cp "$HOME/.config/theme/themes/legacy/alacritty.toml" "$legacy/"
+	printf '\n[colors.selection]\nbackground = "#ede0ad"\ntext = "#414559"\n' >>"$legacy/alacritty.toml"
+	touch "$legacy/light.mode"
+	sed -e 's/^background = .*/background = "#202020"/' \
+		-e 's/^active_selection_background = .*/selection_background = "#7daea3"\nselection_foreground = "#d4be98"/' \
+		"$native/colors.toml" >"$override/colors.toml"
+	cp "$override/colors.toml" "$tmp/omarchy-gruvbox-colors"
+
+	theme set gruvbox
+	[[ $(<"$omarchy_state/current/theme.name") == gruvbox && $(theme color background) == "#202020" ]]
+	check_shared_text_and_selection
+	grep -Fxq 'selection-background = #7daea3' "$dir/ghostty.conf"
+	grep -Fxq 'selection-foreground = #202020' "$dir/ghostty.conf"
+	grep -q 'background  *#202020' <<<"$(theme menu --preview Gruvbox)"
+	cmp "$override/colors.toml" "$tmp/omarchy-gruvbox-colors"
+
+	# Older Omarchy layouts also keep their current wallpaper on refresh.
+	switches=$(grep -c '^omarchy-theme-set' "$LOG")
+	mkdir -p "$HOME/.config/omarchy/current"
+	mv "$omarchy_state/current/theme.name" "$HOME/.config/omarchy/current/theme.name"
+	theme refresh
+	[[ $(grep -c '^omarchy-theme-set' "$LOG") == "$switches" ]]
+
+	# Switching from Omarchy itself uses its converted legacy palette.
+	omarchy-theme-set tokyo-night
+	[[ $(theme current --folder) == tokyo-night && $(theme color red) == "#d20f39" ]]
+	[[ $(theme color selection_background) == "#ede0ad" && $(theme color selection_foreground) == "#414559" ]]
+	[[ $(theme color mode) == light && ! -e $dir/alacritty.toml && ! -e $legacy/colors.toml ]]
+	check_shared_text_and_selection
+
+	# An unavailable native variant uses the bundled fallback.
+	theme toggle
+	[[ $(theme current --folder) == tokyo-day && $(theme color background) == "#e1e2e7" ]]
+	[[ -L $omarchy_themes/tokyo-day ]]
+
+	theme remove kanagawa 2>"$tmp/stderr" && exit 1
 	grep -q 'belongs to Omarchy' "$tmp/stderr"
 	rm "$tmp/bin/omarchy-theme-set"
+	grep -q 'background  *#282828' <<<"$(theme menu --preview Gruvbox)"
 }
 
 # Desktop apps get the theme once they have a config directory, and select it on request.
@@ -550,6 +652,8 @@ STUB
 
 	test_bundled
 	test_palette_only
+	test_toggle_gruvbox
+	test_toggle_tokyo
 	test_installed_theme
 	test_legacy_theme
 	test_backgrounds

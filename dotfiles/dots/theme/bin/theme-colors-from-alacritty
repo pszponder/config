@@ -114,6 +114,7 @@ done
 background="${COLORS["colors.primary.background"]}"
 foreground="${COLORS["colors.primary.foreground"]}"
 selection_background="${COLORS["colors.selection.background"]}"
+selection_foreground="${COLORS["colors.selection.text"]}"
 
 # Apply defaults
 background=${background:-$color0}
@@ -149,3 +150,7 @@ color13 = "$color13"
 color14 = "$color14"
 color15 = "$color15"
 EOF
+
+if [[ -n $selection_foreground ]]; then
+	printf 'selection_foreground = "%s"\n' "$selection_foreground" >>"$COLORS_OUTPUT"
+fi

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Switch to the default light theme from a dark one, and the other way round.
+# Switch to the other variant of a paired theme, or use the opposite mode's default.
 # Usage: theme-toggle
 
 DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
@@ -9,6 +9,14 @@ source "$DOTFILES_THEME_PATH/lib/paths.sh"
 main() {
 	local mode=dark
 	if [[ -f $CURRENT_THEME_PATH/colors.toml ]]; then
+		case $(theme_folder_name "$(theme-current --folder)") in
+		catppuccin) exec theme-set catppuccin-latte ;;
+		catppuccin-latte) exec theme-set catppuccin ;;
+		gruvbox) exec theme-set gruvbox-light ;;
+		gruvbox-light) exec theme-set gruvbox ;;
+		tokyo-night) exec theme-set tokyo-day ;;
+		tokyo-day) exec theme-set tokyo-night ;;
+		esac
 		mode=$(theme-color mode)
 	fi
 
