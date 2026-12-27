@@ -1,6 +1,8 @@
 { inputs, pkgs, ... }:
 let
   system = pkgs.stdenv.hostPlatform.system;
+  # Unstable currently fails cmake-format metadata checks and devenv’s libgit2 build.
+  devTools = inputs.nixpkgs-devtools.legacyPackages.${system};
   # Select the agent packages built for this host’s architecture.
   llmAgents = inputs.llm-agents.packages.${system};
 in
@@ -31,10 +33,10 @@ in
       bubblewrap
       clang-tools
       llmAgents.claude-code
-      cmake-language-server
+      devTools.cmake-language-server
       llmAgents.codex
       delta
-      devenv
+      devTools.devenv
       direnv
       eza
       fd
