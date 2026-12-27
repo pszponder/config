@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Apply the current theme again, for example after editing a template.
+# Adapted from Omarchy's omarchy-theme-refresh (MIT, see ../LICENSE-omarchy).
+# Usage: theme-refresh
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+if [[ -f $CURRENT_THEME_NAME_PATH ]]; then
+	DOTFILES_THEME_KEEP_BACKGROUND=1 exec theme-set "$(cat "$CURRENT_THEME_NAME_PATH")"
+fi
+
+echo "No theme is set. Run: theme set <name>" >&2
+exit 1

@@ -44,6 +44,7 @@ in
       gawk
       gcc
       gh
+      gnumake
       llmAgents.herdr
       llmAgents.herdr-core
       jujutsu

@@ -1,0 +1,5 @@
+--color=bg+:{{ active_selection_background or lighter_background }},bg:{{ background }},spinner:{{ accent }},hl:{{ red }}
+--color=fg:{{ foreground }},header:{{ red }},info:{{ magenta }},pointer:{{ accent }}
+--color=marker:{{ accent }},fg+:{{ active_selection_foreground or foreground }},prompt:{{ magenta }},hl+:{{ red }}
+--color=selected-bg:{{ selection }}
+--color=border:{{ dark_foreground }},label:{{ foreground }}

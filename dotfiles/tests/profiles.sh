@@ -5,7 +5,8 @@ set -Eeuo pipefail
 
 # Use only the fixture home and offline mise state. Keep the last log for failures.
 run_profile() {
-	env -i PATH="$PATH" HOME="$home" XDG_CONFIG_HOME="$config" \
+	env -i PATH="$tmp/stub-bin:$PATH" HOME="$home" XDG_CONFIG_HOME="$config" \
+		THEME_BROWSER_POLICY_HELPER="$tmp/no-policy-helper" \
 		DOTFILES_BROWSER_SOCKET="$tmp/unused.sock" MISE_TRUSTED_CONFIG_PATHS="$tmp/dotfiles" MISE_OFFLINE=1 "$@" >"$tmp/log" 2>&1
 }
 
@@ -27,9 +28,11 @@ test_server() {
 	[[ -L $config/git/config && ! -e $config/ghostty && ! -e $config/Code ]]
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
 	[[ ! -e $home/.local/bin/browser && ! -e $home/.local/bin/files && ! -e $home/.local/bin/terminal ]]
-	grep -qx 'name = "catppuccin-mocha-teal"' "$config/atuin/config.toml"
-	grep -qx 'color_theme = "catppuccin_mocha.theme"' "$config/btop/btop.conf"
-	[[ -s $config/atuin/themes/catppuccin-mocha-teal.toml && -s $config/btop/themes/catppuccin_mocha.theme ]]
+	grep -qx 'name = "dotfiles"' "$config/atuin/config.toml"
+	grep -qx 'color_theme = "dotfiles"' "$config/btop/btop.conf"
+	# The dotfiles hook applies the default theme on a machine without one.
+	[[ $(<"$home/.local/state/theme/current/theme.name") == catppuccin ]]
+	[[ -s $config/atuin/themes/dotfiles.toml && -s $config/btop/themes/dotfiles.theme ]]
 	grep -qx 'model_reasoning_effort = "xhigh"' "$home/.codex/deep-review.config.toml"
 	grep -qx 'model_reasoning_effort = "low"' "$home/.codex/fast.config.toml"
 	echo '# local profile override' >>"$home/.codex/fast.config.toml"
@@ -87,33 +90,59 @@ test_conflicts() {
 	grep -qx "# local settings" "${backups[0]}"
 }
 
-# Preserve stock files until an explicit profile change transfers ownership.
+# Take over Omarchy's app configs with consent, but leave its desktop defaults alone.
 test_omarchy() {
 	home=$tmp/omarchy
 	config=$home/.config
 	mkdir -p "$config"/{ghostty,btop}
-	echo stock >"$config/ghostty/config.ghostty"
+	echo stock >"$config/ghostty/config"
 	echo stock >"$config/btop/btop.conf"
 	echo stock >"$home/.bashrc"
+	echo stock >"$config/mimeapps.list"
+	echo stock >"$config/xdg-terminals.list"
+	mkdir -p "$config/opencode"
+	echo stock >"$config/opencode/cli.json"
 	run_profile ./bootstrap.sh --role workstation --desktop omarchy --dry-run --only dotfiles
 	[[ ! -e $config/dotfiles && ! -e $config/omarchy/themes ]]
-	run_profile ./bootstrap.sh --role workstation --desktop omarchy --only dotfiles
-	run_profile ./bootstrap.sh --only dotfiles
-	run_profile mise config ls
-	grep -q config.linux.toml "$tmp/log"
-	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
-	for stock in "$home/.bashrc" "$config/ghostty/config.ghostty" "$config/btop/btop.conf"; do
+	grep -Fq "Ghostty config requires backup before apply: $config/ghostty/config" "$tmp/log"
+	grep -Fq "CLI config requires backup before apply: $config/btop/btop.conf" "$tmp/log"
+	grep -Fq "CLI config requires backup before apply: $config/opencode/cli.json" "$tmp/log"
+	grep -qx stock "$config/ghostty/config"
+	# Declining keeps every stock file and saves no profile.
+	if run_profile ./bootstrap.sh --role workstation --desktop omarchy --only dotfiles </dev/null; then
+		exit 1
+	fi
+	[[ ! -e $config/dotfiles/omarchy ]]
+	grep -qx stock "$config/btop/btop.conf"
+	run_profile ./bootstrap.sh --role workstation --desktop omarchy --only dotfiles < <(yes)
+	[[ -f $config/dotfiles/omarchy && $home/.bashrc -ef dots/bash/bashrc ]]
+	grep -Fq /usr/share/omarchy/default/bash/env-bootstrap "$home/.bashrc"
+	grep -qx 'color_theme = "dotfiles"' "$config/btop/btop.conf"
+	[[ ! -e $config/ghostty/config && -f $config/ghostty/config.ghostty && -f $config/Code/User/settings.json ]]
+	for stock in "$home"/.shell-config.backup.*/.bashrc "$config"/btop/.dotfiles-backup.*/btop.conf \
+		"$config"/ghostty/.dotfiles-backup.*/config "$config"/opencode/.dotfiles-backup.*/cli.json \
+		"$config/mimeapps.list" "$config/xdg-terminals.list"; do
 		grep -qx stock "$stock"
 	done
-	mv "$home/.bashrc" "$home/.bashrc.stock"
-	# An explicit server preview must override the saved Omarchy marker.
-	run_profile ./bootstrap.sh --role server --dry-run --only dotfiles
-	grep -Fq "CLI config requires backup before apply: $config/btop/btop.conf" "$tmp/log"
-	[[ -f $config/dotfiles/omarchy ]]
-	grep -qx stock "$config/btop/btop.conf"
-	mv "$config/ghostty/config.ghostty" "$home/ghostty.stock"
-	mv "$config/btop/btop.conf" "$home/btop.stock"
-	run_profile ./bootstrap.sh --role server --only dotfiles
+	[[ ! -e $config/environment.d && ! -e $home/.local/bin/browser && ! -e $home/.local/bin/terminal ]]
+	[[ $config/omarchy/hooks/theme-set.d/50-dotfiles -ef dots/omarchy/hooks/theme-set.d/50-dotfiles ]]
+	[[ $config/omarchy/hooks/post-update.d/50-dotfiles -ef dots/omarchy/hooks/post-update.d/50-dotfiles ]]
+	[[ $config/opencode/cli.json -ef dots/opencode/cli.json ]]
+	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
+	# A later run follows the saved marker without asking again.
+	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	run_profile mise config ls
+	grep -q config.workstation.toml "$tmp/log"
+	grep -q config.omarchy.toml "$tmp/log"
+	if grep -q config.noctalia.toml "$tmp/log"; then
+		exit 1
+	fi
+	# An explicit server selection overrides the saved Omarchy marker.
+	run_profile ./bootstrap.sh --role server --only dotfiles </dev/null
+	[[ -f $config/dotfiles/server && ! -e $config/Code/User/keybindings.json ]]
+	[[ ! -e $config/omarchy/hooks/theme-set.d/50-dotfiles ]]
+	[[ ! -e $config/omarchy/hooks/post-update.d/50-dotfiles ]]
+	grep -qx stock "$config/mimeapps.list"
 }
 
 # Exercise link migration and JSON merging before adding the Noctalia layer.
@@ -149,16 +178,31 @@ test_nixos() {
 	config=$home/.config
 	mkdir -p "$home" "$tmp/etc/dotfiles"
 	touch "$tmp/NIXOS" "$tmp/etc/dotfiles/workstation" "$tmp/etc/dotfiles/noctalia"
+	# Links from before wallpapers moved into the themes.
+	mkdir -p "$home/Pictures/wallpapers" "$config/noctalia"
+	ln -s "$PWD/dots/wallpapers/catppuccin-mocha.png" "$home/Pictures/wallpapers/catppuccin-mocha.png"
+	ln -s "$PWD/dots/noctalia/sync-wallpaper.sh" "$config/noctalia/sync-wallpaper.sh"
 	run_profile ./bootstrap.sh --only dotfiles,final-hook
-	[[ -L $config/noctalia/config.toml && -L $config/umbriel/config.toml ]]
-	[[ -L $home/Pictures/wallpapers/catppuccin-mocha.png && -L $home/.local/bin/files ]]
-	grep -q "Catppuccin Mocha" "$config/ghostty/config.ghostty"
-	grep -q "Catppuccin Mocha" "$config/Code/User/settings.json"
-	[[ -s $config/noctalia/sync-wallpaper.sh ]]
+	[[ -L $config/noctalia/config.toml && -L $config/umbriel/config.toml && -L $home/.local/bin/files ]]
+	grep -Fq 'spawn ~/.local/bin/theme toggle' "$config/umbriel/config.toml"
+	[[ $(readlink "$home/.local/state/theme/current/background") == */current/theme/backgrounds/catppuccin-mocha.png ]]
+	grep -Fqx 'config-file = ?"~/.local/state/theme/current/theme/ghostty.conf"' "$config/ghostty/config.ghostty"
+	[[ -s $home/.local/state/theme/current/theme/ghostty.conf ]]
+	grep -q '"workbench.colorTheme": "Catppuccin Mocha"' "$config/Code/User/settings.json"
+	# Re-applying dotfiles keeps the theme the theme command chose, without
+	# reporting the setter's edit as local drift.
+	run_profile "$home/.local/bin/theme" set catppuccin-latte
+	grep -q '"workbench.colorTheme": "Catppuccin Latte"' "$config/Code/User/settings.json"
+	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	grep -q '"workbench.colorTheme": "Catppuccin Latte"' "$config/Code/User/settings.json"
+	if grep -q 'edited since mise last wrote it' "$tmp/log"; then
+		exit 1
+	fi
 	run_profile mise config ls
 	grep -q config.nixos.toml "$tmp/log"
 	run_profile ./bootstrap.sh --role server --only dotfiles
 	[[ ! -L $config/mimeapps.list && ! -L $config/xdg-terminals.list ]]
+	[[ ! -L $home/Pictures/wallpapers/catppuccin-mocha.png && ! -L $config/noctalia/sync-wallpaper.sh ]]
 	run_profile mise config ls
 	if grep -Eq 'config\.(workstation|noctalia)\.toml' "$tmp/log"; then
 		exit 1
@@ -184,10 +228,17 @@ main() {
 	tmp=$(mktemp -d)
 	trap 'rm -rf -- "$tmp"' EXIT
 	trap 'tail -20 "$tmp/log"' ERR
+	# The theme hook must not reach the host's editors (WSL can expose Windows
+	# VS Code), a running desktop or terminal, or sudo.
+	mkdir "$tmp/stub-bin"
+	for tool in code code-insiders codium cursor noctalia pkill pywalfox sudo; do
+		printf '%s\n' '#!/bin/sh' 'exit 0' >"$tmp/stub-bin/$tool"
+		chmod +x "$tmp/stub-bin/$tool"
+	done
 	cp -R "$root" "$tmp/dotfiles"
 	cd "$tmp/dotfiles"
 	# Simulate both operating systems, even when run on a configured workstation.
-	sed -i "s|/etc/NIXOS|$tmp/NIXOS|g; s|/etc/dotfiles|$tmp/etc/dotfiles|g" dots/mise/miserc.toml
+	sed -i "s|/etc/NIXOS|$tmp/NIXOS|g; s|/etc/dotfiles|$tmp/etc/dotfiles|g" dots/mise/miserc.toml scripts/profile.sh
 
 	test_server
 	test_conflicts

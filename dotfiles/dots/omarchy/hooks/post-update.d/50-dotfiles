@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Sync the checkout that supplied this hook after Omarchy updates its packages.
+set -euo pipefail
+
+main() {
+	local hook_path mise_dir
+	hook_path=$(realpath -- "${BASH_SOURCE[0]}")
+	cd -- "${hook_path%/*}/../../../.."
+
+	# The update terminal may run without the interactive shell's PATH.
+	if ! command -v mise >/dev/null; then
+		mise_dir=$(dirname -- "${MISE_INSTALL_PATH:-"$HOME/.local/bin/mise"}")
+		export PATH="$mise_dir:$PATH"
+	fi
+
+	git pull --ff-only
+	mise dot apply --yes
+	mise up
+}
+
+main "$@"

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Apply the current theme to the desktop again without re-rendering app files.
+# Desktop shells call this once they start.
+# Usage: theme-sync
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+main() {
+	local status=0
+	[[ -f $CURRENT_THEME_PATH/colors.toml ]] || exit 0
+	theme-set-gnome || status=1
+	theme-set-noctalia || status=1
+	theme-set-omarchy || status=1
+	exit "$status"
+}
+
+main "$@"

@@ -39,8 +39,8 @@ portable-format mode:
         local -a files=(
             setup.sh scripts/*.sh
             dotfiles/*.sh dotfiles/scripts/*.sh dotfiles/tests/*.sh
-            dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh}
-            dotfiles/dots/{shell/*.sh,shell/aliases*,claude/*.sh,noctalia/*.sh}
+            dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh,omarchy/hooks/*/*,theme/bin/*,theme/lib/*.sh}
+            dotfiles/dots/{shell/*.sh,shell/aliases*,claude/*.sh}
         )
         local shell=-d fish=--check ox=--check
         if [[ {{mode}} == write ]]; then
@@ -63,6 +63,10 @@ test-profiles:
 test-shells:
     bash dotfiles/tests/shells.sh
 
+# Switch themes in a temporary home with app reloads recorded, not sent
+test-theme:
+    bash dotfiles/tests/theme.sh
+
 # Exercise user commands without updating the machine or generating keys
 test-scripts:
     bash dotfiles/tests/scripts.sh
@@ -72,7 +76,7 @@ test-containers:
     bash dotfiles/tests/containers.sh
 
 # Run checks and isolated tests without a container runtime
-test: check test-profiles test-shells test-scripts
+test: check test-profiles test-shells test-theme test-scripts
 
 # Include the offline Ubuntu profile suite
 test-ci: test test-containers

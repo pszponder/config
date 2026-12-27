@@ -1,1 +1,2 @@
---theme="Catppuccin Mocha"
+# `theme set` links themes/dotfiles.tmTheme to the current theme and rebuilds the cache.
+--theme="dotfiles"

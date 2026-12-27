@@ -27,6 +27,7 @@ The [CI workflow](../.github/workflows/check.yml) runs `just test` on pull reque
 | `just check` | Local Markdown links and heading anchors resolve. Portable formatting and lint checks pass. NixOS modules and flake checks evaluate without building or activating a system. |
 | `just test-profiles` | Real mise renders links and templates in temporary homes. It handles repeated applies, backup consent and refusal, role changes, and simulated Linux and NixOS markers. |
 | `just test-shells` | Interactive Bash, Zsh and Fish load shared defaults, aliases or abbreviations, and helpers with optional integrations hidden. |
+| `just test-theme` | Theme changes render in an isolated home with desktop commands mocked. |
 | `just test-scripts` | Mocked commands confirm updater argument handling, activation consent, SSH overwrite protection and file launcher quoting. |
 | `just test-containers` | The profile suite also passes in a disposable Ubuntu userspace with networking disabled. |
 | `just test-ci` | `just test` and `just test-containers` pass. A missing container runtime or image fails the run. |
@@ -71,7 +72,7 @@ Symlinked files can take effect as soon as you edit them. Keep an existing termi
 - [ ] Review `just dots status` and `just dots diff`. Confirm the expected profile and inspect conflicts. Neither command applies changes.
 - [ ] Open fresh shells. Check prompt rendering, history search, Git identity in a repository, and completion. Confirm existing SSH identities remain available without generating new keys.
 - [ ] Open Neovim and VS Code. Check startup, Vim bindings and formatting on a scratch file. Verify Ghostty fonts and btop colors.
-- [ ] On Noctalia, try the launcher, terminal, browser, file manager, workspace switching and light/dark themes. Verify the wallpaper follows the theme.
+- [ ] On Noctalia, try the launcher, terminal, browser, file manager, workspace switching and light/dark themes. Press Super+Alt+T and use Noctalia's own light/dark switch. Both should change the theme, palette and wallpaper.
 - [ ] For session changes, log out and back in after saving work. For system changes, review `just nix preview` first. Test activation separately with `just nix test` only when ready to change the running machine. Verify login and devices before making the change persistent.
 - [ ] After a planned reboot, rerun `just smoke` and inspect `just dots diff` for unexpected drift.
 

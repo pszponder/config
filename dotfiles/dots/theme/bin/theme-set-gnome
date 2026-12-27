@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Set the GNOME light or dark preference that GTK, portals and browsers read,
+# and GNOME's wallpaper.
+# Usage: theme-set-gnome
+# Adapted from Omarchy's omarchy-theme-set-gnome (MIT, see ../LICENSE-omarchy).
+# The icon theme is left to the desktop.
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+set -uo pipefail
+
+# gsettings needs a user D-Bus session; servers and SSH logins have none.
+if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]] || ! command -v gsettings >/dev/null 2>&1; then
+	exit 0
+fi
+
+mode=$(theme-color --file "$CURRENT_THEME_PATH/colors.toml" mode)
+
+# Usage: set_if_changed <schema> <key> <value>
+set_if_changed() {
+	local schema=$1 key=$2 value=$3 current
+	current=$(dconf dump "/${schema//.//}/" 2>/dev/null || true)
+	[[ $'\n'$current$'\n' == *$'\n'"$key='$value'"$'\n'* ]] && return 0
+	gsettings set "$schema" "$key" "$value"
+}
+
+# Percent-encode a path for a file:// URI.
+uri_path() {
+	local LC_ALL=C path=$1 out="" char i
+	for ((i = 0; i < ${#path}; i++)); do
+		char=${path:i:1}
+		case $char in
+		[a-zA-Z0-9/._~-]) out+=$char ;;
+		*) printf -v char '%%%02X' "'$char" && out+=$char ;;
+		esac
+	done
+	printf '%s' "$out"
+}
+
+# GNOME keeps the wallpaper's path, so it gets the source file. Both keys get
+# the same image: the theme already chose it for its mode.
+set_background() {
+	local staged uri
+	staged=$(readlink "$CURRENT_BACKGROUND_LINK" 2>/dev/null) || return 0
+	[[ -f $staged ]] || return 0
+	gsettings writable org.gnome.desktop.background picture-uri >/dev/null 2>&1 || return 0
+	uri=file://$(uri_path "$(background_source "$staged" "$(theme-current --folder 2>/dev/null)")")
+	set_if_changed org.gnome.desktop.background picture-uri "$uri"
+	set_if_changed org.gnome.desktop.background picture-uri-dark "$uri"
+}
+
+if [[ $mode == "light" ]]; then
+	set_if_changed org.gnome.desktop.interface color-scheme "prefer-light"
+	set_if_changed org.gnome.desktop.interface gtk-theme "Adwaita"
+else
+	set_if_changed org.gnome.desktop.interface color-scheme "prefer-dark"
+	set_if_changed org.gnome.desktop.interface gtk-theme "Adwaita-dark"
+fi
+set_background

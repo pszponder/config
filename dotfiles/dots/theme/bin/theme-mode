@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Switch to the default theme for a light or dark mode, unless the current
+# theme already uses it. Desktop hooks call this when the desktop changes mode.
+# Usage: theme-mode <dark|light>
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+main() {
+	local wanted=${1:-}
+	if [[ $wanted != dark && $wanted != light ]]; then
+		echo "Usage: theme mode <dark|light>" >&2
+		exit 1
+	fi
+
+	if [[ -f $CURRENT_THEME_PATH/colors.toml && $(theme-color mode) == "$wanted" ]]; then
+		exit 0
+	fi
+	exec theme-set "$(theme-default "$wanted")"
+}
+
+main "$@"

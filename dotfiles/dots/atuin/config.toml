@@ -1,5 +1,5 @@
 # Shared history search for the interactive shell integrations.
-# Mise installs the matching theme under the Atuin configuration directory.
+# `theme set` links themes/dotfiles.toml to the current theme.
 filter_mode = "global"
 style = "auto"
 
@@ -18,6 +18,6 @@ records = true
 [daemon]
 
 [theme]
-name = "catppuccin-mocha-teal"
+name = "dotfiles"
 
 [search]

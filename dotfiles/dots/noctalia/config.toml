@@ -58,6 +58,9 @@ show_dots = true
 show_instance_count = false
 smart_auto_hide = true
 
+# The theme command sets the palette, mode and wallpaper through IPC, which
+# Noctalia saves in ~/.local/state/noctalia/settings.toml. These values only
+# cover the first start (docs/theming.md).
 [theme]
 builtin = "Catppuccin"
 shell_mode = "follow"
@@ -66,10 +69,12 @@ source = "builtin"
 [theme.templates]
 enable_builtin_templates = true
 builtin_ids = ["luciole", "umbriel"]
+enable_community_templates = false
 
+# Noctalia's own light and dark switches pick the matching default theme.
 [hooks]
-started = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpaper.sh"'
-theme_mode_changed = 'sh "${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/sync-wallpaper.sh"'
+started = '"$HOME/.local/bin/theme" sync'
+theme_mode_changed = '"$HOME/.local/bin/theme" mode "$NOCTALIA_THEME_MODE"'
 
 [shell]
 font_family = "CaskaydiaCove Nerd Font"

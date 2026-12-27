@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Show the current theme.
+# Adapted from Omarchy's omarchy-theme-current (MIT, see ../LICENSE-omarchy).
+# Usage: theme-current [--folder]
+
+DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)}
+# shellcheck source=../lib/paths.sh
+source "$DOTFILES_THEME_PATH/lib/paths.sh"
+
+if [[ ! -f $CURRENT_THEME_NAME_PATH ]]; then
+	echo "Unknown"
+elif [[ ${1:-} == "--folder" ]]; then
+	cat "$CURRENT_THEME_NAME_PATH"
+else
+	sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g' "$CURRENT_THEME_NAME_PATH"
+fi

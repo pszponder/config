@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Make running opencode sessions read the terminal's new colours.
+# Usage: theme-restart-opencode
+# Copied from Omarchy's omarchy-restart-opencode (MIT, see ../LICENSE-omarchy).
+# The dotfiles' opencode config selects the "system" theme.
+
+# pkill exits 1 when no opencode is running: nothing to reload, not a failure.
+pkill -SIGUSR2 -x opencode
+(($? <= 1))
