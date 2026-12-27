@@ -10,7 +10,7 @@
 
   # These settings configure Nix itself on the installed machine.
   nix.settings = {
-    # Keep these caches and signing keys in sync with install.sh.
+    # The ISO installer reads these settings before evaluating the host.
     extra-substituters = [
       "https://cache.numtide.com"
       "https://noctalia.cachix.org"

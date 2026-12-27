@@ -121,21 +121,22 @@ Exclude the USB containing `/iso`. If you cannot distinguish two drives, shut do
 
 ## 4. Run the installer
 
-Choose **one** method. Both use the live terminal and need no devenv or Just setup.
+Use the live terminal. Record the full commit ID of the revision you reviewed before starting.
 
-### Review the code first
-
-Run each command separately. Press `q` to exit `less`. Check that `git status --short` prints nothing. The installer requires a clean checkout and works in a temporary copy.
+Replace `<reviewed-commit-id>` with the full hash and verify that `git rev-parse HEAD` matches it. Run each command separately. Press `q` to exit `less`. Check that `git status --short` prints nothing. The installer requires a clean checkout and works in a temporary copy.
 
 ```sh
 sudo -i
 git clone --branch main https://github.com/pszponder/config.git
 cd config
-git log -1 --oneline
+git switch -c reviewed-install <reviewed-commit-id>
+git rev-parse HEAD
 less setup.sh nixconfig/install.sh
 git status --short
 bash setup.sh install
 ```
+
+The installed checkout stays on `reviewed-install`. Review and commit the generated host files before merging into your usual branch.
 
 For an offline local install, set `NIXOS_INSTALL_CACHE` to the absolute directory of a signed cache. This skips the network check. See the [ISO tests](testing.md#test-the-full-installer).
 
@@ -149,14 +150,6 @@ Example of a clean checkout after closing `less`. The host menu appears immediat
 1) kamigawa
 2) tpx1
 Host (number, Ctrl-C to cancel):
-```
-
-### Run directly from GitHub
-
-This executes the current remote script as root and fetches `main` separately. Use it only if you trust the remote source.
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/pszponder/config/main/nixconfig/install.sh | sudo bash
 ```
 
 ## 5. Select the host and disk

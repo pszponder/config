@@ -3,11 +3,12 @@
 # Run as root and verify the target disk before confirming erasure.
 set -euo pipefail
 
-# Stop immediately and send the failure reason to stderr.
-die() {
-	echo "$*" >&2
+[[ -n ${BASH_SOURCE[0]:-} ]] || {
+	echo "Run install.sh from a reviewed Git checkout." >&2
 	exit 1
 }
+# shellcheck source=scripts/disk-checks.sh
+source "$(dirname "$0")/scripts/disk-checks.sh"
 
 # Print only the chosen value to stdout so the installer can capture it safely.
 choose() {
@@ -25,7 +26,7 @@ choose() {
 # Require a live UEFI session and configure the local or network build cache.
 check_environment() {
 	# Accept the previous opt-in flag for compatibility.
-	[[ $# == 1 || ($# == 2 && $2 == --build-on-target) ]] || die "Usage: install.sh"
+	[[ $# == 0 || ($# == 1 && $1 == --build-on-target) ]] || die "Usage: install.sh"
 	[[ $EUID == 0 && -t 0 ]] || die "Run as root from an interactive live ISO terminal."
 	if [[ ! -d /sys/firmware/efi ]] || ! mountpoint -q /iso; then
 		die "Boot the NixOS ISO in UEFI mode."
@@ -36,15 +37,20 @@ check_environment() {
 	export NIX_CONFIG="${NIX_CONFIG:-}
 extra-experimental-features = nix-command flakes"
 	# A local checkout may use a prepopulated, signed file cache on offline media.
-	if [[ $1 == local && -n ${NIXOS_INSTALL_CACHE:-} ]]; then
+	if [[ -n ${NIXOS_INSTALL_CACHE:-} ]]; then
 		[[ $NIXOS_INSTALL_CACHE =~ ^/[a-zA-Z0-9_./-]+$ && -f $NIXOS_INSTALL_CACHE/nix-cache-info ]] || die "Invalid local binary cache."
 		export NIX_CONFIG="$NIX_CONFIG
 always-allow-substitutes = true
 substituters = file://$NIXOS_INSTALL_CACHE"
 	else
+		local caches
+		caches=$(nix eval --raw --expr '
+			let settings = (import ./modules/base.nix { pkgs = {}; }).nix.settings;
+			in builtins.concatStringsSep "\n" (map
+				(key: key + " = " + builtins.concatStringsSep " " (builtins.getAttr key settings))
+				[ "extra-substituters" "extra-trusted-public-keys" ])' --impure)
 		export NIX_CONFIG="$NIX_CONFIG
-extra-substituters = https://cache.numtide.com https://noctalia.cachix.org
-extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+$caches"
 		curl -fsS --max-time 15 https://cache.nixos.org/nix-cache-info >/dev/null || die "Check network access and system time."
 	fi
 }
@@ -54,25 +60,20 @@ prepare_checkout() {
 	# The EXIT trap needs this path after main returns.
 	work=$(mktemp -d)
 	trap 'rm -rf -- "$work"' EXIT
-	if [[ $1 == remote ]]; then
-		git clone --single-branch --branch main https://github.com/pszponder/config.git "$work/repo"
+	local revision origin
+	[[ -z $(git status --porcelain) ]] || die "Use a clean Git checkout."
+	revision=$(git rev-parse --verify HEAD)
+	origin=$(git remote get-url origin 2>/dev/null || true)
+	git clone -q --no-local --single-branch .. "$work/repo"
+	[[ $(git -C "$work/repo" rev-parse HEAD) == "$revision" ]] || die "Checkout changed during copy."
+	if [[ $origin =~ ^https://github\.com/[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ ]]; then
+		git -C "$work/repo" remote set-url origin "$origin"
 	else
-		cd "$(dirname "$0")"
-		[[ -z $(git status --porcelain) ]] || die "Use a clean Git checkout."
-		origin=$(git remote get-url origin 2>/dev/null || true)
-		git clone -q --no-local --single-branch .. "$work/repo"
-		# Keep only credential-free GitHub origins.
-		if [[ $origin =~ ^https://github\.com/[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ ]]; then
-			git -C "$work/repo" remote set-url origin "$origin"
-		else
-			git -C "$work/repo" remote remove origin
-		fi
+		git -C "$work/repo" remote remove origin
 	fi
 	cd "$work/repo/nixconfig"
 	# shellcheck source=scripts/credentials.sh
 	source scripts/credentials.sh
-	# shellcheck source=scripts/disk-checks.sh
-	source scripts/disk-checks.sh
 }
 
 # Choose one host and deduplicate stable disk IDs by their underlying device.
@@ -213,8 +214,9 @@ install_system() {
 # Keep the selected device and password hash scoped to this installation.
 main() {
 	local host disk device layout storage script
+	cd "$(dirname "$0")"
 	check_environment "$@"
-	prepare_checkout "$1"
+	prepare_checkout
 	select_target
 	prepare_layout
 	confirm_erasure
@@ -228,9 +230,4 @@ main() {
 	install_system
 }
 
-# Parse the whole script before taking interactive input from the terminal.
-if [[ -z ${BASH_SOURCE[0]:-} ]]; then
-	main remote "$@" </dev/tty
-else
-	main local "$@"
-fi
+main "$@"
