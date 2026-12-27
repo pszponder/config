@@ -46,6 +46,7 @@
   --text-faint: color-mix(in srgb, {{ foreground }} 55%, transparent);
 
   /* Code */
+  --code-background: {{ dark_background }};
   --code-normal: {{ cyan }};
 
   /* Errors and success */

@@ -431,6 +431,7 @@ test_desktop_apps() {
 	theme set plain
 	jq -e '.themes[0].appearance == "dark" and .themes[0].style["editor.background"] == "#1a1b26"' "$zed/themes/dotfiles.json" >/dev/null
 	grep -q -- '--background-primary: #1a1b26' "$vault/.obsidian/themes/Dotfiles/theme.css"
+	grep -Fq -- "--code-background: $(theme color dark_background);" "$vault/.obsidian/themes/Dotfiles/theme.css"
 	grep -q -- '--bold-color: #7aa2f7;' "$vault/.obsidian/themes/Dotfiles/theme.css"
 	grep -q -- '--list-marker-color: #7aa2f7;' "$vault/.obsidian/themes/Dotfiles/theme.css"
 	jq -e '.name == "Dotfiles"' "$vault/.obsidian/themes/Dotfiles/manifest.json" >/dev/null
@@ -447,6 +448,7 @@ test_desktop_apps() {
 	# A light theme reaches the same files.
 	theme set catppuccin-latte
 	jq -e '.themes[0].appearance == "light"' "$zed/themes/dotfiles.json" >/dev/null
+	grep -Fq -- '--code-background: #e3e4e8;' "$vault/.obsidian/themes/Dotfiles/theme.css"
 	grep -q -- '--bold-color: #209fb5;' "$vault/.obsidian/themes/Dotfiles/theme.css"
 	grep -q -- '--italic-color: #40a02b;' "$vault/.obsidian/themes/Dotfiles/theme.css"
 	grep -q -- '--h5-color: #209fb5;' "$vault/.obsidian/themes/Dotfiles/theme.css"
