@@ -47,13 +47,7 @@ test-iso method="local" role="server":
 
 # Exercise encrypted boot on a disposable UEFI VM (requires KVM)
 test-disk:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if command -v rom >/dev/null 2>&1; then
-        rom build .#checks.x86_64-linux.disk -- --no-link
-    else
-        nix build -L --no-link .#checks.x86_64-linux.disk
-    fi
+    bash scripts/build.sh .#checks.x86_64-linux.disk --no-link
 
 # Test a disposable UEFI VM with ssh, console or plain storage (requires KVM)
 test-remote storage="ssh":
@@ -61,21 +55,21 @@ test-remote storage="ssh":
 
 # Format tracked and new files
 fmt:
-    git ls-files --cached --others --exclude-standard -z -- {{ nix_files }} | xargs -0 -r nixfmt
-    git ls-files --cached --others --exclude-standard -z -- {{ oxfmt_files }} | xargs -0 -r oxfmt --write --
-    git ls-files --cached --others --exclude-standard -z -- {{ bash_files }} | xargs -0 -r shfmt -ln bash -s -w
+    bash scripts/files.sh {{ nix_files }} | xargs -0 -r nixfmt
+    bash scripts/files.sh {{ oxfmt_files }} | xargs -0 -r oxfmt --write --
+    bash scripts/files.sh {{ bash_files }} | xargs -0 -r shfmt -ln bash -s -w
 
 # Check formatting without changing files
 fmt-check:
-    git ls-files --cached --others --exclude-standard -z -- {{ nix_files }} | xargs -0 -r nixfmt --check
-    git ls-files --cached --others --exclude-standard -z -- {{ oxfmt_files }} | xargs -0 -r oxfmt --check --
-    git ls-files --cached --others --exclude-standard -z -- {{ bash_files }} | xargs -0 -r shfmt -ln bash -s -d
+    bash scripts/files.sh {{ nix_files }} | xargs -0 -r nixfmt --check
+    bash scripts/files.sh {{ oxfmt_files }} | xargs -0 -r oxfmt --check --
+    bash scripts/files.sh {{ bash_files }} | xargs -0 -r shfmt -ln bash -s -d
 
 # Lint Nix and Bash files, excluding generated files and Zsh scripts
 lint:
     statix check . --ignore 'hosts/*/hardware-configuration.nix'
-    git ls-files --cached --others --exclude-standard -z -- {{ nix_files }} | xargs -0 -r deadnix --fail
-    git ls-files --cached --others --exclude-standard -z -- {{ bash_files }} | xargs -0 -r shellcheck --shell=bash
+    bash scripts/files.sh {{ nix_files }} | xargs -0 -r deadnix --fail
+    bash scripts/files.sh {{ bash_files }} | xargs -0 -r shellcheck --shell=bash
 
 # Validate flake outputs
 check:
@@ -89,13 +83,7 @@ ok: fmt validate
 
 # Build a host without activating it; creates ./result
 build host=`hostname`:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if command -v rom >/dev/null 2>&1; then
-        rom build .#nixosConfigurations.{{ quote(host) }}.config.system.build.toplevel -- --out-link ./result
-    else
-        nix build .#nixosConfigurations.{{ quote(host) }}.config.system.build.toplevel --out-link ./result
-    fi
+    bash scripts/build.sh .#nixosConfigurations.{{ quote(host) }}.config.system.build.toplevel --out-link ./result
 
 # Compare the target's active system with a local build without uploading it
 diff-remote host target="":
