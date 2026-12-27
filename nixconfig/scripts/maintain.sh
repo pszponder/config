@@ -82,7 +82,11 @@ main() {
 		nix eval --no-write-lock-file --json "$config" --apply 'c: { inherit (c.networking) hostName; inherit (c.machine) remoteAccess; }' |
 			jq -e --arg host "$host" '.hostName == $host and .remoteAccess' >/dev/null || die "Refusing activation without matching hostname and remote access."
 	fi
-	nix build --no-write-lock-file --out-link "$work/system" "$config.system.build.toplevel"
+	if command -v rom >/dev/null 2>&1; then
+		rom build "$config.system.build.toplevel" -- --no-write-lock-file --out-link "$work/system"
+	else
+		nix build --no-write-lock-file --out-link "$work/system" "$config.system.build.toplevel"
+	fi
 	system=$(readlink -f "$work/system")
 	check_host
 	if [[ $action == diff ]]; then

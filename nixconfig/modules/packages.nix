@@ -52,6 +52,7 @@ in
       nixd
       llmAgents.opencode2
       llmAgents.pi
+      rom
       llmAgents.sandbox-runtime
       starship
       stow

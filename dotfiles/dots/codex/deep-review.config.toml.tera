@@ -1,0 +1,3 @@
+# Layered on top of ~/.codex/config.toml via `codex --profile deep-review` (alias `cxd`).
+# Keep model selection in the base config so this profile only raises reasoning effort.
+model_reasoning_effort = "xhigh"

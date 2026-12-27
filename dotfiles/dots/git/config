@@ -189,7 +189,7 @@
     # --- Remote Tracking & Sync ---
     # ==============================
     fa = fetch --all --prune                          # Prune deleted remotes
-    up = "!f() { git fetch --all --prune -v && if git remote | grep -qx upstream; then git merge upstream/main; else git merge origin/main; fi; }; f"
+    up = "!f() { if git remote | grep -qx upstream; then git pull --rebase --prune -v upstream main; else git pull --rebase --prune -v origin main; fi; }; f"
 
     # ===============================
     # --- Cleaning Local Branches ---

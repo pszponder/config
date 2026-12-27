@@ -33,6 +33,11 @@ test_server() {
 	# The dotfiles hook applies the default theme on a machine without one.
 	[[ $(<"$home/.local/state/theme/current/theme.name") == catppuccin ]]
 	[[ -s $config/atuin/themes/dotfiles.toml && -s $config/btop/themes/dotfiles.theme ]]
+	grep -qx 'model_reasoning_effort = "xhigh"' "$home/.codex/deep-review.config.toml"
+	grep -qx 'model_reasoning_effort = "low"' "$home/.codex/fast.config.toml"
+	echo '# local profile override' >>"$home/.codex/fast.config.toml"
+	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	grep -qx '# local profile override' "$home/.codex/fast.config.toml"
 	run_profile mise config ls
 	grep -q config.linux.toml "$tmp/log"
 }
