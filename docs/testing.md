@@ -13,20 +13,23 @@ The last command must print the flag. Version 2026.11.6 works. If an older devel
 Before merging, complete [container setup](#container-setup) and run the suite. Run the separate smoke check only on a machine configured from this checkout.
 
 ```sh
-just test-all
+just test-ci
 just smoke
 ```
+
+The [CI workflow](../.github/workflows/check.yml) runs `just test` on pull requests and pushes to main. Scheduled and manually dispatched runs include Ubuntu container tests. The [NixOS VM tests](../nixconfig/docs/testing.md) run separately and require an appropriate host.
 
 ## Choose a check
 
 | Command | What a pass means |
 | --- | --- |
-| `just check` | Portable formatting and lint checks pass. NixOS modules and flake checks evaluate without building or activating a system. |
+| `just test` | Checks, profile transitions, interactive shells and script tests pass without a container runtime. |
+| `just check` | Local Markdown links and heading anchors resolve. Portable formatting and lint checks pass. NixOS modules and flake checks evaluate without building or activating a system. |
 | `just test-profiles` | Real mise renders links and templates in temporary homes. It handles repeated applies, backup consent and refusal, role changes, and simulated Linux and NixOS markers. |
 | `just test-shells` | Interactive Bash, Zsh and Fish load shared defaults, aliases or abbreviations, and helpers with optional integrations hidden. |
 | `just test-scripts` | Mocked commands confirm updater argument handling, activation consent, SSH overwrite protection and file launcher quoting. |
 | `just test-containers` | The profile suite also passes in a disposable Ubuntu userspace with networking disabled. |
-| `just test-all` | All five suites above pass. A missing container runtime or image fails the run. |
+| `just test-ci` | `just test` and `just test-containers` pass. A missing container runtime or image fails the run. |
 | `just smoke` | The current user's managed links resolve to this checkout, expected templates exist, and required commands are available. This read-only check runs separately. |
 
 ## Container setup

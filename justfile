@@ -20,23 +20,37 @@ check: check-dots
     nixfmt --check devenv.nix
     cd nixconfig && just validate
 
-# Check the portable scripts and config files without applying user settings
-check-dots:
+# Format the whole repository
+fmt:
+    just portable-format write
+    nixfmt devenv.nix
+    cd nixconfig && just fmt
+
+# Check portable files and local Markdown links
+check-dots: (portable-format "check")
+    perl scripts/check-links.pl
+
+[private]
+portable-format mode:
     #!/usr/bin/env bash
     set -euo pipefail
     # Check portable files from the repository root, including untracked additions.
     main() {
         local -a files=(
             setup.sh scripts/*.sh
-            dotfiles/*.sh dotfiles/scripts/bootstrap-*.sh dotfiles/tests/*.sh
+            dotfiles/*.sh dotfiles/scripts/*.sh dotfiles/tests/*.sh
             dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh}
             dotfiles/dots/{shell/*.sh,shell/aliases*,claude/*.sh,noctalia/*.sh}
         )
-        shfmt -ln bash -d "${files[@]}"
+        local shell=-d fish=--check ox=--check
+        if [[ {{mode}} == write ]]; then
+            shell=-w fish=--write ox=--write
+        fi
+        shfmt -ln bash "$shell" "${files[@]}"
         shellcheck -s bash -S warning "${files[@]}"
         zsh -n dotfiles/dots/zsh/zshrc
-        git ls-files --cached --others --exclude-standard -z -- '*.fish' | xargs -0 -r fish_indent --check
-        git ls-files --cached --others --exclude-standard -z -- '*.md' '*.json' '*.toml' '*.yaml' '*.yml' ':!nixconfig/**' ':!**/lazy-lock.json' | xargs -0 -r oxfmt --check --
+        git ls-files --cached --others --exclude-standard -z -- '*.fish' | xargs -0 -r fish_indent "$fish"
+        git ls-files --cached --others --exclude-standard -z -- '*.md' '*.json' '*.toml' '*.yaml' '*.yml' ':!nixconfig/**' ':!**/lazy-lock.json' | xargs -0 -r oxfmt "$ox" --
     }
 
     main "$@"
@@ -57,8 +71,15 @@ test-scripts:
 test-containers:
     bash dotfiles/tests/containers.sh
 
-# Require every automated suite, including container coverage
-test-all: check test-profiles test-shells test-scripts test-containers
+# Run checks and isolated tests without a container runtime
+test: check test-profiles test-shells test-scripts
+
+# Include the offline Ubuntu profile suite
+test-ci: test test-containers
+
+# Keep existing callers working
+[private]
+test-all: test-ci
 
 # Inspect installed links and dependencies without applying changes
 smoke:

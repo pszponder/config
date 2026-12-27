@@ -23,6 +23,7 @@ in
     just
     nixfmt
     oxfmt
+    perl
     shellcheck
     shfmt
     statix

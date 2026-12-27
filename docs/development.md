@@ -43,10 +43,12 @@ just check
 Before merging, run the [full suite](testing.md). Check container prerequisites first.
 
 ```sh
-just test-all
+just test-ci
 ```
 
 ## Formatting
+
+Run `just fmt` from the repository root to format both trees. Review `git diff` afterward.
 
 | Files                               | Formatter                       |
 | ----------------------------------- | ------------------------------- |
