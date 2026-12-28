@@ -26,6 +26,11 @@ if [[ $updated_cities != "$(jq -c '. // []' <<<"${current_cities:-null}")" ]]; t
 	omarchy bar set omarchy.elsewhen cities "$updated_cities" --json
 fi
 
+dock_pins=(folio omarchy-browser omarchy-terminal obsidian omawrite)
+if [[ $(omarchy dock pinned) != "$(printf '%s\n' "${dock_pins[@]}")" ]]; then
+	omarchy dock pinned "${dock_pins[@]}"
+fi
+
 current="$HOME/.local/state/omarchy/current"
 wallpaper="$current/theme/backgrounds/1-totoro.webp"
 
