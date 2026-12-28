@@ -81,11 +81,13 @@ variants = [
 "~/scratch" = {}
 
 [bootstrap.hooks.post-dotfiles]
-description = "Apply the current colour theme, or the default one on a new machine"
+description = "Apply the Codex status line and the current colour theme"
 run = '''
 # Render each app's theme files from the linked checkout. Keep the theme already
 # chosen on this machine. theme-set-bat rebuilds Bat's cache when Bat exists.
 main() {
+    mise_config=$(readlink -f "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/config.toml")
+    bash "${mise_config%/*}/../../scripts/apply-codex-status-line.sh" || return
     theme="$HOME/.local/bin/theme"
     [ -x "$theme" ] || return 0
     if [ -f "$HOME/.local/state/theme/current/theme.name" ]; then

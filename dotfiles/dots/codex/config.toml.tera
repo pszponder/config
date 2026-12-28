@@ -1,17 +1,3 @@
 [tui]
 # The theme command links each theme's palette to $CODEX_HOME/themes/dotfiles.tmTheme.
 theme = "dotfiles"
-# All options available through /statusline
-status_line = [
-  "current-dir",
-  "git-branch",
-  "model-with-reasoning",
-  "context-window-size",
-  "context-used",
-  "used-tokens",
-  # "total-input-tokens",
-  # "total-output-tokens",
-  "five-hour-limit",
-  "weekly-limit",
-  "thread-id",
-]

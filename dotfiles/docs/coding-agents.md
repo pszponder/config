@@ -79,7 +79,7 @@ Profiles live in `~/.codex/<name>.config.toml` and contain only values that diff
 
 ## Codex
 
-Mise renders the Codex config when the destination file is missing. Edit `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`) for the current machine. Edit [the template](../dots/codex/config.toml.tera) to change defaults for new installations.
+Mise renders the Codex config when the destination file is missing. Edit `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`) for the current machine. Edit [the template](../dots/codex/config.toml.tera) to change defaults for new installations. Bootstrap and `mise dot apply` merge [the shared status line](../dots/codex/status-line.toml) into the active Codex config on every run, preserving other settings.
 
 ## Claude Code status line
 
