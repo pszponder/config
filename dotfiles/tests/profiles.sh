@@ -23,6 +23,9 @@ test_server() {
 	fi
 	run_profile ./bootstrap.sh --role workstation --desktop noctalia --dry-run --only dotfiles,final-hook
 	grep -q bootstrap-fonts.sh "$tmp/log"
+	if grep -Eq 'bootstrap-kanata\.sh|bootstrap-ssh\.sh|setup-git-hooks\.sh|remote-ssh\.sh' "$tmp/log"; then
+		exit 1
+	fi
 	[[ ! -e $config/dotfiles && ! -e $config/noctalia ]]
 	run_profile ./bootstrap.sh --only dotfiles,final-hook
 	[[ -L $config/git/config && ! -e $config/ghostty && ! -e $config/Code ]]
@@ -106,7 +109,11 @@ test_omarchy() {
 	echo stock >"$config/git/config"
 	echo stock >"$config/herdr/config.toml"
 	echo stock >"$config/tmux/tmux.conf"
-	run_profile ./bootstrap.sh --role workstation --desktop omarchy --dry-run --only dotfiles
+	run_profile ./bootstrap.sh --role workstation --desktop omarchy --dry-run --only dotfiles,final-hook
+	for script in bootstrap-kanata bootstrap-ssh setup-git-hooks remote-ssh; do
+		grep -Fq "$script.sh" "$tmp/log"
+	done
+	grep -Fq 'devenv shell -- true' "$tmp/log"
 	[[ ! -e $config/dotfiles && ! -e $config/omarchy/themes ]]
 	grep -Fq "Ghostty config requires backup before apply: $config/ghostty/config" "$tmp/log"
 	grep -Fq "CLI config requires backup before apply: $config/btop/btop.conf" "$tmp/log"

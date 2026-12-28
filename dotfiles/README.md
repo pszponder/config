@@ -41,7 +41,9 @@ Run **one** command from `dotfiles/`. Append `--dry-run` to preview a specific c
 | Noctalia and Umbriel | `./bootstrap.sh --role workstation --desktop noctalia` |
 | Existing Omarchy desktop | `./bootstrap.sh --role workstation --desktop omarchy` |
 
-Full setup installs tools, creates directories and sets up SSH keys. Review backup prompts and set passphrases for any new SSH keys. The [repository development environment](../docs/development.md) is a separate step. Open a new shell, then check the installed files.
+Full setup installs tools and creates directories. On Omarchy, it also creates missing SSH keys, installs the checkout’s [Git hooks](../docs/git-hooks.md), switches its GitHub origin to SSH, and starts the shared Kanata keyboard remapping service with `sudo`. Add `~/.ssh/github/pszponder/personal.pub` to your GitHub account before fetching or pushing over SSH if that key is new.
+
+To apply just the Kanata setup or refresh its keymap, run `mise run bootstrap-kanata` from `dotfiles/`. Review backup prompts and set passphrases for any new SSH keys. See the [repository development environment](../docs/development.md) for additional development tools.
 
 ```sh
 mise dot status

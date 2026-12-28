@@ -1,6 +1,6 @@
 # Kanata keyboard shortcuts
 
-Only [tpx1](../hosts/tpx1/default.nix) enables Kanata. The [keymap](../modules/kanata/kanata.kbd) assumes US QWERTY. Kanata detects keyboards automatically, so these shortcuts can also apply to external keyboards.
+On NixOS, [tpx1](../hosts/tpx1/default.nix) enables Kanata. The Omarchy dotfiles bootstrap also installs Kanata and loads the same keymap. The [keymap](../modules/kanata/kanata.kbd) assumes US QWERTY. Kanata detects keyboards automatically, so these shortcuts can also apply to external keyboards.
 
 ## Tap or hold
 
@@ -58,4 +58,6 @@ kanata --cfg modules/kanata/kanata.kbd --check
 just switch
 ```
 
-If the mappings do not take effect, inspect the service logs for the current boot with `journalctl -u kanata-default -b`.
+On Omarchy, run `mise run bootstrap-kanata` from `dotfiles/` to install or refresh the system copy of the keymap and restart the service.
+
+If the mappings do not take effect, inspect the service logs for the current boot. Use `journalctl -u kanata-default -b` on NixOS and `sudo journalctl -u dotfiles-kanata -b` on Omarchy.

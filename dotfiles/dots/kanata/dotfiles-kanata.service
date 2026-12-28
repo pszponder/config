@@ -1,0 +1,14 @@
+[Unit]
+Description=Kanata keyboard remapping
+
+[Service]
+ExecStartPre=/usr/bin/modprobe uinput
+ExecStart=/usr/bin/kanata --cfg /etc/dotfiles-kanata/kanata.kbd --no-wait
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
