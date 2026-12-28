@@ -77,9 +77,13 @@
     }
   },
   "FirefoxHome": {
+    "Highlights": false,
     "Locked": true,
+    "Search": true,
+    "Snippets": false,
     "SponsoredStories": false,
     "SponsoredTopSites": false,
+    "Stories": false,
     "TopSites": false,
     "Weather": false,
     "Widgets": {
@@ -88,6 +92,10 @@
   },
   "HttpsOnlyMode": "force_enabled",
   "Preferences": {
+    "browser.startup.page": {
+      "Status": "user",
+      "Value": 3
+    },
     "sidebar.revamp": {
       "Status": "user",
       "Value": true

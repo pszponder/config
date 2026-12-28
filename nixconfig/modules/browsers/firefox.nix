@@ -115,7 +115,6 @@
           "browser.discovery.enabled" = false;
           "browser.shell.checkDefaultBrowser" = false;
           "browser.aboutConfig.showWarning" = false;
-          "browser.startup.page" = 3;
           "browser.startup.homepage_override.mstone" = "ignore";
           "browser.aboutwelcome.enabled" = false;
           "browser.profiles.enabled" = true;
