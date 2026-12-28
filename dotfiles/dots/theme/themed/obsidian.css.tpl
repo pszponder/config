@@ -48,6 +48,16 @@
   /* Code */
   --code-background: {{ dark_background }};
   --code-normal: {{ cyan }};
+  --code-comment: var(--text-muted);
+  --code-function: {{ blue }};
+  --code-important: {{ orange }};
+  --code-keyword: {{ red }};
+  --code-operator: {{ blue }};
+  --code-property: {{ cyan }};
+  --code-punctuation: {{ foreground }};
+  --code-string: {{ green }};
+  --code-tag: {{ red }};
+  --code-value: {{ yellow }};
 
   /* Errors and success */
   --text-error: {{ red }};
@@ -114,19 +124,6 @@ body:not(.tasks) :is(.HyperMD-task-line, .task-list-item)[data-task="-"] {
   color: var(--text-muted);
   text-decoration: line-through;
 }
-
-/* Code blocks */
-.markdown-rendered code {
-  color: {{ cyan }};
-}
-
-/* Syntax highlighting */
-.cm-s-obsidian span.cm-keyword { color: {{ red }}; }
-.cm-s-obsidian span.cm-string { color: {{ green }}; }
-.cm-s-obsidian span.cm-number { color: {{ yellow }}; }
-.cm-s-obsidian span.cm-comment { color: {{ secondary_foreground or muted }}; }
-.cm-s-obsidian span.cm-operator { color: {{ blue }}; }
-.cm-s-obsidian span.cm-def { color: {{ blue }}; }
 
 /* Links */
 .markdown-rendered a {
