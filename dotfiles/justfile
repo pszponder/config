@@ -38,3 +38,15 @@ kanata:
 # Apply Omarchy desktop settings
 omarchy:
     mise run bootstrap-omarchy
+
+# Show the selected profile and its source
+profile:
+    @bash scripts/profile.sh
+
+# Upgrade mise tools within configured version constraints
+update:
+    mise up
+
+# List backup directories from setup and mise
+backups:
+    @bash scripts/backups.sh

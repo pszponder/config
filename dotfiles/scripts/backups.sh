@@ -127,3 +127,20 @@ backup_ghostty_config() {
 		backup_conflicts "Ghostty config" "${target%/*}/.dotfiles-backup.XXXXXX" "$target"
 	fi
 }
+
+# Only list backup directories. Never descend into their contents.
+list_backups() {
+	local config=${XDG_CONFIG_HOME:-$HOME/.config} state=${MISE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/mise}
+	local path found=false
+	for path in "$HOME"/.shell-config.backup.?????? "$config"/mise.backup.?????? \
+		"$config"/*/.dotfiles-backup.?????? "$state"/dotfiles-backups/*; do
+		[[ -d $path && ! -L $path ]] || continue
+		printf '%s\n' "$path"
+		found=true
+	done
+	if [[ $found == false ]]; then echo "No backup directories found."; fi
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+	list_backups
+fi

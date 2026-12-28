@@ -45,6 +45,20 @@ Full setup installs tools and creates directories. On Linux outside NixOS, it in
 
 The Omarchy bootstrap applies the Catppuccin theme and its Totoro wallpaper. From the repository root, run `just dots omarchy` to repeat just that setup, or `just dots kanata` to apply only the Kanata setup or refresh its keymap. Review backup prompts and set passphrases for any new SSH keys. See the [repository development environment](../docs/development.md) for additional development tools.
 
+## Everyday maintenance
+
+From the repository root, check which profile setup would use and review pending changes.
+
+```sh
+just dots profile
+just dots status
+just dots diff
+```
+
+Run `just dots apply` to write reviewed changes. Use `just dots update` separately to upgrade mise tools within their configured versions. To switch profiles, use the [setup commands](#choose-a-profile).
+
+If setup stopped midway, run `just dots backups` to locate saved files and follow the [recovery guide](docs/mise-configuration.md#preview-and-recovery).
+
 ## Next steps
 
 - [Manage profiles, sync files or recover from conflicts](docs/mise-configuration.md)

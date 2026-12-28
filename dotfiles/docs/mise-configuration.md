@@ -1,6 +1,6 @@
 # Manage dotfiles with mise
 
-Run commands from the trusted dotfiles checkout unless a step specifies otherwise.
+Run Just and setup commands from the repository root. For direct mise diagnostics, work in the trusted `dotfiles/` directory.
 
 ```sh
 cd ~/repos/github/pszponder/config/dotfiles
@@ -92,32 +92,34 @@ alias update-tools="mise up"
 
 ### From the repository root
 
-Use these shortcuts with a trusted mise configuration.
+Run `just dots profile` to see the selected role, desktop and source. If the source is `DOTFILES_PROFILE`, that environment variable overrides the saved marker for this shell. Run `just dots` for the full command list.
 
-| Task                   | Command                        |
-| ---------------------- | ------------------------------ |
-| Preview bootstrap      | `bash setup.sh dots --dry-run` |
-| Run full setup         | `bash setup.sh dots`           |
-| Review managed files   | `just dots status`             |
-| Preview changes        | `just dots diff`               |
-| Apply reviewed changes | `just dots apply`              |
+| Task                                     | Command                        |
+| ---------------------------------------- | ------------------------------ |
+| Preview bootstrap                        | `bash setup.sh dots --dry-run` |
+| Run full setup                           | `bash setup.sh dots`           |
+| Review managed files                     | `just dots status`             |
+| Preview changes                          | `just dots diff`               |
+| Apply reviewed changes                   | `just dots apply`              |
+| Upgrade tools within configured versions | `just dots update`             |
+| List backup directories                  | `just dots backups`            |
 
 ### Sync another machine
 
-On Omarchy, **Update → Omarchy** runs the [post-update hook](../dots/omarchy/hooks/post-update.d/50-dotfiles) after system updates. It pulls the checkout's configured upstream with `git pull --ff-only`, applies dotfiles with `mise dot apply --yes`, and upgrades mise tools with `mise up`. If the pull fails, the hook stops before running mise. If you already bootstrapped the Omarchy profile, run `mise dot apply` once from the updated checkout to install the hook.
+On Omarchy, **Update → Omarchy** runs the [post-update hook](../dots/omarchy/hooks/post-update.d/50-dotfiles) after system updates. It pulls the checkout's configured upstream with `git pull --ff-only`, applies dotfiles with `mise dot apply --yes`, and upgrades mise tools with `mise up`. If the pull fails, the hook stops before running mise. If you already bootstrapped the Omarchy profile, run `just dots apply` once from the updated checkout to install the hook.
 
-After pushing changes, run these commands from `dotfiles/` on the other machine. Symlinked files change as soon as Git updates the checkout.
+After pushing changes, run these commands from the repository root on the other machine. Symlinked files change as soon as Git updates the checkout.
 
 ```sh
 git pull --ff-only
-mise dot diff
+just dots diff
 ```
 
 Back up local edits before applying.
 
 ```sh
-mise dot apply
-mise dot status
+just dots apply
+just dots status
 ```
 
 ### Retire managed files
@@ -125,10 +127,10 @@ mise dot status
 Save any local copy before deleting its source. Remove the profile mapping if you retire an entire app or explicitly mapped file. Preview cleanup on each machine.
 
 ```sh
-mise dot apply --prune --dry-run
+just dots apply --prune --dry-run
 ```
 
-Run `mise dot apply --prune` only after checking the proposed removals.
+Run `just dots apply --prune` only after checking the proposed removals.
 
 ### Desktop overrides
 
@@ -146,6 +148,6 @@ Preview requires mise and a trusted checkout. It shows CLI, Ghostty and shell co
 
 On apply, bootstrap checks marker paths and mise compatibility before offering backups. It collects all backup approvals before moving any files. It then links mise, applies the selected layers and prunes retired links on explicit profile changes.
 
-On failure, bootstrap restores backups where the original path remains vacant and leaves other backups for manual review. If interrupted, check `mise dot status` and the printed backup directories. Links may have changed even if the previous marker remains. Compare the originals before restoring files, then repeat the preview.
+On failure, bootstrap restores backups where the original path remains vacant and leaves other backups for manual review. If interrupted, run `just dots status` and `just dots backups`. The latter lists directories for shell, mise and application backups, including mise’s timestamped backups. It leaves the contents untouched. Links may have changed even if the previous marker remains. Compare the originals before restoring files, then repeat the preview.
 
 For more options, see the [mise CLI reference](https://mise.jdx.dev/cli/).
