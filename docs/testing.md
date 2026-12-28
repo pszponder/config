@@ -17,7 +17,7 @@ just test-ci
 just smoke
 ```
 
-The [CI workflow](../.github/workflows/check.yml) runs `just test` on pull requests and pushes to main. Scheduled and manually dispatched runs include Ubuntu container tests. The [NixOS VM tests](../nixconfig/docs/testing.md) run separately and require an appropriate host.
+The [NixOS VM tests](../nixconfig/docs/testing.md) run separately and require an appropriate host.
 
 ## Choose a check
 

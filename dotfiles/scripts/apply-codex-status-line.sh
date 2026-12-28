@@ -5,14 +5,14 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 codex_home=${CODEX_HOME:-$HOME/.codex}
 # Resolve a relative CODEX_HOME before running mise in the isolated directory.
 case "$codex_home" in
-	/*) ;;
-	*) codex_home="$PWD/$codex_home" ;;
+/*) ;;
+*) codex_home="$PWD/$codex_home" ;;
 esac
 
 config_dir=$(mktemp -d)
 trap 'rm -rf -- "$config_dir"' EXIT
 cp "$script_dir/../dots/codex/status-line.toml" "$config_dir/status-line.toml"
-cat > "$config_dir/config.toml" <<'TOML'
+cat >"$config_dir/config.toml" <<'TOML'
 [dotfiles."~/config.toml/status-line"]
 source = "status-line.toml"
 merge = true
