@@ -26,6 +26,10 @@ if [[ $updated_cities != "$(jq -c '. // []' <<<"${current_cities:-null}")" ]]; t
 	omarchy bar set omarchy.elsewhen cities "$updated_cities" --json
 fi
 
+if [[ $(omarchy bar get omarchy.power showPercentage) != true ]]; then
+	omarchy bar set omarchy.power showPercentage true --json
+fi
+
 dock_pins=(folio omarchy-browser omarchy-terminal obsidian omawrite)
 if [[ $(omarchy dock pinned) != "$(printf '%s\n' "${dock_pins[@]}")" ]]; then
 	omarchy dock pinned "${dock_pins[@]}"
