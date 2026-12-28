@@ -1,4 +1,4 @@
-# Project tasks and links needed to install the global mise configuration.
+# Bootstrap hooks and links needed to install the global mise configuration.
 # Run from the trusted dotfiles checkout as the target user.
 # Link mise files individually without parsing the miserc template as a project config.
 [dotfiles."mise"]
@@ -18,33 +18,6 @@ source = "dots/claude/statusline-command.sh"
 source = "dots/claude/settings.json"
 merge = true
 permissions = "0600"
-
-[tasks.bootstrap-devenv]
-description = "Install and configure the repository development environment"
-raw = true
-run = "bash scripts/devenv.sh"
-
-[tasks.bootstrap-ssh]
-description = "Generate the default and personal GitHub SSH keys"
-raw = true
-run = "./scripts/ssh.sh"
-
-[tasks.bootstrap-dirs]
-description = "Create the home directory layout"
-run = 'MISE_CONFIG_DIR="$PWD/dots/mise" mise bootstrap files apply'
-
-[tasks.bootstrap-fonts]
-description = "Install Nerd Fonts on non-NixOS Linux workstations"
-run = "bash scripts/fonts.sh"
-
-[tasks.bootstrap-kanata]
-description = "Install Kanata and enable keyboard remapping on Omarchy"
-raw = true
-run = "bash scripts/kanata.sh"
-
-[tasks.bootstrap-omarchy]
-description = "Set up the Omarchy desktop"
-run = "bash scripts/omarchy.sh"
 
 [bootstrap.hooks.final]
 description = "Set up the development environment, workstation fonts, and Omarchy desktop"

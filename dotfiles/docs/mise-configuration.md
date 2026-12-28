@@ -60,7 +60,7 @@ mise bootstrap --only packages,tools
 | Install declared tools             | `mise install`                  |
 | Upgrade within version constraints | `mise up`                       |
 | Install only system packages       | `mise bootstrap packages apply` |
-| List project tasks                 | `mise tasks ls`                 |
+| List dotfile recipes from the root | `just --list dots`              |
 | Inspect the Linux layer explicitly | `mise -E linux config ls`       |
 
 Use `config.local.toml` or `miserc.local.toml` under `~/.config/mise` for machine-specific overrides. If you set `MISE_ENV=ubuntu`, switch to `linux`.

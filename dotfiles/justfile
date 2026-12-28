@@ -22,32 +22,32 @@ apply *args:
 # Create managed directories
 [group("Tools and desktop")]
 dirs:
-    mise run bootstrap-dirs
+    MISE_CONFIG_DIR="$PWD/dots/mise" mise bootstrap files apply
 
 # Install workstation fonts
 [group("Tools and desktop")]
 fonts:
-    mise run --skip-tools bootstrap-fonts
+    bash scripts/fonts.sh
 
 # Set up SSH keys
 [group("Tools and desktop")]
 ssh:
-    mise run bootstrap-ssh
+    ./scripts/ssh.sh
 
 # Configure the development environment
 [group("Tools and desktop")]
 devenv:
-    mise run bootstrap-devenv
+    bash scripts/devenv.sh
 
 # Refresh Kanata on Omarchy
 [group("Tools and desktop")]
 kanata:
-    mise run bootstrap-kanata
+    bash scripts/kanata.sh
 
 # Apply Omarchy desktop settings
 [group("Tools and desktop")]
 omarchy:
-    mise run bootstrap-omarchy
+    bash scripts/omarchy.sh
 
 # Show the selected profile and its source
 [group("Managed files")]
