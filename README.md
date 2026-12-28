@@ -20,6 +20,15 @@ Use the standard checkout path for automatic Git identity selection. If the inst
 git clone https://github.com/pszponder/config.git ~/repos/github/pszponder/config
 ```
 
+### Git quickstart
+
+From the checkout root:
+
+- If you have a GitHub SSH key configured, run `just remote-ssh` to switch this checkout’s `origin` from HTTPS to SSH.
+- Run `devenv shell` to install the Git hooks. If devenv is unavailable, run `just setup-git-hooks`. See [Git hooks](docs/git-hooks.md) for details.
+
+## Set up dotfiles
+
 Use `bash setup.sh dots` as your regular user to set up dotfiles on an installed system, including Omarchy. From the checkout root, preview a [dotfile profile](dotfiles/README.md#choose-a-profile) after reviewing and trusting the mise configuration.
 
 ```sh
