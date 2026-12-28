@@ -98,7 +98,7 @@ test_omarchy() {
 	home=$tmp/omarchy
 	config=$home/.config
 	mkdir -p "$config"/{ghostty,btop}
-	echo stock >"$config/ghostty/config"
+	printf 'font-family = "JetBrainsMono Nerd Font"\nfont-size = 15\n' >"$config/ghostty/config"
 	echo stock >"$config/btop/btop.conf"
 	echo stock >"$home/.bashrc"
 	echo stock >"$config/mimeapps.list"
@@ -122,10 +122,9 @@ test_omarchy() {
 	done
 	grep -Fq 'devenv shell -- true' "$tmp/log"
 	[[ ! -e $config/dotfiles && ! -e $config/omarchy/themes ]]
-	grep -Fq "Ghostty config requires backup before apply: $config/ghostty/config" "$tmp/log"
 	grep -Fq "CLI config requires backup before apply: $config/btop/btop.conf" "$tmp/log"
 	grep -Fq "CLI config requires backup before apply: $config/opencode/cli.json" "$tmp/log"
-	grep -qx stock "$config/ghostty/config"
+	grep -qx 'font-size = 15' "$config/ghostty/config"
 	for file in git/config herdr/config.toml tmux/tmux.conf; do
 		grep -Fq "~/.config/$file would be moved" "$tmp/log"
 		grep -qx stock "$config/$file"
@@ -140,9 +139,11 @@ test_omarchy() {
 	[[ -f $config/dotfiles/omarchy && $home/.bashrc -ef dots/bash/bashrc ]]
 	grep -Fq /usr/share/omarchy/default/bash/env-bootstrap "$home/.bashrc"
 	grep -qx 'color_theme = "dotfiles"' "$config/btop/btop.conf"
-	[[ ! -e $config/ghostty/config && -f $config/ghostty/config.ghostty && -f $config/Code/User/settings.json ]]
+	[[ -f $config/ghostty/config && -f $config/ghostty/config.ghostty && -f $config/Code/User/settings.json ]]
+	grep -qx 'font-size = 15' "$config/ghostty/config"
+	if grep -q '^font-\(family\|size\)' "$config/ghostty/config.ghostty"; then exit 1; fi
 	for stock in "$home"/.shell-config.backup.*/.bashrc "$config"/btop/.dotfiles-backup.*/btop.conf \
-		"$config"/ghostty/.dotfiles-backup.*/config "$config"/opencode/.dotfiles-backup.*/cli.json \
+		"$config"/opencode/.dotfiles-backup.*/cli.json \
 		"$config/mimeapps.list" "$config/xdg-terminals.list"; do
 		grep -qx stock "$stock"
 	done
@@ -157,6 +158,13 @@ test_omarchy() {
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
 	# A later run follows the saved marker without asking again.
 	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	grep -qx 'font-size = 15' "$config/ghostty/config"
+	if grep -q '^font-\(family\|size\)' "$config/ghostty/config.ghostty"; then exit 1; fi
+	# Seed a writable config on machines where previous bootstrap removed it.
+	rm "$config/ghostty/config"
+	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	[[ -f $config/ghostty/config && ! -L $config/ghostty/config ]]
+	grep -qx 'font-size = 12' "$config/ghostty/config"
 	run_profile mise config ls
 	grep -q config.workstation.toml "$tmp/log"
 	grep -q config.omarchy.toml "$tmp/log"
@@ -186,6 +194,9 @@ test_desktop() {
 	[[ $config/xdg-terminals.list -ef dots/xdg/xdg-terminals.list ]]
 	jq -e '.includeCoAuthoredBy == false and .statusLine.type == "command"' "$home/.claude/settings.json" >/dev/null
 	[[ -f $config/ghostty/config.ghostty && -f $config/Code/User/settings.json ]]
+	grep -Fxq 'font-family = "CaskaydiaCove Nerd Font"' "$config/ghostty/config.ghostty"
+	grep -Fxq 'font-family = "JetBrainsMono Nerd Font"' "$config/ghostty/config.ghostty"
+	grep -Fxq 'font-size = 12' "$config/ghostty/config.ghostty"
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
 	if grep -qi noctalia "$config/ghostty/config.ghostty" "$config/Code/User/settings.json"; then
 		exit 1

@@ -138,8 +138,7 @@ backup_cli_config() {
 	fi
 }
 
-# Ghostty merges its legacy config file under config.ghostty, so a stock
-# config (such as Omarchy's) would keep overriding unset options.
+# Outside Omarchy, back up the legacy config before applying our defaults.
 backup_ghostty_config() {
 	local preview=$1 target=${XDG_CONFIG_HOME:-"$HOME/.config"}/ghostty/config
 
@@ -149,6 +148,18 @@ backup_ghostty_config() {
 	else
 		backup_conflicts "Ghostty config" "${target%/*}/.dotfiles-backup.XXXXXX" "$target"
 	fi
+}
+
+# Omarchy's font and text-size commands edit this file in place.
+seed_omarchy_ghostty_config() {
+	local target=$1/ghostty/config
+
+	[[ ! -e $target && ! -L $target ]] || return 0
+	mkdir -p -- "${target%/*}"
+	(
+		set -o noclobber
+		printf 'font-family = "CaskaydiaCove Nerd Font"\nfont-size = 12\n' >"$target"
+	)
 }
 
 # mise prunes directory groups. Check separately for retired single-file links
@@ -343,7 +354,7 @@ main() {
 	backup_cli_config "$repo_dir" "$mise_bin" "$preview" btop/btop.conf
 	backup_cli_config "$repo_dir" "$mise_bin" "$preview" opencode/cli.json
 	case $active_profile in
-	workstation | noctalia | omarchy) backup_ghostty_config "$preview" ;;
+	workstation | noctalia) backup_ghostty_config "$preview" ;;
 	esac
 	if [[ -n $profile ]]; then
 		set -- --prune-dotfiles "$@"
@@ -362,6 +373,9 @@ main() {
 	DOTFILES_PROFILE=server MISE_CONFIG_DIR="$repo_dir/dots/mise" "$mise_bin" -C "$repo_dir" dot apply "${profile_dir%/*}/mise"
 	"$mise_bin" -C "$repo_dir" bootstrap "$@"
 	trap - EXIT
+	if [[ $active_profile == omarchy ]]; then
+		seed_omarchy_ghostty_config "${profile_dir%/*}"
+	fi
 	if [[ -n $profile ]]; then
 		prune_profile_links "$repo_dir/dots" "$profile" false
 		mkdir -p "$profile_dir"

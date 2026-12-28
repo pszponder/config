@@ -4,10 +4,19 @@ command = shell:if command -v fish >/dev/null 2>&1; then exec fish; else exec ba
 # Theme: colours rendered by the theme command (docs/theming.md)
 config-file = ?"~/.local/state/theme/current/theme/ghostty.conf"
 
+{% set profile = get_env(name="DOTFILES_PROFILE", default="") -%}
+{% if not profile -%}
+{% set config = get_env(name="XDG_CONFIG_HOME", default=env.HOME ~ "/.config") -%}
+{% if (config ~ "/dotfiles/omarchy") is exists -%}
+{% set profile = "omarchy" -%}
+{% endif -%}
+{% endif -%}
+{% if profile != "omarchy" -%}
 # Font (CaskaydiaCove is primary, JetBrainsMono is backup/secondary)
 font-family = "CaskaydiaCove Nerd Font"
 font-family = "JetBrainsMono Nerd Font"
 font-size = 12
+{% endif -%}
 
 # Window
 window-theme = ghostty
