@@ -6,6 +6,26 @@ if ! command -v omarchy >/dev/null; then
 	exit 1
 fi
 
+clock_format='ddd d MMM h:mm AP'
+if [[ $(omarchy bar get omarchy.clock format) != "$clock_format" ]]; then
+	omarchy bar set omarchy.clock format "$clock_format"
+fi
+
+world_clock_cities='[
+	{"name":"Seattle","zone":"America/Los_Angeles"},
+	{"name":"Denver","zone":"America/Denver"},
+	{"name":"Chicago","zone":"America/Chicago"},
+	{"name":"Toronto","zone":"America/Toronto"}
+]'
+current_cities=$(omarchy bar get omarchy.elsewhen cities)
+updated_cities=$(jq -c --argjson added "$world_clock_cities" '
+	($added + (. // [])) | reduce .[] as $city ([];
+		if any(.[]; .name == $city.name) then . else . + [$city] end)
+' <<<"${current_cities:-null}")
+if [[ $updated_cities != "$(jq -c '. // []' <<<"${current_cities:-null}")" ]]; then
+	omarchy bar set omarchy.elsewhen cities "$updated_cities" --json
+fi
+
 current="$HOME/.local/state/omarchy/current"
 wallpaper="$current/theme/backgrounds/1-totoro.webp"
 
@@ -19,4 +39,12 @@ if [[ ! -f $wallpaper ]]; then
 fi
 if [[ ! "$current/background" -ef $wallpaper ]]; then
 	omarchy theme bg set "$wallpaper"
+fi
+
+font='CaskaydiaCove Nerd Font'
+if ! omarchy font list | grep -Fx "$font" >/dev/null; then
+	omarchy pkg add ttf-cascadia-code-nerd
+fi
+if [[ $(omarchy font current) != "$font" ]]; then
+	omarchy font set "$font"
 fi

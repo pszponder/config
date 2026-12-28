@@ -191,7 +191,10 @@ prune_profile_links() {
 	fi
 	if [[ $profile != omarchy ]]; then
 		links+=(
+			"$config/hypr/autostart.lua" hypr/autostart.lua
 			"$config/hypr/bindings.lua" hypr/bindings.lua
+			"$config/hypr/hyprsunset.conf" hypr/hyprsunset.conf
+			"$config/hypr/looknfeel.lua" hypr/looknfeel.lua
 			"$config/omarchy/hooks/theme-set.d/50-dotfiles" omarchy/hooks/theme-set.d/50-dotfiles
 			"$config/omarchy/hooks/post-update.d/50-dotfiles" omarchy/hooks/post-update.d/50-dotfiles
 		)

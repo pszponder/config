@@ -20,6 +20,7 @@ fish = "latest"
 "dnf:xz" = "latest"
 
 [tools]
+atuin = "latest"
 bat = "latest"
 betterleaks = "latest"
 claude = "latest"
