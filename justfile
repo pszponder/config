@@ -4,29 +4,35 @@ mod dots "dotfiles/justfile"
 # Build and maintain NixOS hosts
 mod nix "nixconfig/justfile"
 
+[private]
 default:
     @just --list --list-submodules
 
 # Switch this checkout’s GitHub origin to SSH
+[group("Git")]
 remote-ssh:
     @bash scripts/remote-ssh.sh
 
 # Install standalone Betterleaks hooks for this checkout
+[group("Git")]
 setup-git-hooks:
     @bash scripts/setup-git-hooks.sh
 
 # Validate portable files, the development shell and NixOS
+[group("Repository")]
 check: check-dots
     nixfmt --check devenv.nix
     cd nixconfig && just validate
 
 # Format the whole repository
+[group("Repository")]
 fmt:
     just portable-format write
     nixfmt devenv.nix
     cd nixconfig && just fmt
 
 # Check portable files and local Markdown links
+[group("Repository")]
 check-dots: (portable-format "check")
     perl scripts/check-links.pl
 
@@ -56,29 +62,36 @@ portable-format mode:
     main "$@"
 
 # Exercise profile transitions with temporary homes and the installed mise
+[group("Testing")]
 test-profiles:
     bash dotfiles/tests/profiles.sh
 
 # Start interactive shells with isolated homes and optional tools hidden
+[group("Testing")]
 test-shells:
     bash dotfiles/tests/shells.sh
 
 # Switch themes in a temporary home with app reloads recorded, not sent
+[group("Testing")]
 test-theme:
     bash dotfiles/tests/theme.sh
 
 # Exercise user commands without updating the machine or generating keys
+[group("Testing")]
 test-scripts:
     bash dotfiles/tests/scripts.sh
 
 # Repeat the profile suite inside a disposable offline Ubuntu container
+[group("Testing")]
 test-containers:
     bash dotfiles/tests/containers.sh
 
 # Run checks and isolated tests without a container runtime
+[group("Testing")]
 test: check test-profiles test-shells test-theme test-scripts
 
 # Include the offline Ubuntu profile suite
+[group("Testing")]
 test-ci: test test-containers
 
 # Keep existing callers working
@@ -86,9 +99,11 @@ test-ci: test test-containers
 test-all: test-ci
 
 # Check the installed profile, dependencies, mise trust and Git hooks
+[group("Repository")]
 doctor:
     bash dotfiles/tests/smoke.sh
 
 # Show host, checkout, profile and tool versions
+[group("Repository")]
 info:
     @bash scripts/info.sh

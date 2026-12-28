@@ -7,7 +7,11 @@ This repository manages Piotr’s Linux dotfiles with mise and NixOS systems wit
 | Goal | Guide |
 | --- | --- |
 | Set up a shell or desktop on an existing system | [Install dotfiles](dotfiles/README.md#install-from-github) |
-| Install NixOS or update a host | [NixOS](nixconfig/README.md) |
+| Install NixOS from USB | Follow the [USB guide](nixconfig/docs/install.md) through `bash setup.sh install` as root |
+| Install a remote host | Follow the [remote guide](nixconfig/docs/install-remote.md) |
+| Finish first boot | Run `bash setup.sh dots` as the regular user after [first boot](nixconfig/docs/first-boot.md) |
+| Update user files | Run `just dots diff`, then `just dots apply` |
+| Update NixOS | Run `just nix preview`, then `just nix switch` using the [maintenance guide](nixconfig/docs/maintenance.md) |
 | Change the configuration and run checks | [Development](docs/development.md) · [Testing](docs/testing.md) |
 
 **Installing NixOS erases the selected disk.** Use the dotfiles guide if you only want user settings.
@@ -29,9 +33,10 @@ Omarchy workstation setup configures SSH and hooks for this checkout. To run tho
 
 ## Set up dotfiles
 
-Use `bash setup.sh dots` as your regular user to set up dotfiles on an installed system, including Omarchy. From the checkout root, preview a [dotfile profile](dotfiles/README.md#choose-a-profile) after reviewing and trusting the mise configuration.
+Use `bash setup.sh dots` as your regular user to set up dotfiles on an installed system, including Omarchy. From the checkout root, preview a [dotfile profile](dotfiles/README.md#choose-a-profile) with mise installed. Review [mise.toml](dotfiles/mise.toml) before granting trust.
 
 ```sh
+mise -C dotfiles trust
 bash setup.sh dots --role workstation --desktop omarchy --dry-run
 ```
 
@@ -45,5 +50,20 @@ Workstation setup installs Just. Open a new shell to list the available commands
 cd ~/repos/github/pszponder/config
 just
 ```
+
+## Inspect and maintain a machine
+
+Run these commands from the checkout root.
+
+| Command | Purpose |
+| --- | --- |
+| `just info` | Show the host, checkout, profile and tool versions |
+| `just doctor` | Check installed links, prerequisites, mise trust and executable Git hooks |
+| `just dots profile` | Explain which profile setup selects and why |
+| `just dots backups` | List setup and mise backup directories for manual review |
+| `just dots update` | Upgrade mise tools within configured version constraints |
+| `just nix hosts` | List host templates and configured hosts |
+| `just nix status` | Compare active and booted systems, inspect the system profile and list failed services |
+| `just nix rollback` | Confirm a switch to the previous persistent generation after checking `just nix history` |
 
 Keep secrets outside the checkout. Nix can copy tracked files into the store.

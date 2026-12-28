@@ -1,52 +1,65 @@
 set positional-arguments
 
+[private]
 default:
     @just --list
 
 # Preview changes to managed files
+[group("Managed files")]
 diff *args:
     mise dot diff "$@"
 
 # Check managed files for drift or conflicts
+[group("Managed files")]
 status *args:
     mise dot status "$@"
 
 # Apply managed files
+[group("Managed files")]
 apply *args:
     mise dot apply "$@"
 
 # Create managed directories
+[group("Tools and desktop")]
 dirs:
     mise run bootstrap-dirs
 
 # Install workstation fonts
+[group("Tools and desktop")]
 fonts:
     mise run --skip-tools bootstrap-fonts
 
 # Set up SSH keys
+[group("Tools and desktop")]
 ssh:
     mise run bootstrap-ssh
 
 # Configure the development environment
+[group("Tools and desktop")]
 devenv:
     mise run bootstrap-devenv
 
 # Refresh Kanata on Omarchy
+[group("Tools and desktop")]
 kanata:
     mise run bootstrap-kanata
 
 # Apply Omarchy desktop settings
+[group("Tools and desktop")]
 omarchy:
     mise run bootstrap-omarchy
 
 # Show the selected profile and its source
+[group("Managed files")]
 profile:
     @bash scripts/profile.sh
 
 # Upgrade mise tools within configured version constraints
+[group("Tools and desktop")]
 update:
     mise up
 
 # List backup directories from setup and mise
+[group("Managed files")]
 backups:
     @bash scripts/backups.sh

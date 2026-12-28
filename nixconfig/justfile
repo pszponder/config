@@ -10,166 +10,204 @@ bash_files := "'*.sh' '*.bash'"
 gc_age := "30d"
 
 # List available recipes
+[private]
 default:
     @just --list
 
 # Generate both files on the target machine without modifying the disk
+[group("Installation")]
 generate-hardware host disk:
     bash scripts/generate-hardware.sh "$1" "$2"
 
 # Show OS, UEFI, kexec and disk IDs without changing the target
+[group("Installation")]
 inspect-remote host target:
     bash scripts/remote.sh inspect "$1" "$2"
 
 # Reboot compatible Linux into a temporary NixOS installer (interrupts service)
+[group("Installation")]
 boot-remote host target:
     bash scripts/remote.sh boot "$1" "$2"
 
 # Generate local hardware files from a live installer without formatting
+[group("Installation")]
 prepare-remote host target disk:
     bash scripts/remote.sh prepare "$1" "$2" "$3"
 
 # Build and install onto the configured disk (erases data after confirmation)
+[group("Installation")]
 install-remote host target:
     bash scripts/remote.sh install "$1" "$2"
 
 # Reboot a completed installation from the live environment
+[group("Installation")]
 reboot-remote host target:
     bash scripts/remote.sh reboot "$1" "$2"
 
 # Exercise kexec, remote installation and maintenance on a disposable VM
+[group("Validation")]
 test-deploy:
     bash tests/deploy.sh
 
 # Install from a disposable minimal ISO using local or remote and server or workstation
+[group("Validation")]
 test-iso method="local" role="server":
     bash tests/iso.sh "$1" "$2"
 
 # Exercise encrypted boot on a disposable UEFI VM (requires KVM)
+[group("Validation")]
 test-disk:
     bash scripts/build.sh .#checks.x86_64-linux.disk --no-link
 
 # Test a disposable UEFI VM with ssh, console or plain storage (requires KVM)
+[group("Validation")]
 test-remote storage="ssh":
     bash tests/remote.sh "$1"
 
 # Format tracked and new files
+[group("Validation")]
 fmt:
     bash scripts/files.sh {{ nix_files }} | xargs -0 -r nixfmt
     bash scripts/files.sh {{ oxfmt_files }} | xargs -0 -r oxfmt --write --
     bash scripts/files.sh {{ bash_files }} | xargs -0 -r shfmt -ln bash -s -w
 
 # Check formatting without changing files
+[group("Validation")]
 fmt-check:
     bash scripts/files.sh {{ nix_files }} | xargs -0 -r nixfmt --check
     bash scripts/files.sh {{ oxfmt_files }} | xargs -0 -r oxfmt --check --
     bash scripts/files.sh {{ bash_files }} | xargs -0 -r shfmt -ln bash -s -d
 
 # Lint Nix and Bash files, excluding generated files and Zsh scripts
+[group("Validation")]
 lint:
     statix check . --ignore 'hosts/*/hardware-configuration.nix'
     bash scripts/files.sh {{ nix_files }} | xargs -0 -r deadnix --fail
     bash scripts/files.sh {{ bash_files }} | xargs -0 -r shellcheck --shell=bash
 
 # Validate flake outputs
+[group("Validation")]
 check:
     nix flake check --no-build
 
 # Run formatting, linting, and flake checks
+[group("Validation")]
 validate: fmt-check lint check
 
 # Fix formatting, then run all validation checks
+[group("Validation")]
 ok: fmt validate
 
 # Build a host without activating it; creates ./result
+[group("Local maintenance")]
 build host=`hostname`:
     bash scripts/build.sh .#nixosConfigurations.{{ quote(host) }}.config.system.build.toplevel --out-link ./result
 
 # Compare the target's active system with a local build without uploading it
+[group("Remote maintenance")]
 diff-remote host target="":
     bash scripts/maintain.sh diff "$1" "$2"
 
 # Copy the signed configuration and show planned activation changes
+[group("Remote maintenance")]
 preview-remote host target="":
     bash scripts/maintain.sh preview "$1" "$2"
 
 # Temporarily activate the remote configuration, keeping its boot default
 [confirm("Temporarily activate the remote configuration? [y/N]")]
+[group("Remote maintenance")]
 test-remote-config host target="":
     bash scripts/maintain.sh test "$1" "$2"
 
 # Activate the configuration remotely and change the boot default
 [confirm("Switch the remote system and its boot default? [y/N]")]
+[group("Remote maintenance")]
 switch-remote host target="":
     bash scripts/maintain.sh switch "$1" "$2"
 
 # Activate the remote system profile's previous generation
 [confirm("Roll back the remote system and boot default? [y/N]")]
+[group("Remote maintenance")]
 rollback-remote host target="":
     bash scripts/maintain.sh rollback "$1" "$2"
 
 # Build and compare packages with the currently running local system
+[group("Local maintenance")]
 diff host=`hostname`: (build host)
     nix store diff-closures /run/current-system ./result
 
 # Build and preview activation changes without applying them
+[group("Local maintenance")]
 preview host=`hostname`:
     sudo nixos-rebuild dry-activate --flake .#{{ quote(host) }}
 
 # Activate temporarily, preserving the current boot default
 [confirm("Build and temporarily activate the system configuration? [y/N]")]
+[group("Local maintenance")]
 test host=`hostname`:
     sudo nixos-rebuild test --flake .#{{ quote(host) }}
 
 # Confirm, build, and activate as the boot default
 [confirm("Build and activate the system configuration? [y/N]")]
+[group("Local maintenance")]
 switch host=`hostname`:
     sudo nixos-rebuild switch --flake .#{{ quote(host) }}
 
 # Build a configuration for the next boot
 [confirm("Install this configuration for the next boot?")]
+[group("Local maintenance")]
 boot host=`hostname`:
     sudo nixos-rebuild boot --flake .#{{ quote(host) }}
 
 # Update flake.lock; optionally name specific inputs
+[group("Local maintenance")]
 update *inputs:
     nix flake update "$@"
 
 # Refresh flake inputs, then confirm and activate the system
+[group("Local maintenance")]
 upgrade host=`hostname`: update (switch host)
 
 # Show system profile generations
+[group("Local maintenance")]
 history:
     nix profile history --profile /nix/var/nix/profiles/system
 
 # Explore this checkout's flake outputs interactively
+[group("Local maintenance")]
 repl:
     nix repl .
 
 # List automatic garbage collection roots
+[group("Garbage collection")]
 gc-roots:
     ls -l /nix/var/nix/gcroots/auto/
 
 # Preview cleanup without deleting generations or store paths (e.g. just gc-preview 7d)
 [arg("age", pattern="[1-9][0-9]*d")]
+[group("Garbage collection")]
 gc-preview age=gc_age:
     sudo nix-collect-garbage --dry-run --delete-older-than "$1"
 
 # Prune old profile generations and collect garbage (e.g. just gc 7d)
 [arg("age", pattern="[1-9][0-9]*d")]
 [confirm("Prune profile generations older than " + age + " and collect garbage? [y/N]")]
+[group("Garbage collection")]
 gc age=gc_age:
     sudo nix-collect-garbage --delete-older-than "$1"
 
 # List configured hosts and incomplete templates
+[group("Local maintenance")]
 hosts:
     @bash scripts/hosts.sh
 
 # Show active and booted systems, the profile and failed services
+[group("Local maintenance")]
 status:
     @bash scripts/status.sh
 
 # Activate the previous local system profile generation
 [confirm("Switch to the previous local NixOS generation and make it the boot default? [y/N]")]
+[group("Local maintenance")]
 rollback:
     sudo nixos-rebuild switch --rollback
