@@ -6,3 +6,16 @@
 --
 -- Or remove existing autocmds by their group name (which is prefixed with `lazyvim_` for the defaults)
 -- e.g. vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
+
+vim.api.nvim_create_autocmd("CursorHold", {
+  group = vim.api.nvim_create_augroup("diagnostic_preview", { clear = true }),
+  desc = "Show diagnostics for the current line in a wrapped preview",
+  callback = function(event)
+    vim.diagnostic.open_float({
+      bufnr = event.buf,
+      scope = "line",
+      focus = false,
+      max_width = math.max(1, vim.api.nvim_win_get_width(0) - 2),
+    })
+  end,
+})

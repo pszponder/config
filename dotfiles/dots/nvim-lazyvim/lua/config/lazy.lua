@@ -20,6 +20,15 @@ require("lazy").setup({
   spec = {
     -- add LazyVim and import its plugins
     { "LazyVim/LazyVim", version = "*", import = "lazyvim.plugins" },
+    {
+      "neovim/nvim-lspconfig",
+      opts = {
+        diagnostics = {
+          virtual_text = false,
+          virtual_lines = false,
+        },
+      },
+    },
     -- import/override with your plugins
     { import = "plugins" },
   },
