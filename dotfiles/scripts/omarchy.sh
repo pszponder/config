@@ -61,6 +61,11 @@ if [[ $(omarchy bar get omarchy.power showPercentage) != true ]]; then
 	omarchy bar set omarchy.power showPercentage true --json
 fi
 
+omarchy bar put omarchy.active-window --after omarchy.workspaces
+omarchy bar move omarchy.active-window --after omarchy.workspaces
+omarchy bar put omarchy.media --section right --index 0
+omarchy bar move omarchy.media --section right --index 0
+
 dock_pins=(folio omarchy-browser omarchy-terminal obsidian omawrite)
 if [[ $(omarchy dock pinned) != "$(printf '%s\n' "${dock_pins[@]}")" ]]; then
 	omarchy dock pinned "${dock_pins[@]}"
