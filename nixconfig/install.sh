@@ -109,7 +109,7 @@ prepare_layout() {
 	# Refresh only the temporary clone, including when reinstalling a known host.
 	files=("hosts/$host/hardware-configuration.nix" "hosts/$host/disk.nix")
 	rm -f -- "${files[@]}"
-	bash scripts/bootstrap-hardware.sh "$host" "$disk"
+	bash scripts/generate-hardware.sh "$host" "$disk"
 	git add -- "${files[@]}"
 	config=".#nixosConfigurations.$host.config"
 	storage=$(nix eval --raw "$config.machine.storage")

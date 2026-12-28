@@ -64,7 +64,7 @@ The shared [disk module](../modules/disk.nix) describes what goes on that drive.
 | Change keyboard remapping | [Kanata keymap](../modules/kanata/kanata.kbd) | tpx1 |
 | Change a shared service | [Printing](../modules/printing/default.nix), [Podman](../modules/podman.nix), [maintenance](../modules/maintenance.nix) | Both |
 | Change development tools, hooks or commands | [devenv.nix](../../devenv.nix), [justfile](../justfile) | Repository development shell |
-| Change installation or hardware detection | [Installer](../install.sh), [hardware generator](../scripts/bootstrap-hardware.sh) | Fresh installations |
+| Change installation or hardware detection | [Installer](../install.sh), [hardware generator](../scripts/generate-hardware.sh) | Fresh installations |
 | Add a configuration check or VM assertion | [Security checks](../tests/security.nix), [disk test](../tests/disk.nix) | Test suite |
 
 ## Extend the configuration

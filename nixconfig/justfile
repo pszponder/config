@@ -14,8 +14,8 @@ default:
     @just --list
 
 # Generate both files on the target machine without modifying the disk
-bootstrap-hardware host disk:
-    bash scripts/bootstrap-hardware.sh "$1" "$2"
+generate-hardware host disk:
+    bash scripts/generate-hardware.sh "$1" "$2"
 
 # Show OS, UEFI, kexec and disk IDs without changing the target
 inspect-remote host target:

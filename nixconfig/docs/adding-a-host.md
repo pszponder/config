@@ -39,7 +39,7 @@ Expect `default.nix` and, for the server example, `admin.pub` at this stage. Com
 
 ## 2. Choose how to generate hardware files
 
-The installer discovers each `hosts/NAME/default.nix` template before the hardware is known. [bootstrap-hardware.sh](../scripts/bootstrap-hardware.sh) generates two files beside it.
+The installer discovers each `hosts/NAME/default.nix` template before the hardware is known. [generate-hardware.sh](../scripts/generate-hardware.sh) generates two files beside it.
 
 - `hardware-configuration.nix` describes detected hardware and drivers. It omits filesystem declarations because Disko supplies them.
 - `disk.nix` stores the selected drive’s stable path under `/dev/disk/by-id/`. Review it when replacing a drive.
@@ -55,7 +55,7 @@ Follow the [USB guide](install.md) and select `sora`. The direct installer fetch
 Use this path to build before installing. On the target machine, [identify the whole drive](install.md#3-identify-the-drive-before-starting) and replace the example ID below. The helper refuses to replace either generated file.
 
 ```sh
-just bootstrap-hardware sora /dev/disk/by-id/nvme-ExampleSSD_ABC123
+just generate-hardware sora /dev/disk/by-id/nvme-ExampleSSD_ABC123
 ```
 
 Expected output

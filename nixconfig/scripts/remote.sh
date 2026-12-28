@@ -207,7 +207,7 @@ main() {
 		disk=${4:?Select /dev/disk/by-id/ID from inspect-remote}
 		check_disk
 		remote 'nixos-generate-config --show-hardware-config --no-filesystems' </dev/null >"$work/hardware"
-		bash scripts/bootstrap-hardware.sh "$host" "$disk" --from-stdin <"$work/hardware"
+		bash scripts/generate-hardware.sh "$host" "$disk" --from-stdin <"$work/hardware"
 		exit
 	fi
 

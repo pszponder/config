@@ -4,7 +4,7 @@
 set -euo pipefail
 
 main() {
-	host=${1:?Usage: bootstrap-hardware.sh HOST /dev/disk/by-id/ID}
+	host=${1:?Usage: generate-hardware.sh HOST /dev/disk/by-id/ID}
 	disk=${2:?Specify a whole disk under /dev/disk/by-id/}
 	dir="hosts/$host"
 
