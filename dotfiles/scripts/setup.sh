@@ -57,11 +57,6 @@ prune_profile_links() {
 			"$HOME/.local/bin/files" bin/files
 		)
 	fi
-	if [[ $profile == server ]]; then
-		links+=(
-			"$config/Code/User/keybindings.json" Code/User/keybindings.json
-		)
-	fi
 	if [[ $profile != omarchy ]]; then
 		for target in "$source"/omarchy/themed/*.tpl; do
 			relative="omarchy/themed/${target##*/}"

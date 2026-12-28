@@ -154,8 +154,31 @@ test_omarchy() {
 	fi
 	[[ ! -e $config/dotfiles/omarchy ]]
 	grep -qx stock "$config/btop/btop.conf"
+	# Migrate an existing VS Code installation without losing JSONC or synced data.
+	mkdir -p "$config/Code/User" "$home/.vscode"
+	ln -s "$PWD/dots/Code/User/keybindings.json" "$config/Code/User/keybindings.json"
+	cat >"$config/Code/User/settings.json" <<'JSON'
+{
+  // "update.mode": "comment"
+  "remote": {"update.mode": "nested", "url": "https://host/path,}"},
+  "settingsSync.ignoredSettings": [/* custom */ "editor.fontSize",],
+  "update.mode": "default",
+}
+JSON
+	printf '%s\n' '{"crash-reporter-id":"fixture","enable-crash-reporter":true,}' >"$home/.vscode/argv.json"
 	run_profile bash ../setup.sh dots --role workstation --desktop omarchy --only dotfiles < <(yes)
 	[[ -f $config/dotfiles/omarchy && $home/.bashrc -ef dots/bash/bashrc ]]
+	grep -Fq '"update.mode": "none"' "$config/Code/User/settings.json"
+	grep -Fq '"password-store": "gnome-libsecret"' "$home/.vscode/argv.json"
+	grep -Fq '"crash-reporter-id":"fixture"' "$home/.vscode/argv.json"
+	grep -Fq '// "update.mode": "comment"' "$config/Code/User/settings.json"
+	grep -Fq '"update.mode": "nested"' "$config/Code/User/settings.json"
+	grep -Fq '"workbench.colorTheme", /* custom */ "editor.fontSize"' "$config/Code/User/settings.json"
+	[[ ! -L $config/Code/User/keybindings.json ]]
+	cmp "$config/Code/User/keybindings.json" dots/Code/User/keybindings.json
+	echo '[{"key":"ctrl+k","command":"sync.test"}]' >"$config/Code/User/keybindings.json"
+	cp "$config/Code/User/settings.json" "$tmp/synced-settings"
+	cp "$home/.vscode/argv.json" "$tmp/local-argv"
 	grep -Fq /usr/share/omarchy/default/bash/env-bootstrap "$home/.bashrc"
 	grep -qx 'color_theme = "current"' "$config/btop/btop.conf"
 	grep -Fq '.local/state/omarchy/current/theme/ghostty.conf' "$config/ghostty/config.ghostty"
@@ -189,6 +212,9 @@ test_omarchy() {
 	grep -qx 'font-size = 15' "$config/ghostty/config"
 	if grep -q '^font-\(family\|size\)' "$config/ghostty/config.ghostty"; then exit 1; fi
 	[[ -f $home/native-refresh ]]
+	cmp "$tmp/synced-settings" "$config/Code/User/settings.json"
+	cmp "$tmp/local-argv" "$home/.vscode/argv.json"
+	grep -q sync.test "$config/Code/User/keybindings.json"
 	mv "$tmp/standalone-renderer" dots/theme
 	standalone=1
 	rm "$tmp/stub-bin"/omarchy-theme-{set,refresh}
@@ -207,7 +233,8 @@ test_omarchy() {
 	ln -nsf "$home/local.tpl" "$config/omarchy/themed/fzf.opts.tpl"
 	# An explicit server selection overrides the saved Omarchy marker.
 	run_profile bash ../setup.sh dots --role server --only dotfiles </dev/null
-	[[ -f $config/dotfiles/server && ! -e $config/Code/User/keybindings.json ]]
+	[[ -f $config/dotfiles/server ]]
+	grep -q sync.test "$config/Code/User/keybindings.json"
 	[[ ! -e $config/omarchy/hooks/theme-set.d/50-dotfiles ]]
 	[[ ! -L $config/omarchy/themed/atuin.toml.tpl ]]
 	[[ $(readlink "$config/omarchy/themed/fzf.opts.tpl") == "$home/local.tpl" ]]

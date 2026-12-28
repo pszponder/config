@@ -1,5 +1,4 @@
-// Workstation preferences rendered by mise into the VS Code user directory.
-// Edit this template to keep changes across profile applications.
+// Reference only. VS Code Settings Sync manages personal preferences.
 {
   // General
   "breadcrumbs.enabled": true,
@@ -50,8 +49,6 @@
   },
   "terminal.integrated.defaultProfile.linux": "bash",
   // Workbench
-  // theme-set-vscode writes the active theme's name to the state file.{% set vscode_theme = env.HOME ~ "/.local/state/theme/vscode-theme" %}
-  "workbench.colorTheme": "{% if vscode_theme is exists %}{{ read_file(path=vscode_theme) | trim }}{% else %}Catppuccin Mocha{% endif %}",
   "workbench.iconTheme": "catppuccin-mocha",
   "workbench.activityBar.location": "top",
   "@azure.argTenant": "",

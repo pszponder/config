@@ -47,7 +47,6 @@ main() {
 	case $profile in
 	workstation | noctalia)
 		commands+=(browser terminal)
-		link "$config/Code/User/keybindings.json" Code/User/keybindings.json
 		for file in Code/User/settings.json ghostty/config.ghostty; do
 			[[ -s $config/$file ]] || missing "$config/$file is missing or empty"
 		done

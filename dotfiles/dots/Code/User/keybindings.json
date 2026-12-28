@@ -1,4 +1,4 @@
-// Workstation shortcuts linked directly into VS Code by mise.
+// Reference only. VS Code Settings Sync manages personal shortcuts.
 // Keep context conditions narrow so editor shortcuts work alongside Vim.
 [
   // ====================

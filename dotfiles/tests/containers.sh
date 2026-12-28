@@ -15,16 +15,16 @@ main() {
 		exit 1
 	}
 
-	# Limit mounts to the tested checkout and the runtime closure of mise and jq.
-	# A custom image can provide both tools on machines without Nix.
+	# Limit mounts to the tested checkout and the runtime closure of mise, jq and Python.
+	# A custom image can provide all three tools on machines without Nix.
 	mounts=()
 	if [[ -z ${TEST_IMAGE:-} ]]; then
 		roots=()
 		bins=()
-		for tool in mise jq; do
+		for tool in mise jq python3; do
 			path=$(readlink -f "$(command -v "$tool")")
 			[[ $path == /nix/store/*/bin/* ]] || {
-				echo "Use Nix-installed mise and jq or supply TEST_IMAGE with both tools." >&2
+				echo "Use Nix-installed mise, jq and Python or supply TEST_IMAGE with all three tools." >&2
 				exit 1
 			}
 			roots+=("${path%/bin/*}")
@@ -34,13 +34,13 @@ main() {
 		while read -r path; do
 			mounts+=(-v "$path:$path:ro")
 		done <<<"$closure"
-		mounts+=(-e "PATH=${bins[0]}:${bins[1]}:/usr/bin:/bin")
+		mounts+=(-e "PATH=${bins[0]}:${bins[1]}:${bins[2]}:/usr/bin:/bin")
 	fi
 
 	"$engine" run --rm --pull=never --network=none --cap-drop=ALL --read-only \
 		--tmpfs /tmp:rw,exec,mode=1777 --user 65534:65534 \
 		-v "$PWD/../setup.sh:/setup.sh:ro" -v "$PWD:/suite:ro" "${mounts[@]}" "$image" \
-		bash -ec 'command -v mise && command -v jq || exit 1; bash /suite/tests/profiles.sh'
+		bash -ec 'command -v mise && command -v jq && command -v python3 || exit 1; bash /suite/tests/profiles.sh'
 }
 
 main "$@"

@@ -80,6 +80,13 @@ variants = [
 "~/resources" = {}
 "~/scratch" = {}
 
+[bootstrap.hooks.pre-dotfiles]
+description = "Keep VS Code Sync files local and apply machine preferences"
+run = '''
+mise_config=$(readlink -f "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/config.toml")
+bash "${mise_config%/*}/../../scripts/vscode-local.sh"
+'''
+
 [bootstrap.hooks.post-dotfiles]
 description = "Apply the Codex status line and the current colour theme"
 run = '''

@@ -24,6 +24,7 @@ in
     nixfmt
     oxfmt
     perl
+    python3
     shellcheck
     shfmt
     statix

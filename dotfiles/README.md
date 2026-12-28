@@ -45,6 +45,8 @@ Full setup installs tools and creates directories. On Linux outside NixOS, it in
 
 The Omarchy bootstrap applies the Catppuccin theme and its Totoro wallpaper. From the repository root, run `just dots omarchy` to repeat just that setup, or `just dots kanata` to apply only the Kanata setup or refresh its keymap. Review backup prompts and set passphrases for any new SSH keys. See the [repository development environment](../docs/development.md) for additional development tools.
 
+The Omarchy profile sets VS Code to use GNOME Keyring and package updates. The full bootstrap installs Pywalfox for the current user and applies [Firefox and Zen policies](docs/theming.md#browsers) system-wide. Restart the apps after the first setup.
+
 ## Everyday maintenance
 
 From the repository root, check which profile setup would use and review pending changes.

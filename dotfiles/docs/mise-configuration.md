@@ -13,7 +13,7 @@ mise dot status
 [Choose a profile](../README.md#choose-a-profile) during bootstrap. The same selection applies locally and over SSH.
 
 - [Shared](../dots/mise/config.toml) supplies shell configuration and CLI tools.
-- [Workstation](../dots/mise/config.workstation.toml) adds Ghostty and VS Code. Its `default-apps` entries add default apps, `environment.d` and launchers.
+- [Workstation](../dots/mise/config.workstation.toml) adds Ghostty and prepares the VS Code user directory. Its `default-apps` entries add default apps, `environment.d` and launchers.
 - [Noctalia](../dots/mise/config.noctalia.toml) adds Umbriel, Luciole and GTK bookmarks. Wallpapers come with the [colour themes](theming.md).
 - [Omarchy](../dots/mise/config.omarchy.toml) takes the shared and workstation apps, including Bash, btop and Ghostty. It adds the hook that passes Omarchy's theme switches to the [theme command](theming.md#omarchy). Omarchy keeps its desktop, session environment and default-app lists, and the [bashrc](../dots/bash/bashrc) loads Omarchy's environment bootstrap.
 
@@ -151,3 +151,11 @@ On apply, bootstrap checks marker paths and mise compatibility before offering b
 On failure, bootstrap restores backups where the original path remains vacant and leaves other backups for manual review. If interrupted, run `just dots status` and `just dots backups`. The latter lists directories for shell, mise and application backups, including mise’s timestamped backups. It leaves the contents untouched. Links may have changed even if the previous marker remains. Compare the originals before restoring files, then repeat the preview.
 
 For more options, see the [mise CLI reference](https://mise.jdx.dev/cli/).
+
+## VS Code Settings Sync
+
+Settings Sync owns personal settings, keybindings and extensions. The files under `dots/Code/User/` are reference copies. Bootstrap converts the old checkout keybindings link to a regular file once. It leaves existing local shortcuts alone.
+
+On Omarchy the [pre-dotfiles hook](../scripts/vscode-local.sh) uses Python 3 to update only the package update mode, the GNOME Keyring backend and the Settings Sync exclusions for `update.mode` and `workbench.colorTheme`. It preserves comments, custom exclusions and VS Code’s generated crash reporter ID. Explicit negative exclusions are respected. Omarchy selects the active theme.
+
+Run `bash dotfiles/scripts/vscode-local.sh` to reapply these local settings without refreshing the desktop. Restart VS Code after changing runtime arguments.
