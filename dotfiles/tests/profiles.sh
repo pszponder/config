@@ -102,12 +102,20 @@ test_omarchy() {
 	echo stock >"$config/xdg-terminals.list"
 	mkdir -p "$config/opencode"
 	echo stock >"$config/opencode/cli.json"
+	mkdir -p "$config"/{git,herdr,tmux}
+	echo stock >"$config/git/config"
+	echo stock >"$config/herdr/config.toml"
+	echo stock >"$config/tmux/tmux.conf"
 	run_profile ./bootstrap.sh --role workstation --desktop omarchy --dry-run --only dotfiles
 	[[ ! -e $config/dotfiles && ! -e $config/omarchy/themes ]]
 	grep -Fq "Ghostty config requires backup before apply: $config/ghostty/config" "$tmp/log"
 	grep -Fq "CLI config requires backup before apply: $config/btop/btop.conf" "$tmp/log"
 	grep -Fq "CLI config requires backup before apply: $config/opencode/cli.json" "$tmp/log"
 	grep -qx stock "$config/ghostty/config"
+	for file in git/config herdr/config.toml tmux/tmux.conf; do
+		grep -Fq "~/.config/$file would be moved" "$tmp/log"
+		grep -qx stock "$config/$file"
+	done
 	# Declining keeps every stock file and saves no profile.
 	if run_profile ./bootstrap.sh --role workstation --desktop omarchy --only dotfiles </dev/null; then
 		exit 1
@@ -128,6 +136,10 @@ test_omarchy() {
 	[[ $config/omarchy/hooks/theme-set.d/50-dotfiles -ef dots/omarchy/hooks/theme-set.d/50-dotfiles ]]
 	[[ $config/omarchy/hooks/post-update.d/50-dotfiles -ef dots/omarchy/hooks/post-update.d/50-dotfiles ]]
 	[[ $config/opencode/cli.json -ef dots/opencode/cli.json ]]
+	for file in git/config herdr/config.toml tmux/tmux.conf; do
+		[[ $config/$file -ef dots/$file ]]
+		grep -qx stock "$home"/.local/state/mise/dotfiles-backups/*/"${config#/}/$file"
+	done
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
 	# A later run follows the saved marker without asking again.
 	run_profile ./bootstrap.sh --only dotfiles </dev/null

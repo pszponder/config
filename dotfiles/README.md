@@ -41,7 +41,7 @@ Run **one** command from `dotfiles/`. Append `--dry-run` to preview a specific c
 | Noctalia and Umbriel | `./bootstrap.sh --role workstation --desktop noctalia` |
 | Existing Omarchy desktop | `./bootstrap.sh --role workstation --desktop omarchy` |
 
-Full setup installs tools, creates directories and configures the development environment. Review backup prompts and set passphrases for any new SSH keys. Open a new shell, then check the installed files.
+Full setup installs tools, creates directories and sets up SSH keys. Review backup prompts and set passphrases for any new SSH keys. The [repository development environment](../docs/development.md) is a separate step. Open a new shell, then check the installed files.
 
 ```sh
 mise dot status

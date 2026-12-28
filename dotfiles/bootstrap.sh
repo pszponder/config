@@ -61,8 +61,6 @@ backup_shell_config() {
 		backup_conflicts "shell config" "$HOME/.shell-config.backup.XXXXXX" "${conflicts[@]}"
 	elif ((${#conflicts[@]})); then
 		printf 'Shell config requires backup before apply: %s\n' "${conflicts[@]}"
-		echo 'Previewing those links with --force-dotfiles. The real run refuses any other conflict.'
-		preview_force=true
 	fi
 }
 
@@ -312,7 +310,7 @@ prepare_mise() {
 
 # Resolve the requested profile and persist its marker only after a successful apply.
 main() {
-	local repo_dir mise_bin active_profile arg preview=false preview_force=false
+	local repo_dir mise_bin active_profile arg preview=false
 	repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
 	local profile="" profile_dir
@@ -324,7 +322,8 @@ main() {
 		echo "Run bootstrap as your regular user." >&2
 		return 1
 	fi
-	set -- "${args[@]}"
+	# Let mise plan and back up conflicts for all managed files in both modes.
+	set -- --force-dotfiles "${args[@]}"
 	local -a profiles=()
 	# shellcheck source=/dev/null
 	source "$repo_dir/scripts/profile.sh"
@@ -347,9 +346,6 @@ main() {
 			prune_profile_links "$repo_dir/dots" "$profile" true
 		fi
 		backup_shell_config "$repo_dir/dots" true
-		if [[ $preview_force == true ]]; then
-			set -- --force-dotfiles "$@"
-		fi
 		MISE_CONFIG_DIR="$repo_dir/dots/mise" exec "$mise_bin" -C "$repo_dir" bootstrap "$@"
 	fi
 

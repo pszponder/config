@@ -9,7 +9,7 @@ cd ~/repos/github/pszponder/config
 devenv shell
 ```
 
-On Linux outside NixOS, full bootstrap installs Nix and devenv if missing and allows shell auto-activation. To repeat only that step, run the following from the repository root, then open a new login shell.
+On Linux outside NixOS, run the following optional step from the repository root to install Nix and devenv if missing and allow shell auto-activation. Then open a new login shell.
 
 ```sh
 bash dotfiles/scripts/bootstrap-devenv.sh

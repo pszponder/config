@@ -142,7 +142,7 @@ Preview a role change without installing packages. Substitute the [flags for you
 ./bootstrap.sh --role workstation --only dotfiles --dry-run
 ```
 
-Preview can prompt to install mise. It reports CLI, Ghostty and shell conflicts and obsolete links, but skips mise backups. It previews the shell links with `--force-dotfiles`. The real run backs those files up and refuses any other conflict.
+Preview can prompt to install mise. It shows CLI, Ghostty and shell conflicts, obsolete links, and the backups Mise plans for other managed files. Apply uses the same Mise conflict handling and stores those backups under Mise's state directory.
 
 On apply, bootstrap checks marker paths and mise compatibility before offering backups. It collects all backup approvals before moving any files. It then links mise, applies the selected layers and prunes retired links on explicit profile changes.
 

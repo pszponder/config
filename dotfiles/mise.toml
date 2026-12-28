@@ -19,11 +19,14 @@ source = "dots/claude/settings.json"
 merge = true
 permissions = "0600"
 
-[tasks.bootstrap]
-description = "Set up SSH keys and the repository development environment"
-depends = ["bootstrap-ssh"]
+[tasks.bootstrap-devenv]
+description = "Install and configure the repository development environment"
 raw = true
 run = "bash scripts/bootstrap-devenv.sh"
+
+[tasks.bootstrap]
+description = "Set up SSH keys"
+depends = ["bootstrap-ssh"]
 
 [tasks.bootstrap-ssh]
 description = "Generate the default and personal GitHub SSH keys"
