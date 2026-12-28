@@ -6,7 +6,7 @@ This repository manages Piotr’s Linux dotfiles with mise and NixOS systems wit
 
 | Goal | Guide |
 | --- | --- |
-| Set up a shell or desktop on an existing system | [Dotfiles](dotfiles/README.md) |
+| Set up a shell or desktop on an existing system | [Install dotfiles](dotfiles/README.md#install-from-github) |
 | Install NixOS or update a host | [NixOS](nixconfig/README.md) |
 | Change the configuration and run checks | [Development](docs/development.md) · [Testing](docs/testing.md) |
 
@@ -20,11 +20,13 @@ Use the standard checkout path for automatic Git identity selection. If the inst
 git clone https://github.com/pszponder/config.git ~/repos/github/pszponder/config
 ```
 
-From the checkout root, preview a [dotfile profile](dotfiles/README.md#choose-a-profile) after reviewing and trusting the mise configuration.
+Use `bash setup.sh dots` as your regular user to set up dotfiles on an installed system, including Omarchy. From the checkout root, preview a [dotfile profile](dotfiles/README.md#choose-a-profile) after reviewing and trusting the mise configuration.
 
 ```sh
 bash setup.sh dots --role workstation --desktop omarchy --dry-run
 ```
+
+Drop `--dry-run` to apply. Add `--only dotfiles` to limit bootstrap to managed files and skip package and tool installation.
 
 Workstation setup installs Just. Open a new shell to list the available commands.
 

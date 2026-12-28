@@ -2,7 +2,24 @@
 
 Set up shell tools and optional desktop settings on Linux. Run as your regular user with Bash, Git and curl. On non-NixOS systems, install desktop applications separately.
 
-## Preview setup
+## Install from GitHub
+
+Review the [installer](install.sh), then run it from an interactive terminal as your regular user. It clones the repository into `~/repos/github/pszponder/config` if needed and starts dotfiles setup.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/pszponder/config/main/dotfiles/install.sh | bash
+```
+
+With no flags, setup uses your saved profile or system defaults. With neither, it applies the CLI-only profile. On a fresh Omarchy desktop, select the Omarchy profile explicitly:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/pszponder/config/main/dotfiles/install.sh |
+  bash -s -- --role workstation --desktop omarchy
+```
+
+Append `--dry-run` to the Omarchy command to preview, or `--only dotfiles` to skip package and tool installation. For the no-flags example, replace `bash` with `bash -s -- --dry-run` to preview. Setup can prompt to install Mise in either mode.
+
+## Preview from an existing checkout
 
 From an [existing checkout](../README.md#get-the-repository), review the configuration before trusting it. Even a preview can install mise with your consent.
 
@@ -10,13 +27,6 @@ From an [existing checkout](../README.md#get-the-repository), review the configu
 cd ~/repos/github/pszponder/config/dotfiles
 if command -v mise >/dev/null; then mise trust; fi
 ./bootstrap.sh --dry-run
-```
-
-Without a checkout, the [installer](install.sh) clones the repository and starts bootstrap. Review it first, then run this in a terminal.
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/pszponder/config/main/dotfiles/install.sh | bash -s -- --dry-run
-cd ~/repos/github/pszponder/config/dotfiles
 ```
 
 ## Choose a profile

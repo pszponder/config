@@ -1,7 +1,20 @@
 #!/usr/bin/env bash
-# Dispatch the NixOS USB installer or first-boot user setup.
+# Dispatch the NixOS USB installer or dotfiles setup on an installed system.
 # Run install as root and dots as the regular account.
 set -euo pipefail
+
+usage() {
+	cat <<'EOF'
+Usage:
+  sudo bash setup.sh install [options]   Install NixOS from the minimal USB
+  bash setup.sh dots [options]           Set up user dotfiles on an installed system
+
+Preview setup on an existing Omarchy desktop:
+  bash setup.sh dots --role workstation --desktop omarchy --dry-run
+
+Apply just the managed files with --only dotfiles.
+EOF
+}
 
 main() {
 	cd "$(dirname "$0")"
@@ -19,8 +32,11 @@ main() {
 		shift
 		exec ./bootstrap.sh "$@"
 		;;
+	-h | --help)
+		usage
+		;;
 	*)
-		echo "Usage: sudo bash setup.sh install (minimal NixOS USB) or bash setup.sh dots (first boot)" >&2
+		usage >&2
 		exit 2
 		;;
 	esac
