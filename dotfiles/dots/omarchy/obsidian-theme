@@ -1,24 +1,41 @@
 #!/usr/bin/env bash
-# Omarchy publishes CSS but leaves theme selection to each vault.
+# Install the emphasis snippet and handle Omarchy theme selection.
 set -euo pipefail
+script_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+snippet=obsidian-emphasis
 config="${XDG_CONFIG_HOME:-$HOME/.config}/obsidian/obsidian.json"
 [[ -f $config ]] || exit 0
 jq -r '.vaults[]?.path // empty' "$config" | while IFS= read -r vault; do
-	[[ -f $vault/.obsidian/themes/Omarchy/theme.css ]] || continue
+	[[ -d $vault/.obsidian ]] || continue
 	file="$vault/.obsidian/appearance.json"
-	if [[ ${1:-} != --activate ]]; then
-		# Migrate only vaults subscribed to the retired dotfiles renderer.
-		[[ -s $file ]] || continue
-		jq -e '.cssTheme == "Dotfiles"' "$file" >/dev/null || continue
-	fi
 	[[ ! -L $file ]] || continue
+	snippets="$vault/.obsidian/snippets"
+	mkdir -p "$snippets"
+	if ! cmp -s "$script_dir/$snippet.css" "$snippets/$snippet.css"; then
+		install -m 644 "$script_dir/$snippet.css" "$snippets/$snippet.css"
+	fi
+
+	select_theme=false
+	if [[ -f $vault/.obsidian/themes/Omarchy/theme.css ]] &&
+		{ [[ ${1:-} == --activate ]] || jq -e '.cssTheme == "Dotfiles"' "$file" >/dev/null 2>&1; }; then
+		select_theme=true
+	fi
+	appearance='{}'
+	if [[ -s $file ]]; then
+		appearance=$(<"$file")
+	fi
+	updated=$(jq -e --arg snippet "$snippet" --argjson select_theme "$select_theme" '
+		if $select_theme then .cssTheme = "Omarchy" else . end
+		| if ((.enabledCssSnippets // []) | index($snippet)) == null
+		  then .enabledCssSnippets += [$snippet] else . end
+	' <<<"$appearance")
+	[[ $updated != "$appearance" ]] || continue
+
 	tmp=$(mktemp "$file.XXXXXX")
 	trap 'rm -f -- "$tmp"' EXIT
-	if [[ -s $file ]]; then
-		jq -e '.cssTheme = "Omarchy"' "$file" >"$tmp"
+	printf '%s\n' "$updated" >"$tmp"
+	if [[ -f $file ]]; then
 		chmod --reference="$file" "$tmp"
-	else
-		printf '%s\n' '{"cssTheme":"Omarchy"}' >"$tmp"
 	fi
 	mv -fT "$tmp" "$file"
 done

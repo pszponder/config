@@ -1,0 +1,10 @@
+/* Use the active theme's palette in Reading view and the editor. */
+.markdown-rendered :is(strong, b),
+.markdown-source-view .cm-strong {
+  color: var(--text-accent) !important;
+}
+
+.markdown-rendered :is(em, i),
+.markdown-source-view .cm-em {
+  color: var(--text-success, var(--color-green)) !important;
+}
