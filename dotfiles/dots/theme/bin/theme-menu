@@ -30,19 +30,11 @@ preview() {
 	local name=$1 folder dir colors="" alacritty="" scratch="" key value line first last
 	local -A palette=()
 	folder=$(theme_folder_name "$name")
-	if uses_omarchy_palette "$folder"; then
-		scratch=$(mktemp -d)
-		if theme-stage-omarchy-palette "$folder" "$scratch/colors.toml"; then
-			colors=$scratch/colors.toml
-		fi
-	fi
-	if [[ -z $colors ]]; then
-		# Later folders overlay earlier ones, so the last palette found wins.
-		while IFS= read -r dir; do
-			[[ -f $dir/colors.toml ]] && colors=$dir/colors.toml
-			[[ -f $dir/alacritty.toml ]] && alacritty=$dir/alacritty.toml
-		done < <(theme_folders "$folder")
-	fi
+	# Later folders overlay earlier ones, so the last palette found wins.
+	while IFS= read -r dir; do
+		[[ -f $dir/colors.toml ]] && colors=$dir/colors.toml
+		[[ -f $dir/alacritty.toml ]] && alacritty=$dir/alacritty.toml
+	done < <(theme_folders "$folder")
 	if [[ -z $colors && -n $alacritty ]]; then
 		[[ -n $scratch ]] || scratch=$(mktemp -d)
 		cp "$alacritty" "$scratch/alacritty.toml"

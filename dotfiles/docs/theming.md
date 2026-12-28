@@ -12,17 +12,17 @@ One palette colours your CLI and desktop apps on every machine. The `theme` comm
 | Apply a theme | `theme set catppuccin-latte` or `theme set "Catppuccin Latte"` |
 | List themes or show the current one | `theme list` · `theme current`. On Omarchy the list includes Omarchy's themes. |
 | Apply the current theme again after editing a template | `theme refresh` |
-| Push the current theme to the desktop without re-rendering | `theme sync` |
+| Sync the desktop (refresh on Omarchy) | `theme sync` |
 | Install a gallery theme | `theme install https://github.com/<owner>/omarchy-<name>-theme` |
 | Remove an installed theme | `theme remove <name>` |
 | Recolour the terminal you are in, for example over SSH | `theme osc` |
 | Select the theme once in an app that keeps its own choice | `theme activate claude`, `pi`, `zed`, `obsidian` or `herdr` |
 
-`theme menu` uses fzf and starts on the current theme. Enter applies the highlighted theme and Esc closes the list. Without fzf it shows a numbered list. From a desktop shortcut it opens in a terminal through `xdg-terminal-exec`; if the switch fails, that window waits for Enter.
+On [Omarchy](#omarchy), `theme menu` opens the native picker. On other desktops it uses fzf and starts on the current theme. Enter applies the highlighted theme and Esc closes the list. Without fzf it shows a numbered list. From a desktop shortcut it opens in a terminal through `xdg-terminal-exec`; if the switch fails, that window waits for Enter.
 
-`theme toggle` switches within the active pair of themes. The bundled pairs are Catppuccin Mocha and Latte, Gruvbox and Gruvbox Light, and Tokyo Night and Tokyo Day. For a theme without a paired variant, it uses the default for the opposite mode. Set the defaults in `~/.config/theme/config.toml` using the keys from [config.toml](../dots/theme/config.toml).
+`theme toggle` switches within the active pair of themes. The standalone pairs are Catppuccin Mocha and Latte, Gruvbox and Gruvbox Light, and Tokyo Night and Tokyo Day. For a theme without a paired variant, it uses the default for the opposite mode. Set the standalone defaults in `~/.config/theme/config.toml` using the keys from [config.toml](../dots/theme/config.toml).
 
-## How a switch works
+## How a standalone switch works
 
 A theme is a folder with a `colors.toml` palette, as in [catppuccin](../dots/theme/themes/catppuccin). `theme set` takes these steps.
 
@@ -80,21 +80,28 @@ noctalia msg config-set theme.templates.builtin_ids '["luciole", "umbriel"]'
 
 ## Omarchy
 
-Omarchy themes its own desktop: Hyprland, its shell, notifications, the wallpaper, and apps such as the browser and Obsidian. The theme command and Omarchy's theme menu stay in step.
+Omarchy renders the theme itself. You can use its menu or run `omarchy theme set catppuccin`. The [CLI shortcuts](../dots/omarchy/theme) let `theme set`, `theme menu`, `theme refresh` and `theme color` use the same backend. The Omarchy profile works without `dots/theme/`, the `theme` command or `~/.local/state/theme/`.
 
-- **`theme set`** themes the dotfiles' apps, then hands the theme to `omarchy-theme-set`. It skips that when Omarchy already shows the theme, because setting the same theme again moves Omarchy to its next wallpaper.
-- **Omarchy's menu** runs the [theme-set hook](../dots/omarchy/hooks/theme-set.d/50-dotfiles), which runs `theme set` for the dotfiles' apps. Environment flags stop each side from calling the other back.
-- **Gruvbox and Tokyo** use Omarchy's installed palette when available. A user theme in `~/.config/omarchy/themes` takes precedence over Omarchy's built-in files. The dotfiles render their app themes from that palette, preserving the shared selection fill and choosing readable secondary and selected text. On other desktops, or when Omarchy lacks the variant, the paired dotfiles theme supplies the palette.
-- **Theme files**: `theme list` and `theme set` include Omarchy's themes. Other dotfiles themes overlay same-named Omarchy files. A dotfiles theme that Omarchy lacks is linked into `~/.config/omarchy/themes`. A theme cloned from a repository is never linked, because Omarchy trusts linked folders; install it with `omarchy-theme-install` instead.
-- **VS Code** is left to the theme command: `theme-set-omarchy` turns on Omarchy's `skip-*-theme-changes` toggles for VS Code, VS Code Insiders, VSCodium and Cursor.
+- Mise links [five templates](../dots/omarchy/themed) into `~/.config/omarchy/themed/`. Omarchy writes their output to `~/.local/state/omarchy/current/theme/` alongside its built-in files.
+- Ghostty, fzf and Neovim read the native files directly. Neovim watches the native `theme.name`. btop selects the native `current` theme.
+- The [theme hook](../dots/omarchy/hooks/theme-set.d/50-dotfiles) links Atuin, Bat, btop, Codex and Delta to those files, rebuilds Bat’s cache and updates Pywalfox. Git includes `~/.local/state/dotfiles/delta.gitconfig`, a link maintained by whichever backend is active.
+- Omarchy publishes an Obsidian theme in each vault. The hook switches vaults using the previous `Dotfiles` theme to `Omarchy`. To opt in a different vault, select **Omarchy** under **Settings → Appearance**. Run `theme activate obsidian` to select it in every vault.
+- Omarchy handles VS Code’s colour theme, Claude, Pi, Herdr and Chromium browsers. VS Code’s file icon theme is a separate preference. The bootstrap installs Omazed and runs `omazed setup` for Zed’s theme and font hooks.
+- `theme list` shows the native catalogue. Install additional themes through `omarchy theme install` or `theme install`. The toggle uses the paired variant when installed and falls back to Catppuccin Mocha or Latte. Refreshing the active theme preserves the wallpaper.
 
-The VS Code [settings template](../dots/Code/User/settings.json) reads the theme name from `~/.local/state/theme/vscode-theme`, so applying dotfiles keeps the current theme.
+After adding a template, run `mise dot apply ~/.config/omarchy/themed`. After editing an existing one, run `omarchy theme refresh`. Shared templates use the palette keys both renderers understand.
+
+Set `DOTFILES_THEME_STANDALONE=1` to exercise the standalone backend on a machine with Omarchy installed. The tests use this to isolate temporary homes from desktop commands.
 
 ## Browsers
 
+On Omarchy, [browser-policies.sh](../scripts/browser-policies.sh) writes `/etc/firefox/policies/policies.json` and `/etc/zen/policies/policies.json`. These apply to **all users**. Gecko reads them before the package distribution files. The script merges package and local policies, backs up changed files with a `~` suffix and leaves package files untouched. Run `bash dotfiles/scripts/browser-policies.sh` from the repository root to refresh the merge after package defaults change. Restart each browser and open `about:policies` to inspect the result.
+
+The [shared Firefox policies](../../nixconfig/modules/browsers/firefox-policies.json) include strict tracking protection, HTTPS-only mode, uBlock filter lists and eight force-installed extensions. [Search shortcuts](../../nixconfig/modules/browsers/search-engines.json) also feed Chrome on NixOS. Zen keeps its own home page, messaging and sidebar settings. The Omarchy bootstrap registers the Pywalfox host in `~/.mozilla/native-messaging-hosts` for both browsers. Each additional desktop user needs their own native host.
+
 The bundled Catppuccin themes use the same mauve accent as Noctalia in both modes. Firefox uses the accent directly. Chromium browsers generate shades from the palette background tinted with 12% accent, so the frame follows the theme's light or dark mode. Dark Reader controls web page colours.
 
-- **Firefox** uses the [Pywalfox](https://github.com/Frewacom/pywalfox) add-on, which reads `~/.cache/wal/colors.json`. The dotfiles fill the accent slots used by Pywalfox's default palette templates in both modes. If you customised the palette templates, reset them in Pywalfox's settings. If a static Firefox theme is active, select **System theme — auto** in **Add-ons and themes**, then click **Fetch Pywal colors** in Pywalfox. On NixOS the [Firefox module](../../nixconfig/modules/browsers/firefox.nix) installs the add-on, and the [browser theme module](../../nixconfig/modules/browsers/theme-policy.nix) installs its native host. Elsewhere, install the add-on, install the `pywalfox` Python package (for example `pipx install pywalfox`) and run `pywalfox install` once.
+- **Firefox** uses the [Pywalfox](https://github.com/Frewacom/pywalfox) add-on, which reads `~/.cache/wal/colors.json`. The dotfiles fill the accent slots used by Pywalfox's default palette templates in both modes. If you customised the palette templates, reset them in Pywalfox's settings. If a static Firefox theme is active, select **System theme — auto** in **Add-ons and themes**, then click **Fetch Pywal colors** in Pywalfox. On NixOS the [Firefox module](../../nixconfig/modules/browsers/firefox.nix) installs the add-on, and the [browser theme module](../../nixconfig/modules/browsers/theme-policy.nix) installs its native host. Outside NixOS and Omarchy, install the add-on, install the `pywalfox` Python package (for example `pipx install pywalfox`) and run `pywalfox install` once.
 - **Chromium, Chrome and Brave** take the toolbar colour from a managed policy in `/etc/chromium`, `/etc/opt/chrome` or `/etc/brave`. Only root can write there, so the theme command runs a root helper, `theme-browser-policy`, through `sudo -n`. On NixOS, [theme-policy.nix](../../nixconfig/modules/browsers/theme-policy.nix) installs the helper with one passwordless sudo rule: wheel users, as root, that helper only, with a single six-digit hex colour. Without the rule, `theme set` prints a notice and leaves the browsers alone. On Omarchy, `omarchy-theme-set` writes the same policy.
 - **Dark Reader**: set _Automation → System colour scheme_ once, so pages follow the GTK light or dark mode.
 
@@ -105,11 +112,11 @@ If Noctalia previously themed your browsers, check for two overrides before test
 
 ## Add a theme
 
-- **From the gallery**: `theme install <git-url>` clones into `~/.config/theme/themes/<name>` and applies it. A theme from a repository cannot supply Lua, terminal configs, `vscode.json` or symlinks, because those run code or read other files. The templates replace them.
+- **From the gallery on standalone systems**: `theme install <git-url>` clones into `~/.config/theme/themes/<name>` and applies it. A theme from a repository cannot supply Lua, terminal configs, `vscode.json` or symlinks, because those run code or read other files. The templates replace them.
 - **Your own**: create `~/.config/theme/themes/<name>/colors.toml` with at least `background`, `foreground`, `accent` and the eight base colours. Add `mode = "light"` for a light theme. Put wallpapers in its `backgrounds/` folder.
 - **On every machine**: copy the folder into [dots/theme/themes](../dots/theme/themes) and commit it. Keep its LICENSE.
 
-A folder in `~/.config/theme/themes` with the same name as a bundled theme overrides the bundled files. On Omarchy, the native palette for the paired Gruvbox and Tokyo themes takes precedence for colors.
+A folder in `~/.config/theme/themes` with the same name as a bundled theme overrides the bundled files. On Omarchy, the native palette takes precedence for every theme.
 
 ## Add an app
 
@@ -123,7 +130,7 @@ Run `just test-theme` from the repository root after changing a template or sett
 
 ## Design
 
-- **Dotfiles own every app config** on NixOS, Omarchy and servers. The desktop (compositor, bar, launcher, GTK and Qt) belongs to Noctalia or Omarchy.
+- **Dotfiles manage app settings** on all profiles. Omarchy controls the appearance of apps it supports.
 - **One desktop backend per profile** applies the palette, light or dark mode and wallpaper. It uses `noctalia msg` on Noctalia, hands off to `omarchy-theme-set` on Omarchy and uses `gsettings` for GNOME's light or dark mode and wallpaper.
 - **Browsers** use a tinted palette background through Chromium policy and the palette accent through Pywalfox in Firefox. Web pages follow light or dark mode through Dark Reader.
 

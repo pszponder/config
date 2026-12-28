@@ -6,7 +6,28 @@ if ! command -v omarchy >/dev/null; then
 	exit 1
 fi
 
-omarchy pkg add visual-studio-code-bin zed firefox zen-browser-bin uv
+omarchy pkg add visual-studio-code-bin zed omazed firefox zen-browser-bin uv
+omazed setup
+
+# Earlier dotfiles created this entire set. Migrate only the full set of
+# empty flags, once, so later user opt-outs survive future theme switches.
+migrate_editor_toggles() {
+	local THEME_STATE_PATH="$HOME/.local/state/theme"
+	local dir="$HOME/.local/state/omarchy/toggles" flag
+	local marker="$THEME_STATE_PATH/omarchy-editors-migrated"
+	local flags=("$dir"/skip-{vscode,vscode-insiders,codium,cursor}-theme-changes)
+	[[ ! -e $marker && -f $THEME_STATE_PATH/vscode-theme ]] || return 0
+	mkdir -p "$THEME_STATE_PATH" || return 1
+	for flag in "${flags[@]}"; do
+		if [[ ! -f $flag || -s $flag || -L $flag ]]; then
+			touch "$marker"
+			return
+		fi
+	done
+	mv -- "${flags[@]}" "$THEME_STATE_PATH/" && touch "$marker"
+}
+
+migrate_editor_toggles
 
 # Firefox and Zen share Mozilla’s user native-messaging directory.
 export PATH="$HOME/.local/bin:$PATH"
@@ -14,6 +35,7 @@ if ! command -v pywalfox >/dev/null; then uv tool install pywalfox; fi
 pywalfox install --executable "$(command -v pywalfox)"
 scripts=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
 bash "$scripts/browser-policies.sh"
+omarchy-theme-refresh
 
 clock_format='ddd d MMM h:mm AP'
 if [[ $(omarchy bar get omarchy.clock format) != "$clock_format" ]]; then

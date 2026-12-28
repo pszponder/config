@@ -88,6 +88,10 @@ run = '''
 main() {
     mise_config=$(readlink -f "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/config.toml")
     bash "${mise_config%/*}/../../scripts/apply-codex-status-line.sh" || return
+    if [ "${DOTFILES_THEME_STANDALONE:-}" != 1 ] && command -v omarchy-theme-set >/dev/null; then
+        omarchy-theme-refresh
+        return
+    fi
     theme="$HOME/.local/bin/theme"
     [ -x "$theme" ] || return 0
     if [ -f "$HOME/.local/state/theme/current/theme.name" ]; then

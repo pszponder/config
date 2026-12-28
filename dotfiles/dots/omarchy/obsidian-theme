@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Omarchy publishes CSS but leaves theme selection to each vault.
+set -euo pipefail
+config="${XDG_CONFIG_HOME:-$HOME/.config}/obsidian/obsidian.json"
+[[ -f $config ]] || exit 0
+jq -r '.vaults[]?.path // empty' "$config" | while IFS= read -r vault; do
+	[[ -f $vault/.obsidian/themes/Omarchy/theme.css ]] || continue
+	file="$vault/.obsidian/appearance.json"
+	if [[ ${1:-} != --activate ]]; then
+		# Migrate only vaults subscribed to the retired dotfiles renderer.
+		[[ -s $file ]] || continue
+		jq -e '.cssTheme == "Dotfiles"' "$file" >/dev/null || continue
+	fi
+	[[ ! -L $file ]] || continue
+	tmp=$(mktemp "$file.XXXXXX")
+	trap 'rm -f -- "$tmp"' EXIT
+	if [[ -s $file ]]; then
+		jq -e '.cssTheme = "Omarchy"' "$file" >"$tmp"
+		chmod --reference="$file" "$tmp"
+	else
+		printf '%s\n' '{"cssTheme":"Omarchy"}' >"$tmp"
+	fi
+	mv -fT "$tmp" "$file"
+done

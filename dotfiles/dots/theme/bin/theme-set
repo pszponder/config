@@ -44,7 +44,6 @@ THEME_COMMANDS=(
 	theme-restart-opencode
 	theme-set-browser
 	theme-set-noctalia
-	theme-set-omarchy
 )
 
 BACKGROUND_PATTERN=(
@@ -276,20 +275,7 @@ remember_current_theme_background
 rm -rf "$NEXT_THEME_PATH"
 mkdir -p "$NEXT_THEME_PATH"
 
-# When Omarchy supplies the palette, its desktop files stay with its own
-# setter. The dotfiles render their app configs from the same base colors.
-omarchy_palette="$NEXT_THEME_PATH/.omarchy-colors.toml"
-if uses_omarchy_palette "$THEME_NAME"; then
-	theme-stage-omarchy-palette "$THEME_NAME" "$omarchy_palette" || :
-fi
-
-# Copy each folder of the theme in turn: Omarchy's, then the bundled one, then
-# the user's, so the later ones overlay the earlier.
 for folder in "${THEME_FOLDERS[@]}"; do
-	if [[ -f $omarchy_palette && ($folder == "$OMARCHY_THEMES_PATH/$THEME_NAME" ||
-		$folder == "$OMARCHY_USER_THEMES_PATH/$THEME_NAME") ]]; then
-		continue
-	fi
 	if theme_came_from_a_repo "$folder"; then
 		IGNORED_THEME_FILES=()
 		stage_installed_theme "$folder"
@@ -298,10 +284,6 @@ for folder in "${THEME_FOLDERS[@]}"; do
 		cp -R "$folder/"* "$NEXT_THEME_PATH/" 2>/dev/null
 	fi
 done
-
-if [[ -f $omarchy_palette ]]; then
-	mv -fT -- "$omarchy_palette" "$NEXT_THEME_PATH/colors.toml" || exit 1
-fi
 
 # Generate colors.toml from alacritty.toml if the theme has no colors.toml.
 if [[ ! -f $NEXT_THEME_PATH/colors.toml && -f $NEXT_THEME_PATH/alacritty.toml ]]; then
@@ -329,6 +311,8 @@ rm -rf "$CURRENT_THEME_PATH.old"
 echo "$THEME_NAME" >"$CURRENT_THEME_NAME_PATH"
 
 set_theme_background_link
+mkdir -p "$HOME/.local/state/dotfiles"
+ln -nsf "$CURRENT_THEME_PATH/delta.gitconfig" "$HOME/.local/state/dotfiles/delta.gitconfig"
 
 # The current theme is in place. Let another selection queue only behind that,
 # not behind the app setters.

@@ -1,7 +1,49 @@
 #!/usr/bin/env bash
-# Apply a theme chosen in Omarchy to the apps the dotfiles manage.
-# Omarchy runs this after its own theme switch, with the theme's folder name.
-# A switch that started with the theme command is already applied.
+# Omarchy has already rendered the templates and reloaded its own apps.
+set -euo pipefail
+theme="$HOME/.local/state/omarchy/current/theme"
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+export PATH="$HOME/.local/bin:$PATH"
 
-[[ -z ${DOTFILES_THEME_TO_OMARCHY:-} && -n ${1:-} ]] || exit 0
-DOTFILES_THEME_FROM_OMARCHY=1 exec "$HOME/.local/bin/theme" set "$1"
+link_theme() {
+	local source=$1 target=$2
+	[[ -f $theme/$source ]] || return 0
+	mkdir -p "${target%/*}"
+	ln -nsf "$theme/$source" "$target"
+}
+
+link_theme atuin.toml "$config/atuin/themes/dotfiles.toml"
+link_theme btop.theme "$config/btop/themes/current.theme"
+link_theme delta.gitconfig "$HOME/.local/state/dotfiles/delta.gitconfig"
+if [[ -d ${CODEX_HOME:-$HOME/.codex} ]]; then
+	link_theme bat.tmTheme "${CODEX_HOME:-$HOME/.codex}/themes/dotfiles.tmTheme"
+fi
+if [[ -f $theme/bat.tmTheme ]]; then
+	link_theme bat.tmTheme "${BAT_CONFIG_DIR:-$config/bat}/themes/dotfiles.tmTheme"
+	for bat in bat batcat; do
+		if command -v "$bat" >/dev/null; then
+			"$bat" cache --build >/dev/null
+			break
+		fi
+	done
+fi
+
+# Pywalfox expects slot 0 to stay dark and slot 7 light in either mode.
+if [[ -f $theme/pywal-colors.json ]] && command -v pywalfox >/dev/null; then
+	mode=$(omarchy-theme-color mode)
+	cache=${XDG_CACHE_HOME:-$HOME/.cache}/wal/colors.json
+	mkdir -p "${cache%/*}"
+	tmp=$(mktemp "$cache.XXXXXX")
+	trap 'rm -f -- "$tmp"' EXIT
+	jq -e --arg mode "$mode" 'if $mode == "light" then
+		.colors.color0 = .special.foreground | .colors.color7 = .special.background
+	else . end' "$theme/pywal-colors.json" >"$tmp"
+	mv -fT "$tmp" "$cache"
+	# No native host is listening while the browsers are closed.
+	pywalfox "$mode" >/dev/null 2>&1 || :
+	pywalfox update >/dev/null 2>&1 || :
+fi
+
+# Run after the built-in Obsidian setter has published the new stylesheet.
+hook=$(realpath -- "${BASH_SOURCE[0]}")
+"${hook%/*}/../../obsidian-theme"

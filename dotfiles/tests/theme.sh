@@ -304,116 +304,47 @@ STUB
 	[[ $(grep -c '^noctalia' "$LOG") == "$sets" ]]
 }
 
-# Omarchy's themes are offered too, and each side's switch reaches the other once.
+# The Omarchy profile works without a standalone theme installation.
 test_omarchy() {
-	local share=$OMARCHY_PATH omarchy_themes=$HOME/.config/omarchy/themes
-	local omarchy_state=$HOME/.local/state/omarchy
-	mkdir -p "$share/themes/kanagawa" "$share/themes/rose-pine" "$share/themes/handheld" \
-		"$HOME/.config/omarchy/hooks/theme-set.d" "$omarchy_themes/cloned/.git"
-	sed 's/^background = .*/background = "#1a1b26"/' dots/theme/themes/catppuccin/colors.toml >"$share/themes/kanagawa/colors.toml"
-	cp dots/theme/themes/catppuccin-latte/colors.toml "$share/themes/rose-pine/"
-	cp dots/theme/themes/catppuccin/colors.toml "$share/themes/handheld/"
-	echo 'some-board' >"$share/themes/handheld/hardware"
-	cp dots/theme/themes/catppuccin/colors.toml "$omarchy_themes/cloned/"
-	echo 'os.execute("touch pwned")' >"$omarchy_themes/cloned/neovim.lua"
-	cp dots/omarchy/hooks/theme-set.d/50-dotfiles "$HOME/.config/omarchy/hooks/theme-set.d/"
-	mkdir -p "$HOME/.local/bin"
-	ln -sf "$PWD/dots/bin/theme" "$HOME/.local/bin/theme"
-	# Like Omarchy: record the theme, then run the theme-set hooks.
-	cat >"$tmp/bin/omarchy-theme-set" <<'STUB'
-#!/usr/bin/env bash
-echo "omarchy-theme-set <$1> to=${DOTFILES_THEME_TO_OMARCHY:-}" >>"$LOG"
-mkdir -p "$HOME/.local/state/omarchy/current"
-echo "$1" >"$HOME/.local/state/omarchy/current/theme.name"
-for hook in "$HOME"/.config/omarchy/hooks/theme-set.d/*; do
-	bash "$hook" "$1"
-done
-STUB
-	printf '%s\n' '#!/bin/sh' 'exit 1' >"$tmp/bin/omarchy-theme-available"
-	chmod +x "$tmp/bin/omarchy-theme-set" "$tmp/bin/omarchy-theme-available"
-
-	# Count the dotfiles' switches through their own theme-set hook.
-	# shellcheck disable=SC2016
-	echo 'echo "$1" >>"$HOME/dotfiles-switches"' >"$HOME/.config/theme/hooks/theme-set.d/20-count"
-	grep -qx 'Kanagawa' <<<"$(theme list)"
-	grep -qx 'Cloned' <<<"$(theme list)"
-	if grep -qx 'Handheld' <<<"$(theme list)"; then exit 1; fi
-
-	# The theme command hands the desktop to Omarchy, whose hook does nothing.
-	theme set "Kanagawa"
-	[[ $(theme current --folder) == kanagawa && $(theme color background) == "#1a1b26" ]]
-	[[ $(<"$omarchy_state/current/theme.name") == kanagawa ]]
-	[[ $(grep -c '^omarchy-theme-set' "$LOG") == 1 && $(<"$HOME/dotfiles-switches") == kanagawa ]]
-	grep -qx 'omarchy-theme-set <kanagawa> to=1' "$LOG"
-	[[ -e $omarchy_state/toggles/skip-vscode-theme-changes ]]
-	# Omarchy already shows it, so a refresh leaves Omarchy's background alone.
-	theme refresh
-	[[ $(grep -c '^omarchy-theme-set' "$LOG") == 1 ]]
-
-	# A switch in Omarchy's menu runs the hook, which applies the dotfiles' apps.
-	omarchy-theme-set rose-pine
-	[[ $(theme current --folder) == rose-pine && $(theme color mode) == light ]]
-	[[ $(grep -c '^omarchy-theme-set' "$LOG") == 2 ]]
-	[[ $(tail -n 1 "$HOME/dotfiles-switches") == rose-pine && $(wc -l <"$HOME/dotfiles-switches") == 3 ]]
-
-	# A theme Omarchy lacks is linked for it, unless it came from a repository.
-	theme set plain
-	[[ $(readlink "$omarchy_themes/plain") == "$HOME/.config/theme/themes/plain" ]]
-	[[ $(<"$omarchy_state/current/theme.name") == plain ]]
-	theme set stranger 2>"$tmp/stderr"
-	grep -q 'install stranger with omarchy-theme-install' "$tmp/stderr"
-	[[ ! -e $omarchy_themes/stranger && $(<"$omarchy_state/current/theme.name") == plain ]]
-
-	# An Omarchy theme cloned from a repository is held to the same rules.
-	omarchy-theme-set cloned 2>"$tmp/stderr"
-	[[ $(theme current --folder) == cloned ]]
-	grep -q "Ignored in $omarchy_themes/cloned: neovim.lua" "$tmp/stderr"
-	if grep -q pwned "$HOME/$current/theme/neovim.lua"; then exit 1; fi
-
-	# For the paired themes, native Omarchy palettes supply the base colors.
-	local native="$share/themes/gruvbox" override="$omarchy_themes/gruvbox"
-	local legacy="$share/themes/tokyo-night" dir="$HOME/$current/theme" switches
-	mkdir -p "$native" "$override" "$legacy"
-	cp dots/theme/themes/gruvbox/colors.toml "$native/"
-	cp "$HOME/.config/theme/themes/legacy/alacritty.toml" "$legacy/"
-	printf '\n[colors.selection]\nbackground = "#ede0ad"\ntext = "#414559"\n' >>"$legacy/alacritty.toml"
-	touch "$legacy/light.mode"
-	sed -e 's/^background = .*/background = "#202020"/' \
-		-e 's/^active_selection_background = .*/selection_background = "#7daea3"\nselection_foreground = "#d4be98"/' \
-		"$native/colors.toml" >"$override/colors.toml"
-	cp "$override/colors.toml" "$tmp/omarchy-gruvbox-colors"
-
-	theme set gruvbox
-	[[ $(<"$omarchy_state/current/theme.name") == gruvbox && $(theme color background) == "#202020" ]]
-	check_shared_text_and_selection
-	grep -Fxq 'selection-background = #7daea3' "$dir/ghostty.conf"
-	grep -Fxq 'selection-foreground = #202020' "$dir/ghostty.conf"
-	grep -q 'background  *#202020' <<<"$(theme menu --preview Gruvbox)"
-	cmp "$override/colors.toml" "$tmp/omarchy-gruvbox-colors"
-
-	# Older Omarchy layouts also keep their current wallpaper on refresh.
-	switches=$(grep -c '^omarchy-theme-set' "$LOG")
-	mkdir -p "$HOME/.config/omarchy/current"
-	mv "$omarchy_state/current/theme.name" "$HOME/.config/omarchy/current/theme.name"
-	theme refresh
-	[[ $(grep -c '^omarchy-theme-set' "$LOG") == "$switches" ]]
-
-	# Switching from Omarchy itself uses its converted legacy palette.
-	omarchy-theme-set tokyo-night
-	[[ $(theme current --folder) == tokyo-night && $(theme color red) == "#d20f39" ]]
-	[[ $(theme color selection_background) == "#ede0ad" && $(theme color selection_foreground) == "#414559" ]]
-	[[ $(theme color mode) == light && ! -e $dir/alacritty.toml && ! -e $legacy/colors.toml ]]
-	check_shared_text_and_selection
-
-	# An unavailable native variant uses the bundled fallback.
-	theme toggle
-	[[ $(theme current --folder) == tokyo-day && $(theme color background) == "#e1e2e7" ]]
-	[[ -L $omarchy_themes/tokyo-day ]]
-
-	theme remove kanagawa 2>"$tmp/stderr" && exit 1
-	grep -q 'belongs to Omarchy' "$tmp/stderr"
-	rm "$tmp/bin/omarchy-theme-set"
-	grep -q 'background  *#282828' <<<"$(theme menu --preview Gruvbox)"
+	# This checkout has no standalone renderer or state. Both the command
+	# shortcut and the native hook must work independently.
+	local -x HOME="$tmp/native-home" DOTFILES_THEME_STANDALONE=0
+	local native="$HOME/.local/state/omarchy/current/theme"
+	mkdir -p "$native" "$HOME/.codex" "$HOME/dots/bin" "$HOME/dots/omarchy"
+	cp dots/bin/theme "$HOME/dots/bin/"
+	cp dots/omarchy/theme "$HOME/dots/omarchy/"
+	ln -s record "$tmp/bin/omarchy-theme-set"
+	printf '%s\n' '#!/bin/sh' 'echo Catppuccin' >"$tmp/bin/omarchy-theme-current"
+	chmod +x "$tmp/bin/omarchy-theme-current"
+	ln -s record "$tmp/bin/omarchy-theme-refresh"
+	printf '%s\n' '#!/bin/sh' 'echo light' >"$tmp/bin/omarchy-theme-color"
+	chmod +x "$tmp/bin/omarchy-theme-color"
+	echo catppuccin >"$native/../theme.name"
+	"$HOME/dots/bin/theme" set nord
+	grep -qx 'omarchy-theme-set <nord>' "$LOG"
+	"$HOME/dots/bin/theme" set catppuccin
+	grep -qx 'omarchy-theme-refresh' "$LOG"
+	[[ $("$HOME/dots/bin/theme" current --folder) == catppuccin ]]
+	touch "$native"/{atuin.toml,bat.tmTheme,btop.theme,delta.gitconfig}
+	echo '{"special":{"background":"#eeeeee","foreground":"#111111"},"colors":{}}' >"$native/pywal-colors.json"
+	local vault="$HOME/My Notes/.obsidian" custom="$HOME/Other/.obsidian"
+	mkdir -p "$HOME/.config/obsidian" "$vault/themes/Omarchy" "$custom/themes/Omarchy"
+	touch "$vault/themes/Omarchy/theme.css" "$custom/themes/Omarchy/theme.css"
+	jq -n --arg a "${vault%/*}" --arg b "${custom%/*}" \
+		'{vaults:{a:{path:$a},b:{path:$b}}}' >"$HOME/.config/obsidian/obsidian.json"
+	echo '{"cssTheme":"Dotfiles","baseFontSize":17}' >"$vault/appearance.json"
+	echo '{"cssTheme":"Custom"}' >"$custom/appearance.json"
+	dots/omarchy/hooks/theme-set.d/50-dotfiles catppuccin
+	jq -e '.cssTheme == "Omarchy" and .baseFontSize == 17' "$vault/appearance.json" >/dev/null
+	jq -e '.cssTheme == "Custom"' "$custom/appearance.json" >/dev/null
+	[[ $HOME/.config/atuin/themes/dotfiles.toml -ef $native/atuin.toml ]]
+	[[ $HOME/.config/bat/themes/dotfiles.tmTheme -ef $native/bat.tmTheme ]]
+	[[ $HOME/.config/btop/themes/current.theme -ef $native/btop.theme ]]
+	[[ $HOME/.codex/themes/dotfiles.tmTheme -ef $native/bat.tmTheme ]]
+	[[ $HOME/.local/state/dotfiles/delta.gitconfig -ef $native/delta.gitconfig ]]
+	jq -e '.colors.color0 == "#111111" and .colors.color7 == "#eeeeee"' "$HOME/.cache/wal/colors.json" >/dev/null
+	[[ ! -e $HOME/.local/state/theme ]]
+	rm "$tmp/bin"/omarchy-theme-{set,refresh,color,current}
 }
 
 # Desktop apps get the theme once they have a config directory, and select it on request.
@@ -512,15 +443,7 @@ STUB
 	grep -q 'sudo has no passwordless rule' "$tmp/stderr"
 	[[ $(theme current --folder) == catppuccin ]]
 
-	# On Omarchy, Omarchy's own setter writes the policy.
-	rm "$SUDO_DENIED"
-	printf '%s\n' '#!/bin/sh' 'exit 0' >"$tmp/bin/omarchy-theme-set"
-	chmod +x "$tmp/bin/omarchy-theme-set"
-	local before
-	before=$(grep -c '^sudo' "$LOG")
-	theme set catppuccin-latte
-	[[ $(grep -c '^sudo' "$LOG") == "$before" ]]
-	rm "$tmp/bin/omarchy-theme-set" "$tmp/bin/pgrep" "$tmp/bin/google-chrome-stable" "$tmp/bin/sudo"
+	rm "$tmp/bin/pgrep" "$tmp/bin/google-chrome-stable" "$tmp/bin/sudo"
 	ln -s record "$tmp/bin/sudo"
 	unset THEME_BROWSER_POLICY_DIRS SUDO_DENIED
 	export THEME_BROWSER_POLICY_HELPER=$tmp/no-policy-helper
@@ -629,7 +552,7 @@ main() {
 	export HOME=$tmp/home LOG=$tmp/log XDG_RUNTIME_DIR=$tmp/runtime
 	unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_STATE_HOME BAT_CONFIG_DIR CLAUDE_CONFIG_DIR CODEX_HOME DBUS_SESSION_BUS_ADDRESS HERDR_APP_HOME NOCTALIA_CONFIG_HOME
 	# Never read the host's Omarchy themes or reach its browser policy helper.
-	export OMARCHY_PATH=$tmp/omarchy-share THEME_BROWSER_POLICY_HELPER=$tmp/no-policy-helper
+	export DOTFILES_THEME_STANDALONE=1 OMARCHY_PATH=$tmp/omarchy-share THEME_BROWSER_POLICY_HELPER=$tmp/no-policy-helper
 	mkdir -p "$HOME" "$tmp/bin"
 	mkdir -m 700 "$XDG_RUNTIME_DIR"
 	printf '%s\n' '#!/bin/sh' 'exit 1' >"$tmp/bin/noctalia"

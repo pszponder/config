@@ -6,7 +6,7 @@ set -Eeuo pipefail
 # Use only the fixture home and offline mise state. Keep the last log for failures.
 run_profile() {
 	env -i PATH="$tmp/stub-bin:$PATH" HOME="$home" XDG_CONFIG_HOME="$config" \
-		OMARCHY_PATH="$tmp/omarchy-share" THEME_BROWSER_POLICY_HELPER="$tmp/no-policy-helper" \
+		DOTFILES_THEME_STANDALONE="${standalone:-1}" OMARCHY_PATH="$tmp/omarchy-share" THEME_BROWSER_POLICY_HELPER="$tmp/no-policy-helper" \
 		DOTFILES_BROWSER_SOCKET="$tmp/unused.sock" MISE_TRUSTED_CONFIG_PATHS="$tmp/dotfiles" MISE_OFFLINE=1 "$@" >"$tmp/log" 2>&1
 }
 
@@ -157,7 +157,9 @@ test_omarchy() {
 	run_profile bash ../setup.sh dots --role workstation --desktop omarchy --only dotfiles < <(yes)
 	[[ -f $config/dotfiles/omarchy && $home/.bashrc -ef dots/bash/bashrc ]]
 	grep -Fq /usr/share/omarchy/default/bash/env-bootstrap "$home/.bashrc"
-	grep -qx 'color_theme = "dotfiles"' "$config/btop/btop.conf"
+	grep -qx 'color_theme = "current"' "$config/btop/btop.conf"
+	grep -Fq '.local/state/omarchy/current/theme/ghostty.conf' "$config/ghostty/config.ghostty"
+	[[ $config/omarchy/themed/atuin.toml.tpl -ef dots/omarchy/themed/atuin.toml.tpl ]]
 	[[ -f $config/ghostty/config && -f $config/ghostty/config.ghostty && -f $config/Code/User/settings.json ]]
 	grep -qx 'font-size = 15' "$config/ghostty/config"
 	if grep -q '^font-\(family\|size\)' "$config/ghostty/config.ghostty"; then exit 1; fi
@@ -175,10 +177,21 @@ test_omarchy() {
 		grep -qx stock "$home"/.local/state/mise/dotfiles-backups/*/"${config#/}/$file"
 	done
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
+	# Native refresh must work even without the standalone CLI or its state.
+	local standalone=0
+	printf '%s\n' '#!/bin/sh' 'exit 1' >"$tmp/stub-bin/omarchy-theme-set"
+	# shellcheck disable=SC2016
+	printf '%s\n' '#!/bin/sh' 'touch "$HOME/native-refresh"' >"$tmp/stub-bin/omarchy-theme-refresh"
+	chmod +x "$tmp/stub-bin"/omarchy-theme-{set,refresh}
+	mv dots/theme "$tmp/standalone-renderer"
 	# A later run follows the saved marker without asking again.
 	run_profile bash ../setup.sh dots --only dotfiles </dev/null
 	grep -qx 'font-size = 15' "$config/ghostty/config"
 	if grep -q '^font-\(family\|size\)' "$config/ghostty/config.ghostty"; then exit 1; fi
+	[[ -f $home/native-refresh ]]
+	mv "$tmp/standalone-renderer" dots/theme
+	standalone=1
+	rm "$tmp/stub-bin"/omarchy-theme-{set,refresh}
 	# Seed a writable config on machines where previous bootstrap removed it.
 	rm "$config/ghostty/config"
 	run_profile bash ../setup.sh dots --only dotfiles </dev/null
@@ -190,10 +203,14 @@ test_omarchy() {
 	if grep -q config.noctalia.toml "$tmp/log"; then
 		exit 1
 	fi
+	# Preserve templates that the user replaced with their own.
+	ln -nsf "$home/local.tpl" "$config/omarchy/themed/fzf.opts.tpl"
 	# An explicit server selection overrides the saved Omarchy marker.
 	run_profile bash ../setup.sh dots --role server --only dotfiles </dev/null
 	[[ -f $config/dotfiles/server && ! -e $config/Code/User/keybindings.json ]]
 	[[ ! -e $config/omarchy/hooks/theme-set.d/50-dotfiles ]]
+	[[ ! -L $config/omarchy/themed/atuin.toml.tpl ]]
+	[[ $(readlink "$config/omarchy/themed/fzf.opts.tpl") == "$home/local.tpl" ]]
 	[[ ! -e $config/omarchy/hooks/post-update.d/50-dotfiles ]]
 	grep -qx stock "$config/mimeapps.list"
 }

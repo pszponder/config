@@ -18,8 +18,7 @@ GENERATED_EXTENSION_NAME="dotfiles-theme"
 GENERATED_EXTENSION_ID="local.$GENERATED_EXTENSION_NAME"
 GENERATED_EXTENSION_VERSION="1.0.0"
 GENERATED_THEME_LABEL="Dotfiles"
-# The mise template for VS Code's settings.json reads this name, so applying
-# dotfiles keeps the theme that this script last wrote.
+# Remember the last standalone theme for migration from the old editor toggles.
 VS_CODE_THEME_NAME_PATH="$THEME_STATE_PATH/vscode-theme"
 
 register_generated_extension() {

@@ -63,6 +63,10 @@ prune_profile_links() {
 		)
 	fi
 	if [[ $profile != omarchy ]]; then
+		for target in "$source"/omarchy/themed/*.tpl; do
+			relative="omarchy/themed/${target##*/}"
+			links+=("$config/$relative" "$relative")
+		done
 		links+=(
 			"$config/hypr/autostart.lua" hypr/autostart.lua
 			"$config/hypr/bindings.lua" hypr/bindings.lua

@@ -1,8 +1,7 @@
 # Shared locations for the theme helpers. Source after setting DOTFILES_THEME_PATH.
 # shellcheck shell=bash disable=SC2034
 
-# The current theme always lives under ~/.local/state/theme: app configs such as
-# git/config and the Neovim plugin spec name this fixed path.
+# State for the standalone renderer.
 THEME_STATE_PATH="$HOME/.local/state/theme"
 CURRENT_THEME_PATH="$THEME_STATE_PATH/current/theme"
 CURRENT_THEME_NAME_PATH="$THEME_STATE_PATH/current/theme.name"
@@ -21,22 +20,7 @@ USER_BACKGROUNDS_PATH="$THEME_CONFIG_PATH/backgrounds"
 BUILTIN_THEMES_PATH="$DOTFILES_THEME_PATH/themes"
 BUILTIN_TEMPLATES_PATH="$DOTFILES_THEME_PATH/themed"
 
-# Omarchy's themes, where Omarchy is installed. They rank below the dotfiles'
-# own, so `theme list` and `theme set` offer them and a dotfiles theme of the
-# same name overlays Omarchy's files.
-OMARCHY_THEMES_PATH="${OMARCHY_PATH:-/usr/share/omarchy}/themes"
-OMARCHY_USER_THEMES_PATH="$HOME/.config/omarchy/themes"
-THEME_SOURCE_PATHS=("$OMARCHY_THEMES_PATH" "$OMARCHY_USER_THEMES_PATH" "$BUILTIN_THEMES_PATH" "$USER_THEMES_PATH")
-
-# These paired themes use the native desktop palette on Omarchy when available.
-uses_omarchy_palette() {
-	case "$1" in
-	gruvbox | gruvbox-light | tokyo-night | tokyo-day) ;;
-	*) return 1 ;;
-	esac
-	[[ -n ${DOTFILES_THEME_FROM_OMARCHY:-} ]] || command -v omarchy-theme-set >/dev/null || return 1
-	[[ -d $OMARCHY_THEMES_PATH/$1 || -d $OMARCHY_USER_THEMES_PATH/$1 ]]
-}
+THEME_SOURCE_PATHS=("$BUILTIN_THEMES_PATH" "$USER_THEMES_PATH")
 
 # Print the folders that hold a theme, lowest priority first.
 theme_folders() {

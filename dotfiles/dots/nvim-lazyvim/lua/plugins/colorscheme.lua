@@ -2,7 +2,9 @@
 -- running sessions. The theme's neovim.lua is a lazy.nvim spec: bundled
 -- themes name their own plugin, and other themes get aether.nvim with the
 -- palette filled in. See dotfiles/docs/theming.md.
-local state = vim.env.HOME .. "/.local/state/theme/current"
+local config = vim.env.XDG_CONFIG_HOME or (vim.env.HOME .. "/.config")
+local backend = vim.uv.fs_stat(config .. "/dotfiles/omarchy") and "omarchy" or "theme"
+local state = vim.env.HOME .. "/.local/state/" .. backend .. "/current"
 local theme_file = state .. "/theme/neovim.lua"
 
 local fallback = {

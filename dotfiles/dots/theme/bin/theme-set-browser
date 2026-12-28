@@ -56,7 +56,6 @@ set_chromium() {
 	local hex browser name command chrome=google-chrome-stable
 	local color_file=$CURRENT_THEME_PATH/chromium-color
 	local -a pids=()
-	command -v omarchy-theme-set >/dev/null 2>&1 && return 0
 	[[ -x $POLICY_HELPER ]] || return 0
 
 	# Chromium builds its frame from this seed, so keep the palette's

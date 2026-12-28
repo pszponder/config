@@ -25,8 +25,6 @@ THEME_PATH="$USER_THEMES_PATH/$THEME_NAME"
 if [[ ! -d $THEME_PATH ]]; then
 	if [[ -d $BUILTIN_THEMES_PATH/$THEME_NAME ]]; then
 		echo "Error: Theme '$THEME_NAME' comes with the dotfiles and cannot be removed." >&2
-	elif [[ -n $(theme_folders "$THEME_NAME") ]]; then
-		echo "Error: Theme '$THEME_NAME' belongs to Omarchy. Remove it with omarchy-theme-remove." >&2
 	else
 		echo "Error: Theme '$THEME_NAME' not found." >&2
 	fi
@@ -40,7 +38,7 @@ CURRENT_THEME_NAME=$(cat "$CURRENT_THEME_NAME_PATH" 2>/dev/null || true)
 rm -rf "$THEME_PATH" || exit $?
 echo "Removed $THEME_NAME"
 
-# A removed overlay leaves the bundled or Omarchy theme of that name; anything
+# A removed overlay leaves the bundled theme of that name; anything
 # else leaves the default theme for the current mode.
 if [[ $CURRENT_THEME_NAME == "$THEME_NAME" ]]; then
 	if [[ -n $(theme_folders "$THEME_NAME") ]]; then

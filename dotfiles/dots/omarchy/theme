@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Compatibility shortcuts for the Omarchy CLI. Native hooks never call this.
+set -euo pipefail
+current="$HOME/.local/state/omarchy/current/theme.name"
+export OMARCHY_THEME_WAIT=1
+
+case $1 in
+set)
+	[[ -n ${2:-} ]] || exit 1
+	if [[ -f $current && $(<"$current") == "${2,,}" || $(omarchy-theme-current) == "$2" ]]; then
+		exec omarchy-theme-refresh
+	fi
+	exec omarchy-theme-set "$2"
+	;;
+current)
+	if [[ ${2:-} == --folder ]]; then exec cat "$current"; fi
+	exec omarchy-theme-current
+	;;
+refresh | sync) exec omarchy-theme-refresh ;;
+menu) exec omarchy-theme-switcher ;;
+list | install | remove | dir | color | osc)
+	cmd=$1
+	shift
+	exec "omarchy-theme-$cmd" "$@"
+	;;
+default | mode | toggle)
+	mode=${2:-dark}
+	if [[ $1 == toggle ]]; then
+		mode=light
+		if [[ $(omarchy-theme-color mode) == light ]]; then mode=dark; fi
+	fi
+	case $mode in
+	dark) name=catppuccin ;;
+	light) name=catppuccin-latte ;;
+	*)
+		echo "Expected dark or light" >&2
+		exit 1
+		;;
+	esac
+	if [[ $1 == default ]]; then
+		echo "$name"
+		exit 0
+	fi
+	if [[ $(omarchy-theme-color mode) == "$mode" ]]; then exit 0; fi
+	if [[ $1 == toggle && -f $current ]]; then
+		case $(<"$current") in
+		gruvbox) pair=gruvbox-light ;;
+		gruvbox-light) pair=gruvbox ;;
+		tokyo-night) pair=tokyo-day ;;
+		tokyo-day) pair=tokyo-night ;;
+		*) pair=$name ;;
+		esac
+		if omarchy-theme-list --folders | grep -Fx "$pair" >/dev/null; then name=$pair; fi
+	fi
+	exec omarchy-theme-set "$name"
+	;;
+activate)
+	case ${2:-} in
+	claude | pi) exec "omarchy-theme-set-$2" --activate ;;
+	herdr) exec omarchy-theme-set-herdr-app --activate ;;
+	zed) exec omazed setup ;;
+	obsidian)
+		omarchy-theme-set-obsidian
+		exec "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/obsidian-theme" --activate
+		;;
+	*)
+		echo "Expected claude, pi, zed, obsidian or herdr" >&2
+		exit 1
+		;;
+	esac
+	;;
+*)
+	echo "Unknown theme command: $1" >&2
+	exit 1
+	;;
+esac

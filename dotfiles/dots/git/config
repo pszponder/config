@@ -81,10 +81,10 @@
     side-by-side = true # show diffs side-by-side
     navigate = true # allow navigating between hunks
 
-# Delta's colours follow the current theme. `theme set` writes this file; git
+# Both backends link Delta to their rendered palette. Git
 # skips the include until it exists.
 [include]
-    path = ~/.local/state/theme/current/theme/delta.gitconfig
+    path = ~/.local/state/dotfiles/delta.gitconfig
 
 [push]
     default = current # 'simple' or 'current' for current branch only

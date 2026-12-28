@@ -9,7 +9,9 @@ set -gx VISUAL nvim
 set -gx SUDO_EDITOR nvim
 set -gx PAGER less
 # fzf takes its colours from the current theme once `theme set` has written them.
-if test -r "$HOME/.local/state/theme/current/theme/fzf.opts"
+if test -f "$config_home/dotfiles/omarchy"
+    set -gx FZF_DEFAULT_OPTS_FILE "$HOME/.local/state/omarchy/current/theme/fzf.opts"
+else if test -r "$HOME/.local/state/theme/current/theme/fzf.opts"
     set -gx FZF_DEFAULT_OPTS_FILE "$HOME/.local/state/theme/current/theme/fzf.opts"
 end
 contains -- "$HOME/.local/bin" $PATH; or set -gx PATH "$HOME/.local/bin" $PATH

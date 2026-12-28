@@ -30,6 +30,15 @@ EOF
 main() {
 	local self cmd
 	self=$(readlink -f -- "${BASH_SOURCE[0]}")
+	case ${1:-} in
+	"" | -h | --help | help)
+		usage
+		return
+		;;
+	esac
+	if [[ ${DOTFILES_THEME_STANDALONE:-} != 1 ]] && command -v omarchy-theme-set >/dev/null; then
+		exec "${self%/*}/../omarchy/theme" "$@"
+	fi
 	DOTFILES_THEME_PATH=${DOTFILES_THEME_PATH:-$(cd -- "${self%/*}/../theme" && pwd)}
 	export DOTFILES_THEME_PATH
 	export PATH="$DOTFILES_THEME_PATH/bin:$PATH"
@@ -52,7 +61,6 @@ main() {
 			;;
 		esac
 		;;
-	-h | --help | help) usage ;;
 	*)
 		usage >&2
 		exit 1
