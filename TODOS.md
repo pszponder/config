@@ -59,7 +59,7 @@ See [the theme guide](dotfiles/docs/theming.md) for supported apps and commands.
 
 - [ ] **NixOS workstation (tpx1)**
   - [ ] Rebuild with the branch checked out. Run `umbriel config validate`.
-  - [ ] Run `./bootstrap.sh` from `dotfiles/` and review the dry run first. Expect mise to warn that templates such as VS Code `settings.json` and `~/.codex/config.toml` were edited; let it overwrite them.
+  - [ ] Run `bash setup.sh dots` from the repository root and review the dry run first. Expect mise to warn that templates such as VS Code `settings.json` and `~/.codex/config.toml` were edited; let it overwrite them.
   - [ ] Run `theme toggle` and press Super+Alt+T. Check Ghostty, Neovim, bat, btop, fzf, Starship, VS Code, Zed, Obsidian, Herdr, a new Codex session, GTK apps, Noctalia's palette and mode, and the wallpaper.
   - [ ] Press Super+Shift+T. Check the fzf list starts on the current theme, the preview swatches render in Ghostty, Esc changes nothing and Enter applies.
   - [ ] Switch with Noctalia's own light or dark toggle. Expect the default theme for that mode to follow, with no loop.
@@ -71,7 +71,7 @@ See [the theme guide](dotfiles/docs/theming.md) for supported apps and commands.
   - [ ] Firefox: confirm Pywalfox is installed and connected to its native host (the add-on's settings show it). Switch themes with Firefox open. Related: the NixOS item "Investigate why extensions are missing".
   - [ ] Chromium or Chrome: check `chrome://policy` shows `BrowserThemeColor` and the toolbar changes while the browser is running.
   - [ ] Dark Reader: set _Automation → System colour scheme_ once and confirm pages follow the mode.
-- [ ] **Omarchy** (`./bootstrap.sh --role workstation --desktop omarchy`)
+- [ ] **Omarchy** (`bash setup.sh dots --role workstation --desktop omarchy`)
   - [ ] Confirm the dotfiles' `.bashrc`, Ghostty and btop configs are linked and Omarchy's shell environment still loads.
   - [ ] Pick a theme in Omarchy's menu. Expect dotfiles apps to follow and Omarchy not to be called back.
   - [ ] Run `theme set <name>` for a dotfiles-only theme. Expect it linked into `~/.config/omarchy/themes` and applied by Omarchy. Setting the same theme twice must not change the wallpaper.

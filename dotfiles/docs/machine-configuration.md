@@ -33,7 +33,7 @@ To repeat just the font step, ensure Bash, curl, GNU coreutils, jq, tar and xz a
 
 ```sh
 cd ~/repos/github/pszponder/config
-just dots bootstrap nerdfonts
+just dots fonts
 ```
 
 ## Git and SSH
@@ -42,7 +42,7 @@ Generate missing keys from the repository root. Existing key paths are skipped. 
 
 ```sh
 cd ~/repos/github/pszponder/config
-just dots bootstrap ssh
+just dots ssh
 cat ~/.ssh/github/pszponder/personal.pub
 ```
 

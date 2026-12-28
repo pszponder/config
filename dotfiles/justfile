@@ -15,13 +15,26 @@ status *args:
 apply *args:
     mise dot apply "$@"
 
-# Set up the machine, preview setup, or run one step (dirs, nerdfonts, ssh)
-[arg("step", pattern="all|--dry-run|dirs|nerdfonts|ssh")]
-bootstrap step="all":
-    @case "$1" in \
-        all) ./bootstrap.sh ;; \
-        --dry-run) ./bootstrap.sh --dry-run ;; \
-        dirs) mise run bootstrap-dirs ;; \
-        nerdfonts) mise run --skip-tools bootstrap-fonts ;; \
-        ssh) mise run bootstrap-ssh ;; \
-    esac
+# Create managed directories
+dirs:
+    mise run bootstrap-dirs
+
+# Install workstation fonts
+fonts:
+    mise run --skip-tools bootstrap-fonts
+
+# Set up SSH keys
+ssh:
+    mise run bootstrap-ssh
+
+# Configure the development environment
+devenv:
+    mise run bootstrap-devenv
+
+# Refresh Kanata on Omarchy
+kanata:
+    mise run bootstrap-kanata
+
+# Apply Omarchy desktop settings
+omarchy:
+    mise run bootstrap-omarchy

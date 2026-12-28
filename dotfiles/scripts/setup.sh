@@ -23,133 +23,6 @@ confirm_install() {
 	fi
 }
 
-# Preserve unrelated mise files and links already pointing to this checkout.
-backup_mise_config() {
-	local source_dir=$1 config_dir file path
-	local -a conflicts=()
-	config_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}/mise
-
-	if [[ -L $config_dir ]]; then
-		conflicts+=("$config_dir")
-	else
-		for file in config.toml config.linux.toml config.nixos.toml config.workstation.toml config.noctalia.toml config.omarchy.toml miserc.toml; do
-			path="$config_dir/$file"
-			if [[ -e $path || -L $path ]] && ! [[ -L $path && $path -ef "$source_dir/$file" ]]; then
-				conflicts+=("$path")
-			fi
-		done
-	fi
-
-	backup_conflicts "mise config" "${config_dir}.backup.XXXXXX" "${conflicts[@]}"
-}
-
-# Collect conflicting startup files. On Omarchy the managed bashrc sources
-# Omarchy's environment bootstrap itself. A preview lists them and lets the
-# dry run show the links that replace them.
-backup_shell_config() {
-	local source_dir=$1 preview=$2 shell path
-	local -a conflicts=()
-
-	for shell in bash zsh; do
-		path="$HOME/.${shell}rc"
-		if [[ -e $path || -L $path ]] && ! [[ -L $path && $path -ef "$source_dir/$shell/${shell}rc" ]]; then
-			conflicts+=("$path")
-		fi
-	done
-
-	if [[ $preview == false ]]; then
-		backup_conflicts "shell config" "$HOME/.shell-config.backup.XXXXXX" "${conflicts[@]}"
-	elif ((${#conflicts[@]})); then
-		printf 'Shell config requires backup before apply: %s\n' "${conflicts[@]}"
-	fi
-}
-
-# Queue the supplied paths after the user approves this group.
-backup_conflicts() {
-	local description=$1 backup_template=$2 path answer
-	shift 2
-	if [[ $# -eq 0 ]]; then
-		return 0
-	fi
-
-	printf 'Existing %s paths:\n' "$description" >&2
-	printf '  %s\n' "$@" >&2
-	printf 'Back up these paths and continue? [y/N] ' >&2
-	if ! read -r answer || [[ $answer != [Yy] && $answer != [Yy][Ee][Ss] ]]; then
-		printf 'Bootstrap stopped.\n' >&2
-		return 1
-	fi
-
-	for path in "$@"; do
-		originals+=("$path")
-		destinations+=("$backup_template")
-	done
-}
-
-# Wait for every approval before moving any files.
-apply_backups() {
-	local i path template="" directory
-	for i in "${!originals[@]}"; do
-		path=${originals[i]}
-		if [[ $template != "${destinations[i]}" ]]; then
-			template=${destinations[i]}
-			directory=$(mktemp -d "$template")
-		fi
-		destinations[i]=$directory/${path##*/}
-		printf 'Backing up %s to %s\n' "$path" "$directory" >&2
-		mv -- "$path" "$directory/"
-		moved=$((i + 1))
-	done
-}
-
-restore_backups() {
-	local i path
-	for ((i = moved - 1; i >= 0; i--)); do
-		path=${originals[i]}
-		if [[ ! -e $path && ! -L $path ]]; then
-			mv -- "${destinations[i]}" "$path" || true
-		else
-			echo "Review preserved backup: ${destinations[i]}" >&2
-		fi
-	done
-}
-
-# Back up an edited CLI config before the dotfiles' template or link replaces
-# it. A matching render or the managed symlink can migrate directly.
-backup_cli_config() {
-	local repo=$1 mise=$2 preview=$3 file=$4
-	local target=${XDG_CONFIG_HOME:-"$HOME/.config"}/$file
-
-	[[ -e $target || -L $target ]] || return 0
-	if [[ -L $target && $target -ef "$repo/dots/$file" ]]; then
-		return 0
-	fi
-	if [[ ! -L $target ]] && (
-		export MISE_CONFIG_DIR="$repo/dots/mise"
-		"$mise" -C "$repo" dot status --missing "$target" >/dev/null ||
-			env -u DOTFILES_PROFILE "$mise" -C "$repo" dot status --missing "$target" >/dev/null
-	); then
-		return 0
-	fi
-	if [[ $preview == true ]]; then
-		printf 'CLI config requires backup before apply: %s\n' "$target"
-	else
-		backup_conflicts "$file" "${target%/*}/.dotfiles-backup.XXXXXX" "$target"
-	fi
-}
-
-# Outside Omarchy, back up the legacy config before applying our defaults.
-backup_ghostty_config() {
-	local preview=$1 target=${XDG_CONFIG_HOME:-"$HOME/.config"}/ghostty/config
-
-	[[ -e $target || -L $target ]] || return 0
-	if [[ $preview == true ]]; then
-		printf 'Ghostty config requires backup before apply: %s\n' "$target"
-	else
-		backup_conflicts "Ghostty config" "${target%/*}/.dotfiles-backup.XXXXXX" "$target"
-	fi
-}
-
 # Omarchy's font and text-size commands edit this file in place.
 seed_omarchy_ghostty_config() {
 	local target=$1/ghostty/config
@@ -256,7 +129,7 @@ parse_options() {
 				preview=true
 			fi
 			if [[ $arg == --help || $arg == -h ]]; then
-				echo "Usage: ./bootstrap.sh [--role server|workstation [--desktop none|noctalia|omarchy]] [--dry-run] [mise bootstrap options]"
+				echo "Usage: bash setup.sh dots [--role server|workstation [--desktop none|noctalia|omarchy]] [--dry-run] [mise bootstrap options]"
 				exit 0
 			fi
 			args+=("$arg")
@@ -291,6 +164,22 @@ validate_markers() {
 	fi
 }
 
+# Check trust without triggering mise's interactive automatic trust.
+check_trust() {
+	local answer
+	if mise_trusted "$mise_bin" "$repo_dir"; then
+		return
+	fi
+	echo "Review $repo_dir/mise.toml before trusting this checkout." >&2
+	if [[ $preview == true ]]; then
+		echo "From the repository root, run mise -C dotfiles trust before previewing." >&2
+		return 1
+	fi
+	printf 'Trust this mise configuration? [y/N] ' >&2
+	read -r answer && [[ $answer == [Yy] || $answer == [Yy][Ee][Ss] ]] || return 1
+	"$mise_bin" -C "$repo_dir" trust
+}
+
 # Find or install mise, then check pruning support before backing up user files.
 prepare_mise() {
 	local mise_dir
@@ -298,6 +187,10 @@ prepare_mise() {
 		mise_bin=${MISE_INSTALL_PATH:-"$HOME/.local/bin/mise"}
 	fi
 	if [[ ! -x $mise_bin ]]; then
+		if [[ $preview == true ]]; then
+			echo "Preview requires mise. Install mise and review dotfiles/mise.toml first." >&2
+			return 1
+		fi
 		confirm_install
 		install_mise "$mise_bin"
 		if [[ ! -x $mise_bin ]]; then
@@ -313,9 +206,7 @@ prepare_mise() {
 		printf 'Unsupported mise at %s. Profile changes require mise bootstrap --prune-dotfiles. Update mise or check PATH.\n' "$mise_bin" >&2
 		return 1
 	fi
-	if [[ $preview == false ]]; then
-		backup_mise_config "$repo_dir/dots/mise"
-	fi
+	check_trust
 
 	# Bootstrap hooks and tasks also invoke mise by name.
 	if ! command -v mise >/dev/null; then
@@ -324,10 +215,55 @@ prepare_mise() {
 	fi
 }
 
+# Gather all conflict decisions before moving anything.
+plan_backups() {
+	if [[ $preview == false ]]; then
+		backup_mise_config "$repo_dir/dots/mise"
+	fi
+	backup_cli_config "$repo_dir" "$mise_bin" "$preview" atuin/config.toml
+	backup_cli_config "$repo_dir" "$mise_bin" "$preview" btop/btop.conf
+	backup_cli_config "$repo_dir" "$mise_bin" "$preview" opencode/cli.json
+	case $active_profile in
+	workstation | noctalia) backup_ghostty_config "$preview" ;;
+	esac
+	backup_shell_config "$repo_dir/dots" "$preview"
+}
+
+# The project config links mise first so its global profile rules are available.
+apply_profile() {
+	trap restore_backups EXIT
+	apply_backups
+	DOTFILES_PROFILE=server MISE_CONFIG_DIR="$repo_dir/dots/mise" "$mise_bin" -C "$repo_dir" dot apply "${profile_dir%/*}/mise"
+	"$mise_bin" -C "$repo_dir" bootstrap "$@"
+	if [[ ! ${profile_dir%/*}/mise/config.toml -ef $repo_dir/dots/mise/config.toml ]]; then
+		echo "The installed mise configuration does not point to this checkout." >&2
+		return 1
+	fi
+	trap - EXIT
+}
+
+# Retire stale links and save the selection only after a successful deployment.
+finish_profile() {
+	local arg
+	if [[ $active_profile == omarchy ]]; then
+		seed_omarchy_ghostty_config "${profile_dir%/*}"
+	fi
+	if [[ -n $profile ]]; then
+		prune_profile_links "$repo_dir/dots" "$profile" false
+		mkdir -p "$profile_dir"
+		touch "$profile_dir/$profile"
+		for arg in "${profiles[@]}"; do
+			if [[ $arg != "$profile" ]]; then
+				rm -f -- "$profile_dir/$arg"
+			fi
+		done
+	fi
+}
+
 # Resolve the requested profile and persist its marker only after a successful apply.
 main() {
-	local repo_dir mise_bin active_profile arg preview=false
-	repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+	local repo_dir mise_bin active_profile preview=false
+	repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 
 	local profile="" profile_dir
 	local -a args=()
@@ -343,7 +279,8 @@ main() {
 	local -a profiles=()
 	# shellcheck source=/dev/null
 	source "$repo_dir/scripts/profile.sh"
-	originals=() destinations=() moved=0
+	# shellcheck source=/dev/null
+	source "$repo_dir/scripts/backups.sh"
 	active_profile=$(resolve_profile "${profile_dir%/*}")
 	if [[ $active_profile == omarchy ]]; then
 		if [[ -z ${DOTFILES_PROFILE:-} && ! -e $profile_dir/omarchy ]]; then
@@ -354,12 +291,7 @@ main() {
 	validate_markers
 	prepare_mise
 
-	backup_cli_config "$repo_dir" "$mise_bin" "$preview" atuin/config.toml
-	backup_cli_config "$repo_dir" "$mise_bin" "$preview" btop/btop.conf
-	backup_cli_config "$repo_dir" "$mise_bin" "$preview" opencode/cli.json
-	case $active_profile in
-	workstation | noctalia) backup_ghostty_config "$preview" ;;
-	esac
+	plan_backups
 	if [[ -n $profile ]]; then
 		set -- --prune-dotfiles "$@"
 	fi
@@ -367,29 +299,11 @@ main() {
 		if [[ -n $profile ]]; then
 			prune_profile_links "$repo_dir/dots" "$profile" true
 		fi
-		backup_shell_config "$repo_dir/dots" true
 		MISE_CONFIG_DIR="$repo_dir/dots/mise" exec "$mise_bin" -C "$repo_dir" bootstrap "$@"
 	fi
 
-	backup_shell_config "$repo_dir/dots" false
-	trap restore_backups EXIT
-	apply_backups
-	DOTFILES_PROFILE=server MISE_CONFIG_DIR="$repo_dir/dots/mise" "$mise_bin" -C "$repo_dir" dot apply "${profile_dir%/*}/mise"
-	"$mise_bin" -C "$repo_dir" bootstrap "$@"
-	trap - EXIT
-	if [[ $active_profile == omarchy ]]; then
-		seed_omarchy_ghostty_config "${profile_dir%/*}"
-	fi
-	if [[ -n $profile ]]; then
-		prune_profile_links "$repo_dir/dots" "$profile" false
-		mkdir -p "$profile_dir"
-		touch "$profile_dir/$profile"
-		for arg in "${profiles[@]}"; do
-			if [[ $arg != "$profile" ]]; then
-				rm -f -- "$profile_dir/$arg"
-			fi
-		done
-	fi
+	apply_profile "$@"
+	finish_profile
 }
 
 main "$@"

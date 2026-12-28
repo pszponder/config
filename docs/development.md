@@ -1,5 +1,17 @@
 # Working on this repository
 
+## How the tools fit together
+
+Run `just` from the repository root for the current grouped command reference. Use `just dots` or `just nix` to narrow the list.
+
+| Tool | Responsibility |
+| --- | --- |
+| [setup.sh](../setup.sh) | Dispatch the USB installer or [set up a user profile](../dotfiles/scripts/setup.sh), including prerequisites and backups. |
+| [Just](../justfile) | Expose maintenance, diagnostics and tests through the root and module recipes. |
+| [mise](../dotfiles/docs/mise-configuration.md) | Select user configuration layers, manage files and install portable tools. |
+| [NixOS](../nixconfig/docs/architecture.md) | Declare host hardware, system packages, services and users. |
+| [devenv](../devenv.nix) | Provide repository development tools and install Git hooks. |
+
 ## Start a development shell
 
 Run from the [repository root](../README.md#get-the-repository). Entering the shell installs [Git hooks](git-hooks.md) and loads the formatters and linters.
@@ -12,7 +24,7 @@ devenv shell
 On Linux outside NixOS, full dotfiles bootstrap installs Nix and devenv if missing and allows shell auto-activation. To run just this step, use the following command from the repository root and then open a new login shell.
 
 ```sh
-bash dotfiles/scripts/bootstrap-devenv.sh
+just dots devenv
 ```
 
 ## Find the right file
@@ -23,15 +35,6 @@ bash dotfiles/scripts/bootstrap-devenv.sh
 | User files and Linux tools | [mise profiles](../dotfiles/docs/mise-configuration.md) | `just dots diff` |
 | Shell startup and commands | [Machine configuration](../dotfiles/docs/machine-configuration.md) | `just test-shells` |
 | Development tools and hooks | [devenv.nix](../devenv.nix) | `devenv shell` |
-
-List commands for each part of the repository.
-
-```sh
-just dots
-just nix
-```
-
-Use Just for command entry points, mise for installation rules and [bootstrap.sh](../dotfiles/bootstrap.sh) for prerequisites, conflicts and migration.
 
 ## Check your work
 

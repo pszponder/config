@@ -22,16 +22,12 @@ permissions = "0600"
 [tasks.bootstrap-devenv]
 description = "Install and configure the repository development environment"
 raw = true
-run = "bash scripts/bootstrap-devenv.sh"
-
-[tasks.bootstrap]
-description = "Set up SSH keys"
-depends = ["bootstrap-ssh"]
+run = "bash scripts/devenv.sh"
 
 [tasks.bootstrap-ssh]
 description = "Generate the default and personal GitHub SSH keys"
 raw = true
-run = "./scripts/bootstrap-ssh.sh"
+run = "./scripts/ssh.sh"
 
 [tasks.bootstrap-dirs]
 description = "Create the home directory layout"
@@ -39,16 +35,16 @@ run = 'MISE_CONFIG_DIR="$PWD/dots/mise" mise bootstrap files apply'
 
 [tasks.bootstrap-fonts]
 description = "Install Nerd Fonts on non-NixOS Linux workstations"
-run = "bash scripts/bootstrap-fonts.sh"
+run = "bash scripts/fonts.sh"
 
 [tasks.bootstrap-kanata]
 description = "Install Kanata and enable keyboard remapping on Omarchy"
 raw = true
-run = "bash scripts/bootstrap-kanata.sh"
+run = "bash scripts/kanata.sh"
 
 [tasks.bootstrap-omarchy]
 description = "Set up the Omarchy desktop"
-run = "bash scripts/bootstrap-omarchy.sh"
+run = "bash scripts/omarchy.sh"
 
 [bootstrap.hooks.final]
 description = "Set up the development environment, workstation fonts, and Omarchy desktop"
@@ -56,17 +52,17 @@ run = '''
 {% if mise_env is defined and "linux" in mise_env %}
 main() {
     set -e
-    bash {{ (config_root ~ "/scripts/bootstrap-devenv.sh") | quote }}
+    bash {{ (config_root ~ "/scripts/devenv.sh") | quote }}
 {% if "workstation" in mise_env %}
-    bash {{ (config_root ~ "/scripts/bootstrap-fonts.sh") | quote }}
+    bash {{ (config_root ~ "/scripts/fonts.sh") | quote }}
 {% if "omarchy" in mise_env %}
-    bash {{ (config_root ~ "/scripts/bootstrap-omarchy.sh") | quote }}
-    bash {{ (config_root ~ "/scripts/bootstrap-ssh.sh") | quote }}
+    bash {{ (config_root ~ "/scripts/omarchy.sh") | quote }}
+    bash {{ (config_root ~ "/scripts/ssh.sh") | quote }}
     (
         cd {{ (config_root ~ "/..") | quote }}
         bash scripts/remote-ssh.sh
     )
-    bash {{ (config_root ~ "/scripts/bootstrap-kanata.sh") | quote }}
+    bash {{ (config_root ~ "/scripts/kanata.sh") | quote }}
 {% endif %}
 {% endif %}
 }

@@ -94,13 +94,13 @@ alias update-tools="mise up"
 
 Use these shortcuts with a trusted mise configuration.
 
-| Task                   | Command                         |
-| ---------------------- | ------------------------------- |
-| Preview bootstrap      | `just dots bootstrap --dry-run` |
-| Run full setup         | `just dots bootstrap`           |
-| Review managed files   | `just dots status`              |
-| Preview changes        | `just dots diff`                |
-| Apply reviewed changes | `just dots apply`               |
+| Task                   | Command                        |
+| ---------------------- | ------------------------------ |
+| Preview bootstrap      | `bash setup.sh dots --dry-run` |
+| Run full setup         | `bash setup.sh dots`           |
+| Review managed files   | `just dots status`             |
+| Preview changes        | `just dots diff`               |
+| Apply reviewed changes | `just dots apply`              |
 
 ### Sync another machine
 
@@ -136,13 +136,13 @@ Edit [Umbriel](../dots/umbriel/config.toml) for [shortcuts](umbriel-keybindings.
 
 ## Preview and recovery
 
-Preview a role change without installing packages. Substitute the [flags for your machine](../README.md#choose-a-profile).
+From the repository root, preview a role change without installing packages. Substitute the [flags for your machine](../README.md#choose-a-profile).
 
 ```sh
-./bootstrap.sh --role workstation --only dotfiles --dry-run
+bash setup.sh dots --role workstation --only dotfiles --dry-run
 ```
 
-Preview can prompt to install mise. It shows CLI, Ghostty and shell conflicts, obsolete links, and the backups Mise plans for other managed files. Apply uses the same Mise conflict handling and stores those backups under Mise's state directory.
+Preview requires mise and a trusted checkout. It shows CLI, Ghostty and shell conflicts, obsolete links, and the backups Mise plans for other managed files. Apply uses the same Mise conflict handling and stores those backups under Mise's state directory.
 
 On apply, bootstrap checks marker paths and mise compatibility before offering backups. It collects all backup approvals before moving any files. It then links mise, applies the selected layers and prunes retired links on explicit profile changes.
 

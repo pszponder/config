@@ -3,7 +3,7 @@
 Bootstrap creates the top-level paths below and leaves existing contents intact. To repeat this step from the repository root, use the directory task.
 
 ```sh
-just dots bootstrap dirs
+just dots dirs
 ```
 
 NixOS graphical login also registers the standard XDG folders. On other desktops with missing folders, install `xdg-user-dirs` and run `xdg-user-dirs-update` as your regular user.

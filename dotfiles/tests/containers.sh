@@ -39,7 +39,7 @@ main() {
 
 	"$engine" run --rm --pull=never --network=none --cap-drop=ALL --read-only \
 		--tmpfs /tmp:rw,exec,mode=1777 --user 65534:65534 \
-		-v "$PWD:/suite:ro" "${mounts[@]}" "$image" \
+		-v "$PWD/../setup.sh:/setup.sh:ro" -v "$PWD:/suite:ro" "${mounts[@]}" "$image" \
 		bash -ec 'command -v mise && command -v jq || exit 1; bash /suite/tests/profiles.sh'
 }
 

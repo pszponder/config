@@ -6,7 +6,7 @@ set -Eeuo pipefail
 # Use only the fixture home and offline mise state. Keep the last log for failures.
 run_profile() {
 	env -i PATH="$tmp/stub-bin:$PATH" HOME="$home" XDG_CONFIG_HOME="$config" \
-		THEME_BROWSER_POLICY_HELPER="$tmp/no-policy-helper" \
+		OMARCHY_PATH="$tmp/omarchy-share" THEME_BROWSER_POLICY_HELPER="$tmp/no-policy-helper" \
 		DOTFILES_BROWSER_SOCKET="$tmp/unused.sock" MISE_TRUSTED_CONFIG_PATHS="$tmp/dotfiles" MISE_OFFLINE=1 "$@" >"$tmp/log" 2>&1
 }
 
@@ -15,21 +15,27 @@ test_server() {
 	home=$tmp/server
 	config=$home/.config
 	mkdir "$home"
-	if run_profile ./bootstrap.sh --role server --desktop omarchy; then
+	if bash -s -- install <../setup.sh >"$tmp/log" 2>&1; then exit 1; fi
+	grep -Fq 'reviewed Git checkout' "$tmp/log"
+	if run_profile env -u MISE_TRUSTED_CONFIG_PATHS bash ../setup.sh dots --dry-run </dev/null; then
 		exit 1
 	fi
-	if run_profile ./bootstrap.sh --role server --desktop noctalia; then
+	grep -Fq 'mise -C dotfiles trust' "$tmp/log"
+	if run_profile bash ../setup.sh dots --role server --desktop omarchy; then
 		exit 1
 	fi
-	run_profile ./bootstrap.sh --role workstation --desktop noctalia --dry-run --only dotfiles,final-hook
-	grep -q bootstrap-fonts.sh "$tmp/log"
-	grep -q bootstrap-devenv.sh "$tmp/log"
-	if grep -Eq 'bootstrap-omarchy\.sh|bootstrap-kanata\.sh|bootstrap-ssh\.sh|setup-git-hooks\.sh|remote-ssh\.sh' "$tmp/log"; then
+	if run_profile bash ../setup.sh dots --role server --desktop noctalia; then
+		exit 1
+	fi
+	run_profile bash ../setup.sh dots --role workstation --desktop noctalia --dry-run --only dotfiles,final-hook
+	grep -q fonts.sh "$tmp/log"
+	grep -q devenv.sh "$tmp/log"
+	if grep -Eq 'omarchy\.sh|kanata\.sh|ssh\.sh|setup-git-hooks\.sh|remote-ssh\.sh' "$tmp/log"; then
 		exit 1
 	fi
 	[[ ! -e $config/dotfiles && ! -e $config/noctalia ]]
 	[[ ! -e $home/bootstrap-devenv-ran ]]
-	run_profile ./bootstrap.sh --only dotfiles,final-hook
+	run_profile bash ../setup.sh dots --only dotfiles,final-hook
 	[[ -e $home/bootstrap-devenv-ran ]]
 	[[ -L $config/git/config && ! -e $config/ghostty && ! -e $config/Code ]]
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
@@ -43,7 +49,7 @@ test_server() {
 	grep -qx 'model_reasoning_effort = "low"' "$home/.codex/fast.config.toml"
 	echo '# local profile override' >>"$home/.codex/fast.config.toml"
 	rm "$home/bootstrap-devenv-ran"
-	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	run_profile bash ../setup.sh dots --only dotfiles </dev/null
 	[[ ! -e $home/bootstrap-devenv-ran ]]
 	grep -qx '# local profile override' "$home/.codex/fast.config.toml"
 	run_profile mise config ls
@@ -60,9 +66,16 @@ test_conflicts() {
 	echo "# local settings" >"$config/mise/config.toml"
 	# A failed first apply should restore files that have no replacement.
 	mkdir "$tmp/failing-bin"
-	printf '%s\n' '#!/bin/sh' 'exit 42' >"$tmp/failing-bin/mise"
+	cat >"$tmp/failing-bin/mise" <<'EOF'
+#!/bin/sh
+if [ "$3" = trust ]; then
+	echo "$2: trusted"
+	exit 0
+fi
+exit 42
+EOF
 	chmod +x "$tmp/failing-bin/mise"
-	if PATH="$tmp/failing-bin:$PATH" run_profile ./bootstrap.sh --only dotfiles <<<y; then
+	if PATH="$tmp/failing-bin:$PATH" run_profile bash ../setup.sh dots --only dotfiles <<<y; then
 		exit 1
 	else
 		[[ $? == 42 ]]
@@ -72,26 +85,26 @@ test_conflicts() {
 	mkdir "$tmp/old-bin"
 	printf '%s\n' '#!/bin/sh' 'main() { echo "mise bootstrap --force-dotfiles"; }' 'main "$@"' >"$tmp/old-bin/mise"
 	chmod +x "$tmp/old-bin/mise"
-	if PATH="$tmp/old-bin:$PATH" run_profile ./bootstrap.sh --role server --only dotfiles <<<y; then
+	if PATH="$tmp/old-bin:$PATH" run_profile bash ../setup.sh dots --role server --only dotfiles <<<y; then
 		exit 1
 	fi
 	grep -Fq 'Unsupported mise' "$tmp/log"
 	grep -qx "# local settings" "$config/mise/config.toml"
-	if run_profile ./bootstrap.sh --role server --only dotfiles <<<n; then
+	if run_profile bash ../setup.sh dots --role server --only dotfiles <<<n; then
 		exit 1
 	fi
 	grep -qx "# local settings" "$config/mise/config.toml"
 	echo stock >"$home/.bashrc"
-	if run_profile ./bootstrap.sh --role server --only dotfiles <<<$'y\nn'; then exit 1; fi
+	if run_profile bash ../setup.sh dots --role server --only dotfiles <<<$'y\nn'; then exit 1; fi
 	grep -qx "# local settings" "$config/mise/config.toml"
 	grep -qx stock "$home/.bashrc"
-	run_profile ./bootstrap.sh --role server --only dotfiles <<<$'y\ny'
+	run_profile bash ../setup.sh dots --role server --only dotfiles <<<$'y\ny'
 	touch "$config/dotfiles/noctalia"
 	run_profile mise config ls
 	if grep -q config.noctalia.toml "$tmp/log"; then exit 1; fi
 	run_profile bash tests/smoke.sh || true
 	grep -q 'Checking installed profile: server' "$tmp/log"
-	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	run_profile bash ../setup.sh dots --only dotfiles </dev/null
 	[[ $config/mise/config.toml -ef dots/mise/config.toml ]]
 	backups=("$config"/mise.backup.*/config.toml)
 	[[ ${#backups[@]} == 1 ]]
@@ -115,15 +128,15 @@ test_omarchy() {
 	echo stock >"$config/herdr/config.toml"
 	echo stock >"$config/tmux/tmux.conf"
 	printf 'ID=omarchy\n' >"$tmp/os-release"
-	run_profile ./bootstrap.sh --dry-run --only dotfiles,final-hook
-	grep -q bootstrap-omarchy.sh "$tmp/log"
-	run_profile ./bootstrap.sh --role server --dry-run --only dotfiles,final-hook
-	if grep -q bootstrap-omarchy.sh "$tmp/log"; then exit 1; fi
+	run_profile bash ../setup.sh dots --dry-run --only dotfiles,final-hook
+	grep -q omarchy.sh "$tmp/log"
+	run_profile bash ../setup.sh dots --role server --dry-run --only dotfiles,final-hook
+	if grep -q omarchy.sh "$tmp/log"; then exit 1; fi
 	rm "$tmp/os-release"
-	run_profile ./bootstrap.sh --role workstation --desktop omarchy --dry-run --only dotfiles,final-hook
-	grep -q bootstrap-omarchy.sh "$tmp/log"
-	for script in bootstrap-devenv bootstrap-kanata bootstrap-ssh remote-ssh; do
-		grep -Fq "$script.sh" "$tmp/log"
+	run_profile bash ../setup.sh dots --role workstation --desktop omarchy --dry-run --only dotfiles,final-hook
+	grep -q omarchy.sh "$tmp/log"
+	for script in devenv kanata ssh remote-ssh; do
+		grep -Fq "scripts/$script.sh" "$tmp/log"
 	done
 	[[ ! -e $config/dotfiles && ! -e $config/omarchy/themes ]]
 	grep -Fq "CLI config requires backup before apply: $config/btop/btop.conf" "$tmp/log"
@@ -136,12 +149,12 @@ test_omarchy() {
 		grep -qx stock "$config/$file"
 	done
 	# Declining keeps every stock file and saves no profile.
-	if run_profile ./bootstrap.sh --role workstation --desktop omarchy --only dotfiles </dev/null; then
+	if run_profile bash ../setup.sh dots --role workstation --desktop omarchy --only dotfiles </dev/null; then
 		exit 1
 	fi
 	[[ ! -e $config/dotfiles/omarchy ]]
 	grep -qx stock "$config/btop/btop.conf"
-	run_profile ./bootstrap.sh --role workstation --desktop omarchy --only dotfiles < <(yes)
+	run_profile bash ../setup.sh dots --role workstation --desktop omarchy --only dotfiles < <(yes)
 	[[ -f $config/dotfiles/omarchy && $home/.bashrc -ef dots/bash/bashrc ]]
 	grep -Fq /usr/share/omarchy/default/bash/env-bootstrap "$home/.bashrc"
 	grep -qx 'color_theme = "dotfiles"' "$config/btop/btop.conf"
@@ -163,12 +176,12 @@ test_omarchy() {
 	done
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
 	# A later run follows the saved marker without asking again.
-	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	run_profile bash ../setup.sh dots --only dotfiles </dev/null
 	grep -qx 'font-size = 15' "$config/ghostty/config"
 	if grep -q '^font-\(family\|size\)' "$config/ghostty/config.ghostty"; then exit 1; fi
 	# Seed a writable config on machines where previous bootstrap removed it.
 	rm "$config/ghostty/config"
-	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	run_profile bash ../setup.sh dots --only dotfiles </dev/null
 	[[ -f $config/ghostty/config && ! -L $config/ghostty/config ]]
 	grep -qx 'font-size = 12' "$config/ghostty/config"
 	run_profile mise config ls
@@ -178,7 +191,7 @@ test_omarchy() {
 		exit 1
 	fi
 	# An explicit server selection overrides the saved Omarchy marker.
-	run_profile ./bootstrap.sh --role server --only dotfiles </dev/null
+	run_profile bash ../setup.sh dots --role server --only dotfiles </dev/null
 	[[ -f $config/dotfiles/server && ! -e $config/Code/User/keybindings.json ]]
 	[[ ! -e $config/omarchy/hooks/theme-set.d/50-dotfiles ]]
 	[[ ! -e $config/omarchy/hooks/post-update.d/50-dotfiles ]]
@@ -194,7 +207,7 @@ test_desktop() {
 	ln -s "$PWD/dots/mimeapps.list" "$config/mimeapps.list"
 	ln -s "$PWD/dots/xdg-terminals.list" "$config/xdg-terminals.list"
 	printf '%s\n' '{"includeCoAuthoredBy":false}' >"$home/.claude/settings.json"
-	run_profile ./bootstrap.sh --role workstation --only dotfiles
+	run_profile bash ../setup.sh dots --role workstation --only dotfiles
 	[[ $home/.claude/statusline-command.sh -ef dots/claude/statusline-command.sh ]]
 	[[ $config/mimeapps.list -ef dots/xdg/mimeapps.list ]]
 	[[ $config/xdg-terminals.list -ef dots/xdg/xdg-terminals.list ]]
@@ -209,7 +222,7 @@ test_desktop() {
 	fi
 	run_profile mise config ls
 	grep -q config.workstation.toml "$tmp/log"
-	run_profile ./bootstrap.sh --role workstation --desktop noctalia --only dotfiles
+	run_profile bash ../setup.sh dots --role workstation --desktop noctalia --only dotfiles
 	[[ -s $config/gtk-3.0/bookmarks && ! -e $config/luciole/bookmarks.tera && ! -L $config/luciole/bookmarks.tera ]]
 	run_profile mise config ls
 	grep -q config.noctalia.toml "$tmp/log"
@@ -225,7 +238,7 @@ test_nixos() {
 	mkdir -p "$home/Pictures/wallpapers" "$config/noctalia"
 	ln -s "$PWD/dots/wallpapers/catppuccin-mocha.png" "$home/Pictures/wallpapers/catppuccin-mocha.png"
 	ln -s "$PWD/dots/noctalia/sync-wallpaper.sh" "$config/noctalia/sync-wallpaper.sh"
-	run_profile ./bootstrap.sh --only dotfiles,final-hook
+	run_profile bash ../setup.sh dots --only dotfiles,final-hook
 	[[ ! -e $home/bootstrap-devenv-ran ]]
 	[[ -L $config/noctalia/config.toml && -L $config/umbriel/config.toml && -L $home/.local/bin/files ]]
 	grep -Fq 'spawn ~/.local/bin/theme toggle' "$config/umbriel/config.toml"
@@ -237,14 +250,14 @@ test_nixos() {
 	# reporting the setter's edit as local drift.
 	run_profile "$home/.local/bin/theme" set catppuccin-latte
 	grep -q '"workbench.colorTheme": "Catppuccin Latte"' "$config/Code/User/settings.json"
-	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	run_profile bash ../setup.sh dots --only dotfiles </dev/null
 	grep -q '"workbench.colorTheme": "Catppuccin Latte"' "$config/Code/User/settings.json"
 	if grep -q 'edited since mise last wrote it' "$tmp/log"; then
 		exit 1
 	fi
 	run_profile mise config ls
 	grep -q config.nixos.toml "$tmp/log"
-	run_profile ./bootstrap.sh --role server --only dotfiles
+	run_profile bash ../setup.sh dots --role server --only dotfiles
 	[[ ! -L $config/mimeapps.list && ! -L $config/xdg-terminals.list ]]
 	[[ ! -L $home/Pictures/wallpapers/catppuccin-mocha.png && ! -L $config/noctalia/sync-wallpaper.sh ]]
 	run_profile mise config ls
@@ -279,10 +292,11 @@ main() {
 		printf '%s\n' '#!/bin/sh' 'exit 0' >"$tmp/stub-bin/$tool"
 		chmod +x "$tmp/stub-bin/$tool"
 	done
+	cp "$root/../setup.sh" "$tmp/"
 	cp -R "$root" "$tmp/dotfiles"
 	cd "$tmp/dotfiles"
 	# Record the final hook without contacting Nix or modifying Git hooks.
-	cat >scripts/bootstrap-devenv.sh <<'EOF'
+	cat >scripts/devenv.sh <<'EOF'
 touch "$HOME/bootstrap-devenv-ran"
 EOF
 	# Simulate both operating systems, even when run on a configured workstation.

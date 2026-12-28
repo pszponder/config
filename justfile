@@ -38,7 +38,7 @@ portable-format mode:
     main() {
         local -a files=(
             setup.sh scripts/*.sh
-            dotfiles/*.sh dotfiles/scripts/*.sh dotfiles/tests/*.sh
+            dotfiles/scripts/*.sh dotfiles/tests/*.sh
             dotfiles/dots/{bash/bashrc,bin/*,lib/*.sh,omarchy/hooks/*/*,theme/bin/*,theme/lib/*.sh}
             dotfiles/dots/{shell/*.sh,shell/aliases*,claude/*.sh}
         )

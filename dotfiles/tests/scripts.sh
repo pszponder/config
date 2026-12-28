@@ -32,7 +32,7 @@ test_helpers() {
 	ln -s missing "$HOME/.ssh/default.pub"
 	echo original >"$HOME/.ssh/github/pszponder/personal"
 	: >"$LOG"
-	bash scripts/bootstrap-ssh.sh >"$tmp/bootstrap"
+	bash scripts/ssh.sh >"$tmp/bootstrap"
 	if bash dots/bin/sshkeygen -d "$HOME/.ssh" -n default -c test -A -q >"$tmp/error" 2>&1; then exit 1; fi
 	grep -q "Refusing to overwrite" "$tmp/error"
 	[[ -L $HOME/.ssh/default.pub && ! -s $LOG ]]

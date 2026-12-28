@@ -58,6 +58,6 @@ kanata --cfg modules/kanata/kanata.kbd --check
 just switch
 ```
 
-On Omarchy, run `mise run bootstrap-kanata` from `dotfiles/` to install or refresh the system copy of the keymap and restart the service.
+On Omarchy, run `just dots kanata` from the repository root to install or refresh the system copy of the keymap and restart the service.
 
 If the mappings do not take effect, inspect the service logs for the current boot. Use `journalctl -u kanata-default -b` on NixOS and `sudo journalctl -u dotfiles-kanata -b` on Omarchy.
