@@ -73,7 +73,8 @@ alias pim='pi --model'
 
 # Editors and tasks
 alias n='nvim'
-alias v='vim'
+alias v='nvim'
+alias vim='nvim'
 alias se='sudoedit'
 alias j='just'
 
