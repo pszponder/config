@@ -41,7 +41,7 @@ Run **one** command from the repository root. Append `--dry-run` to preview a sp
 | Noctalia and Umbriel | `bash setup.sh dots --role workstation --desktop noctalia` |
 | Existing Omarchy desktop | `bash setup.sh dots --role workstation --desktop omarchy` |
 
-Full setup installs tools and creates directories. On Linux outside NixOS, it installs Nix and devenv if missing and sets up the checkout’s [Git hooks](../docs/git-hooks.md). On Omarchy, it also creates missing SSH keys, switches the checkout’s GitHub origin to SSH, and starts the shared Kanata keyboard remapping service with `sudo`. Add `~/.ssh/github/pszponder/personal.pub` to your GitHub account before fetching or pushing over SSH if that key is new.
+Full setup installs tools and creates directories. On Linux outside NixOS, it installs Nix and devenv if missing and sets up the checkout’s [Git hooks](../docs/git-hooks.md). On Omarchy, it also creates missing SSH keys, switches the checkout’s GitHub origin to SSH, and asks whether to install and enable the shared Kanata keyboard remapping service. The default is No. Add `~/.ssh/github/pszponder/personal.pub` to your GitHub account before fetching or pushing over SSH if that key is new.
 
 The Omarchy bootstrap applies the Catppuccin theme and its Totoro wallpaper. From the repository root, run `just dots omarchy` to repeat just that setup, or `just dots kanata` to apply only the Kanata setup or refresh its keymap. Review backup prompts and set passphrases for any new SSH keys. See the [repository development environment](../docs/development.md) for additional development tools.
 

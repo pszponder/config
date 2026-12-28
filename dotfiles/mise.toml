@@ -62,7 +62,11 @@ main() {
         cd {{ (config_root ~ "/..") | quote }}
         bash scripts/remote-ssh.sh
     )
-    bash {{ (config_root ~ "/scripts/kanata.sh") | quote }}
+    local answer
+    printf 'Install Kanata? [y/N] ' >&2
+    if read -r answer && [[ $answer == [Yy] || $answer == [Yy][Ee][Ss] ]]; then
+        bash {{ (config_root ~ "/scripts/kanata.sh") | quote }}
+    fi
 {% endif %}
 {% endif %}
 }
