@@ -80,6 +80,7 @@ test-theme:
 [group("Testing")]
 test-scripts:
     bash dotfiles/tests/scripts.sh
+    bash dotfiles/tests/browser-policies.sh
 
 # Repeat the profile suite inside a disposable offline Ubuntu container
 [group("Testing")]

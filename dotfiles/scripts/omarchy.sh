@@ -6,7 +6,14 @@ if ! command -v omarchy >/dev/null; then
 	exit 1
 fi
 
-omarchy pkg add visual-studio-code-bin zed firefox zen-browser-bin
+omarchy pkg add visual-studio-code-bin zed firefox zen-browser-bin uv
+
+# Firefox and Zen share Mozilla’s user native-messaging directory.
+export PATH="$HOME/.local/bin:$PATH"
+if ! command -v pywalfox >/dev/null; then uv tool install pywalfox; fi
+pywalfox install --executable "$(command -v pywalfox)"
+scripts=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+bash "$scripts/browser-policies.sh"
 
 clock_format='ddd d MMM h:mm AP'
 if [[ $(omarchy bar get omarchy.clock format) != "$clock_format" ]]; then

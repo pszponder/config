@@ -1,0 +1,111 @@
+{
+  "3rdparty": {
+    "Extensions": {
+      "uBlock0@raymondhill.net": {
+        "toOverwrite": {
+          "filterLists": [
+            "user-filters",
+            "ublock-filters",
+            "ublock-badware",
+            "ublock-privacy",
+            "ublock-unbreak",
+            "ublock-quick-fixes",
+            "easylist",
+            "easyprivacy",
+            "urlhaus-1",
+            "plowe-0",
+            "adguard-spyware-url",
+            "fanboy-cookiemonster",
+            "ublock-cookies-easylist",
+            "ublock-annoyances",
+            "https://raw.githubusercontent.com/yokoffing/filterlists/main/click2load.txt",
+            "https://raw.githubusercontent.com/DandelionSprout/adfilt/master/LegitimateURLShortener.txt"
+          ]
+        }
+      }
+    }
+  },
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "DisableFirefoxStudies": true,
+  "DisableTelemetry": true,
+  "EnableTrackingProtection": {
+    "Category": "strict",
+    "Locked": true,
+    "Value": true
+  },
+  "ExtensionSettings": {
+    "addon@darkreader.org": {
+      "default_area": "navbar",
+      "install_url": "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi",
+      "installation_mode": "force_installed"
+    },
+    "enhancerforyoutube@maximerf.addons.mozilla.org": {
+      "default_area": "menupanel",
+      "install_url": "https://addons.mozilla.org/firefox/downloads/latest/enhancer-for-youtube/latest.xpi",
+      "installation_mode": "force_installed"
+    },
+    "extension@one-tab.com": {
+      "default_area": "menupanel",
+      "install_url": "https://addons.mozilla.org/firefox/downloads/latest/onetab/latest.xpi",
+      "installation_mode": "force_installed"
+    },
+    "pywalfox@frewacom.org": {
+      "default_area": "menupanel",
+      "install_url": "https://addons.mozilla.org/firefox/downloads/latest/pywalfox/latest.xpi",
+      "installation_mode": "force_installed"
+    },
+    "uBlock0@raymondhill.net": {
+      "default_area": "menupanel",
+      "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
+      "installation_mode": "force_installed"
+    },
+    "{446900e4-71c2-419f-a6a7-df9c091e268b}": {
+      "default_area": "navbar",
+      "install_url": "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi",
+      "installation_mode": "force_installed"
+    },
+    "{DDC359D1-844A-42a7-9AA1-88A850A938A8}": {
+      "default_area": "menupanel",
+      "install_url": "https://addons.mozilla.org/firefox/downloads/latest/downthemall/latest.xpi",
+      "installation_mode": "force_installed"
+    },
+    "{d7742d87-e61d-4b78-b8a1-b469842139fa}": {
+      "default_area": "menupanel",
+      "install_url": "https://addons.mozilla.org/firefox/downloads/latest/vimium-ff/latest.xpi",
+      "installation_mode": "force_installed"
+    }
+  },
+  "FirefoxHome": {
+    "Locked": true,
+    "SponsoredStories": false,
+    "SponsoredTopSites": false,
+    "TopSites": false,
+    "Weather": false,
+    "Widgets": {
+      "Enabled": false
+    }
+  },
+  "HttpsOnlyMode": "force_enabled",
+  "Preferences": {
+    "sidebar.revamp": {
+      "Status": "user",
+      "Value": true
+    },
+    "sidebar.verticalTabs": {
+      "Status": "user",
+      "Value": true
+    },
+    "sidebar.visibility": {
+      "Status": "user",
+      "Value": "expand-on-hover"
+    }
+  },
+  "UserMessaging": {
+    "ExtensionRecommendations": false,
+    "FeatureRecommendations": false,
+    "Locked": true,
+    "MoreFromMozilla": false,
+    "UrlbarInterventions": false
+  }
+}

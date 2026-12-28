@@ -144,103 +144,14 @@
         }
     );
 
-    policies = {
-      # Apply to existing profiles that already have a sidebar layout saved.
-      Preferences =
-        lib.mapAttrs
-          (_: value: {
-            Value = value;
-            Status = "user";
-          })
-          {
-            "sidebar.revamp" = true;
-            "sidebar.verticalTabs" = true;
-            "sidebar.visibility" = "expand-on-hover";
-          };
-
+    # Shared with the Omarchy bootstrap. The uBlock filter list includes
+    # its defaults because toOverwrite replaces the entire selection.
+    policies = (builtins.fromJSON (builtins.readFile ./firefox-policies.json)) // {
       SearchEngines.Add = map (engine: {
         Name = engine.name;
         Alias = engine.shortcut;
         URLTemplate = engine.url;
       }) (import ./search-engines.nix);
-
-      # uBO replaces the selected lists at startup, so include its defaults.
-      "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite.filterLists = [
-        "user-filters"
-        "ublock-filters"
-        "ublock-badware"
-        "ublock-privacy"
-        "ublock-unbreak"
-        "ublock-quick-fixes"
-        "easylist"
-        "easyprivacy"
-        "urlhaus-1"
-        "plowe-0"
-
-        # https://github.com/yokoffing/filterlists#enhanced
-        "adguard-spyware-url"
-        "fanboy-cookiemonster"
-        "ublock-cookies-easylist"
-        "ublock-annoyances"
-        "https://raw.githubusercontent.com/yokoffing/filterlists/main/click2load.txt"
-        "https://raw.githubusercontent.com/DandelionSprout/adfilt/master/LegitimateURLShortener.txt"
-      ];
-
-      # Map each Firefox add-on ID to its slug on addons.mozilla.org.
-      ExtensionSettings =
-        builtins.mapAttrs
-          (_: slug: {
-            installation_mode = "force_installed";
-            install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
-            default_area =
-              if
-                builtins.elem slug [
-                  "bitwarden-password-manager"
-                  "darkreader"
-                ]
-              then
-                "navbar"
-              else
-                "menupanel";
-          })
-          {
-            "uBlock0@raymondhill.net" = "ublock-origin";
-            "{446900e4-71c2-419f-a6a7-df9c091e268b}" = "bitwarden-password-manager";
-            "{DDC359D1-844A-42a7-9AA1-88A850A938A8}" = "downthemall";
-            "enhancerforyoutube@maximerf.addons.mozilla.org" = "enhancer-for-youtube";
-            "extension@one-tab.com" = "onetab";
-            "addon@darkreader.org" = "darkreader";
-            "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = "vimium-ff";
-            # Recoloured by the dotfiles' theme command (theme-policy.nix).
-            "pywalfox@frewacom.org" = "pywalfox";
-          };
-
-      EnableTrackingProtection = {
-        Value = true;
-        Category = "strict";
-        Locked = true;
-      };
-      HttpsOnlyMode = "force_enabled";
-      DisableTelemetry = true;
-      DisableFirefoxStudies = true;
-      AutofillAddressEnabled = false;
-      AutofillCreditCardEnabled = false;
-
-      FirefoxHome = {
-        TopSites = false;
-        Widgets.Enabled = false;
-        Weather = false;
-        SponsoredTopSites = false;
-        SponsoredStories = false;
-        Locked = true;
-      };
-      UserMessaging = {
-        ExtensionRecommendations = false;
-        FeatureRecommendations = false;
-        UrlbarInterventions = false;
-        MoreFromMozilla = false;
-        Locked = true;
-      };
     };
   };
 }
