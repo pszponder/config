@@ -85,6 +85,10 @@ test-ci: test test-containers
 [private]
 test-all: test-ci
 
-# Inspect installed links and dependencies without applying changes
-smoke:
+# Check the installed profile, dependencies, mise trust and Git hooks
+doctor:
     bash dotfiles/tests/smoke.sh
+
+# Show host, checkout, profile and tool versions
+info:
+    @bash scripts/info.sh

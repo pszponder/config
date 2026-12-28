@@ -10,11 +10,11 @@ mise bootstrap --help | grep -F -- --prune-dotfiles
 
 The last command must print the flag. Version 2026.11.6 works. If an older development shell shadows the host binary, exit and re-enter it.
 
-Before merging, complete [container setup](#container-setup) and run the suite. Run the separate smoke check only on a machine configured from this checkout.
+Before merging, complete [container setup](#container-setup) and run the suite. Run `just doctor` separately on a machine configured from this checkout.
 
 ```sh
 just test-ci
-just smoke
+just doctor
 ```
 
 The [NixOS VM tests](../nixconfig/docs/testing.md) run separately and require an appropriate host.
@@ -23,7 +23,7 @@ The [NixOS VM tests](../nixconfig/docs/testing.md) run separately and require an
 
 | Command | What a pass means |
 | --- | --- |
-| `just test` | Checks, profile transitions, interactive shells and script tests pass without a container runtime. |
+| `just test` | Checks, profile transitions, interactive shells, theme and script tests pass without a container runtime. |
 | `just check` | Local Markdown links and heading anchors resolve. Portable formatting and lint checks pass. NixOS modules and flake checks evaluate without building or activating a system. |
 | `just test-profiles` | Real mise renders links and templates in temporary homes. It handles repeated applies, backup consent and refusal, role changes, and simulated Linux and NixOS markers. |
 | `just test-shells` | Interactive Bash, Zsh and Fish load shared defaults, aliases or abbreviations, and helpers with optional integrations hidden. |
@@ -31,7 +31,7 @@ The [NixOS VM tests](../nixconfig/docs/testing.md) run separately and require an
 | `just test-scripts` | Mocked commands confirm updater argument handling, activation consent, SSH overwrite protection and file launcher quoting. |
 | `just test-containers` | The profile suite also passes in a disposable Ubuntu userspace with networking disabled. |
 | `just test-ci` | `just test` and `just test-containers` pass. A missing container runtime or image fails the run. |
-| `just smoke` | The current user's managed links resolve to this checkout, expected templates exist, and required commands are available. This read-only check runs separately. |
+| `just doctor` | The current user's managed links resolve to this checkout, expected templates exist, required commands are available, mise trusts the configuration and Git hooks are executable. This read-only check runs separately. |
 
 ## Container setup
 
@@ -62,7 +62,8 @@ The checkout is read-only. Tests install dotfiles in temporary homes and skip di
 ## Investigating failures
 
 - Run the failing recipe directly. For profile failures, inspect the last mise output printed by the harness. Reproduce with a temporary home before changing any real files.
-- For a smoke failure, check the reported profile, `DOTFILES_PROFILE`, local markers and link destinations. A second checkout will fail ownership checks if links still point at the original. Review [profile recovery](../dotfiles/docs/mise-configuration.md#preview-and-recovery) before applying changes.
+- If `just doctor` reports missing links, compare `just info` and `just dots profile` with the checkout and profile you expect. Links to another checkout fail ownership checks. Review [profile recovery](../dotfiles/docs/mise-configuration.md#preview-and-recovery) before applying changes.
+- If mise trust fails, [review the configuration](../dotfiles/README.md#preview-from-an-existing-checkout) before granting trust. For missing or non-executable hooks, follow the [Git hook guide](git-hooks.md). Rerun `just doctor` after the fix.
 - A failing Nix evaluation can require fetching locked inputs. The offline setting applies to the profile tests and container. The full suite can still use the Nix cache.
 
 ## Manual workstation checks
@@ -74,7 +75,7 @@ Symlinked files can take effect as soon as you edit them. Keep an existing termi
 - [ ] Open Neovim and VS Code. Check startup, Vim bindings and formatting on a scratch file. Verify Ghostty fonts and btop colors.
 - [ ] On Noctalia, try the launcher, terminal, browser, file manager, workspace switching and light/dark themes. Press Super+Alt+T and use Noctalia's own light/dark switch. Both should change the theme, palette and wallpaper.
 - [ ] For session changes, log out and back in after saving work. For system changes, review `just nix preview` first. Test activation separately with `just nix test` only when ready to change the running machine. Verify login and devices before making the change persistent.
-- [ ] After a planned reboot, rerun `just smoke` and inspect `just dots diff` for unexpected drift.
+- [ ] After a planned reboot, rerun `just doctor` and inspect `just dots diff` for unexpected drift.
 
 ## Recovery
 

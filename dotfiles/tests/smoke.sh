@@ -27,6 +27,19 @@ main() {
 	for tool in mise git ssh-keygen flock; do
 		command -v "$tool" >/dev/null || missing "$tool is absent from PATH"
 	done
+	if mise_trusted mise "${dots%/dots}"; then
+		echo "Mise configuration trusted"
+	else
+		missing "Check mise trust for ${dots%/dots}"
+	fi
+	local hooks hook
+	if hooks=$(git -C "$dots/../.." rev-parse --path-format=absolute --git-path hooks); then
+		for hook in pre-commit pre-push; do
+			[[ -f $hooks/$hook && -x $hooks/$hook ]] || missing "Missing executable $hooks/$hook"
+		done
+	else
+		missing "Cannot locate Git hooks"
+	fi
 	for file in git/config mise/config.toml shell/env.sh shell/functions.sh fish/config.fish; do
 		link "$config/$file" "$file"
 	done
