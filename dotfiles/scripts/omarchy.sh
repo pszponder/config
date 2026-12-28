@@ -66,6 +66,13 @@ if [[ $(omarchy dock pinned) != "$(printf '%s\n' "${dock_pins[@]}")" ]]; then
 	omarchy dock pinned "${dock_pins[@]}"
 fi
 
+# Omarchy activates each newly installed theme, so install before setting Catppuccin.
+for theme in gruvbox-light-v2 gruvbox-v2 tokyo-night-day-v2; do
+	if [[ ! -d "$HOME/.config/omarchy/themes/$theme" ]]; then
+		omarchy theme install "https://github.com/bjarneo/omarchy-${theme}-theme.git"
+	fi
+done
+
 current="$HOME/.local/state/omarchy/current"
 wallpaper="$current/theme/backgrounds/1-totoro.webp"
 
