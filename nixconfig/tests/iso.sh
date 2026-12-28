@@ -61,13 +61,14 @@ main() {
 	ssh-keygen -q -t ed25519 -N '' -f "$work/key"
 	nix build --impure --out-link "$work/live" --expr 'import ./tests/iso.nix { inherit (builtins.getFlake (toString ./.)) inputs; }'
 	mkdir -p "$work/repo/nixconfig/hosts/probe" "$work/share"
-	cp -r install.sh flake.nix flake.lock justfile modules profiles users scripts tests "$work/repo/nixconfig/"
+	cp ../setup.sh "$work/repo/"
+	cp -r flake.nix flake.lock justfile modules profiles users scripts tests "$work/repo/nixconfig/"
 	cd "$work/repo/nixconfig"
 	cp "$work/key.pub" hosts/probe/admin.pub
 	echo "$role" >hosts/probe/role
 	echo '{ imports = [ ../../tests/iso-host.nix ]; }' >hosts/probe/default.nix
 	git init -q -b main ..
-	git add .
+	git add . ../setup.sh
 	git -c user.name=fixture -c user.email=fixture@example.invalid commit -qm fixture
 	git -C .. archive HEAD >"$work/share/source.tar"
 	truncate -s 32G "$work/disk"

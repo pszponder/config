@@ -8,7 +8,7 @@ set -euo pipefail
 	exit 1
 }
 # shellcheck source=scripts/disk-checks.sh
-source "$(dirname "$0")/scripts/disk-checks.sh"
+source "$(dirname "$0")/disk-checks.sh"
 
 # Print only the chosen value to stdout so the installer can capture it safely.
 choose() {
@@ -26,7 +26,7 @@ choose() {
 # Require a live UEFI session and configure the local or network build cache.
 check_environment() {
 	# Accept the previous opt-in flag for compatibility.
-	[[ $# == 0 || ($# == 1 && $1 == --build-on-target) ]] || die "Usage: install.sh"
+	[[ $# == 0 || ($# == 1 && $1 == --build-on-target) ]] || die "Usage: bash setup.sh install"
 	[[ $EUID == 0 && -t 0 ]] || die "Run as root from an interactive live ISO terminal."
 	if [[ ! -d /sys/firmware/efi ]] || ! mountpoint -q /iso; then
 		die "Boot the NixOS ISO in UEFI mode."
@@ -214,7 +214,7 @@ install_system() {
 # Keep the selected device and password hash scoped to this installation.
 main() {
 	local host disk device layout storage script
-	cd "$(dirname "$0")"
+	cd "$(dirname "$0")/.."
 	check_environment "$@"
 	prepare_checkout
 	select_target

@@ -21,7 +21,7 @@ main() {
 	case "${1:-}" in
 	install)
 		shift
-		exec bash nixconfig/install.sh "$@"
+		exec bash nixconfig/scripts/install.sh "$@"
 		;;
 	dots)
 		if ((EUID == 0)) || mountpoint -q /iso; then

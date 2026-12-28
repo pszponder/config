@@ -23,7 +23,7 @@ prompt() {
 run_installer() {
 	: >"$work/install"
 	# shellcheck disable=SC2016
-	guest -tt root@127.0.0.1 'cd /tmp/source/nixconfig && export NIXOS_INSTALL_CACHE=/cache/cache NIX_CONFIG="trusted-public-keys = $(cat /cache/key.pub)" && bash install.sh' <&4 >"$work/install" 2>&1 &
+	guest -tt root@127.0.0.1 'cd /tmp/source && export NIXOS_INSTALL_CACHE=/cache/cache NIX_CONFIG="trusted-public-keys = $(cat /cache/key.pub)" && bash setup.sh install' <&4 >"$work/install" 2>&1 &
 	pid=$!
 	prompt 'Host (number'
 	printf '1\n' >&4

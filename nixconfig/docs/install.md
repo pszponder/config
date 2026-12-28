@@ -6,7 +6,7 @@ Use this guide for a fresh installation of `kamigawa` or `tpx1` from a bootable 
 
 For servers, [choose storage and SSH keys](server-access.md) first. Servers boot to a console. Plain mode uses the password only for the account. For SSH unlock, record the initrd host fingerprint during installation.
 
-On workstations, the [installer](../install.sh) creates an unencrypted EFI partition and a LUKS2-encrypted root filesystem containing your home directory. It handles partitioning, mounting, hardware detection and `nixos-install`. Skip the manual partitioning steps in the NixOS manual.
+On workstations, the [installer](../scripts/install.sh) creates an unencrypted EFI partition and a LUKS2-encrypted root filesystem containing your home directory. It handles partitioning, mounting, hardware detection and `nixos-install`. Skip the manual partitioning steps in the NixOS manual.
 
 The examples below show selected lines from a fictional installation. Device names, IDs, menu numbers, commit hashes and available space will vary. Use the values on your screen.
 
@@ -131,7 +131,7 @@ git clone --branch main https://github.com/pszponder/config.git
 cd config
 git switch -c reviewed-install <reviewed-commit-id>
 git rev-parse HEAD
-less setup.sh nixconfig/install.sh
+less setup.sh nixconfig/scripts/install.sh
 git status --short
 bash setup.sh install
 ```
