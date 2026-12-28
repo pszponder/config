@@ -2,7 +2,7 @@
 hl.config({
   general = { layout = "scrolling" },
   binds = { movefocus_cycles_fullscreen = true },
-  scrolling = { column_width = 0.5, fullscreen_on_one_column = false, explicit_column_widths = "0.5, 1.0" },
+  scrolling = { column_width = 0.5, fullscreen_on_one_column = true, explicit_column_widths = "0.5, 1.0" },
 })
 
 o.bind("SUPER + backslash", "Cycle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
