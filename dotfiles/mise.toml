@@ -46,8 +46,12 @@ description = "Install Kanata and enable keyboard remapping on Omarchy"
 raw = true
 run = "bash scripts/bootstrap-kanata.sh"
 
+[tasks.bootstrap-omarchy]
+description = "Set up the Omarchy desktop"
+run = "bash scripts/bootstrap-omarchy.sh"
+
 [bootstrap.hooks.final]
-description = "Install workstation fonts and set up Kanata and Git on Omarchy"
+description = "Install workstation fonts and set up the Omarchy desktop, Kanata, and Git"
 run = '''
 {% if mise_env is defined and "workstation" in mise_env and "linux" in mise_env %}
 # Package selection belongs to the OS layer. Only Linux desktops need these fonts.
@@ -55,6 +59,7 @@ main() {
     set -e
     bash {{ (config_root ~ "/scripts/bootstrap-fonts.sh") | quote }}
 {% if "omarchy" in mise_env %}
+    bash {{ (config_root ~ "/scripts/bootstrap-omarchy.sh") | quote }}
     bash {{ (config_root ~ "/scripts/bootstrap-ssh.sh") | quote }}
     (
         cd {{ (config_root ~ "/..") | quote }}

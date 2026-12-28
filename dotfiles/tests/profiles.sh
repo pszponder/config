@@ -23,7 +23,7 @@ test_server() {
 	fi
 	run_profile ./bootstrap.sh --role workstation --desktop noctalia --dry-run --only dotfiles,final-hook
 	grep -q bootstrap-fonts.sh "$tmp/log"
-	if grep -Eq 'bootstrap-kanata\.sh|bootstrap-ssh\.sh|setup-git-hooks\.sh|remote-ssh\.sh' "$tmp/log"; then
+	if grep -Eq 'bootstrap-omarchy\.sh|bootstrap-kanata\.sh|bootstrap-ssh\.sh|setup-git-hooks\.sh|remote-ssh\.sh' "$tmp/log"; then
 		exit 1
 	fi
 	[[ ! -e $config/dotfiles && ! -e $config/noctalia ]]
@@ -109,7 +109,14 @@ test_omarchy() {
 	echo stock >"$config/git/config"
 	echo stock >"$config/herdr/config.toml"
 	echo stock >"$config/tmux/tmux.conf"
+	printf 'ID=omarchy\n' >"$tmp/os-release"
+	run_profile ./bootstrap.sh --dry-run --only dotfiles,final-hook
+	grep -q bootstrap-omarchy.sh "$tmp/log"
+	run_profile ./bootstrap.sh --role server --dry-run --only dotfiles,final-hook
+	if grep -q bootstrap-omarchy.sh "$tmp/log"; then exit 1; fi
+	rm "$tmp/os-release"
 	run_profile ./bootstrap.sh --role workstation --desktop omarchy --dry-run --only dotfiles,final-hook
+	grep -q bootstrap-omarchy.sh "$tmp/log"
 	for script in bootstrap-kanata bootstrap-ssh setup-git-hooks remote-ssh; do
 		grep -Fq "$script.sh" "$tmp/log"
 	done
@@ -257,7 +264,7 @@ main() {
 	cp -R "$root" "$tmp/dotfiles"
 	cd "$tmp/dotfiles"
 	# Simulate both operating systems, even when run on a configured workstation.
-	sed -i "s|/etc/NIXOS|$tmp/NIXOS|g; s|/etc/dotfiles|$tmp/etc/dotfiles|g" dots/mise/miserc.toml scripts/profile.sh
+	sed -i "s|/etc/NIXOS|$tmp/NIXOS|g; s|/etc/dotfiles|$tmp/etc/dotfiles|g; s|/etc/os-release|$tmp/os-release|g" dots/mise/miserc.toml scripts/profile.sh
 
 	test_server
 	test_conflicts

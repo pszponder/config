@@ -35,7 +35,7 @@ Run **one** command from `dotfiles/`. Append `--dry-run` to preview a specific c
 
 | Machine | Command |
 | --- | --- |
-| Use saved or NixOS defaults, otherwise CLI only | `./bootstrap.sh` |
+| Use the saved profile, detect Omarchy or NixOS defaults, otherwise CLI only | `./bootstrap.sh` |
 | CLI only | `./bootstrap.sh --role server` |
 | Graphical workstation | `./bootstrap.sh --role workstation` |
 | Noctalia and Umbriel | `./bootstrap.sh --role workstation --desktop noctalia` |
@@ -43,7 +43,7 @@ Run **one** command from `dotfiles/`. Append `--dry-run` to preview a specific c
 
 Full setup installs tools and creates directories. On Omarchy, it also creates missing SSH keys, installs the checkout’s [Git hooks](../docs/git-hooks.md), switches its GitHub origin to SSH, and starts the shared Kanata keyboard remapping service with `sudo`. Add `~/.ssh/github/pszponder/personal.pub` to your GitHub account before fetching or pushing over SSH if that key is new.
 
-To apply just the Kanata setup or refresh its keymap, run `mise run bootstrap-kanata` from `dotfiles/`. Review backup prompts and set passphrases for any new SSH keys. See the [repository development environment](../docs/development.md) for additional development tools.
+The Omarchy bootstrap applies the Catppuccin theme and its Totoro wallpaper. From `dotfiles/`, run `mise run bootstrap-omarchy` to repeat just that setup, or `mise run bootstrap-kanata` to apply only the Kanata setup or refresh its keymap. Review backup prompts and set passphrases for any new SSH keys. See the [repository development environment](../docs/development.md) for additional development tools.
 
 ```sh
 mise dot status

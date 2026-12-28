@@ -14,7 +14,9 @@ resolve_profile() {
 	fi
 	if [[ -z $profile ]]; then
 		profile=server
-		if [[ -e /etc/dotfiles/noctalia ]]; then
+		if grep -Eq '^ID=(omarchy|"omarchy")$' /etc/os-release 2>/dev/null; then
+			profile=omarchy
+		elif [[ -e /etc/dotfiles/noctalia ]]; then
 			profile=noctalia
 		elif [[ -e /etc/dotfiles/workstation ]]; then
 			profile=workstation

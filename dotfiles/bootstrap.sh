@@ -329,9 +329,15 @@ main() {
 	# shellcheck source=/dev/null
 	source "$repo_dir/scripts/profile.sh"
 	originals=() destinations=() moved=0
+	active_profile=$(resolve_profile "${profile_dir%/*}")
+	if [[ $active_profile == omarchy ]]; then
+		if [[ -z ${DOTFILES_PROFILE:-} && ! -e $profile_dir/omarchy ]]; then
+			profile=omarchy
+		fi
+		export DOTFILES_PROFILE=omarchy
+	fi
 	validate_markers
 	prepare_mise
-	active_profile=$(resolve_profile "${profile_dir%/*}")
 
 	backup_cli_config "$repo_dir" "$mise_bin" "$preview" atuin/config.toml
 	backup_cli_config "$repo_dir" "$mise_bin" "$preview" btop/btop.conf
