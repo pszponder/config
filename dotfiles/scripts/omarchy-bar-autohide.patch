@@ -56,7 +56,7 @@
      exclusiveZone: surfaceThickness
  
      // sameWindow, not identity: the drag records the QsWindow interface of
-@@ -2168,7 +2170,44 @@
+@@ -2168,7 +2170,61 @@
      // above whenever a window on any other workspace leaves fullscreen, or
      // the layer remaps. The invisible strip would then take the clicks meant
      // for the top of the fullscreen window.
@@ -89,7 +89,24 @@
 +        id: barHover
 +        blocking: false
 +        enabled: barWindow.autoHide && !barWindow.underFullscreen
-+        onHoveredChanged: if (hovered) barWindow.revealed = true
++        onHoveredChanged: {
++          if (hovered) barWindow.revealed = true
++          updateIndicatorHover()
++        }
++        onPointChanged: updateIndicatorHover()
++
++        function updateIndicatorHover() {
++          for (var slot of root.moduleSlots) {
++            if (slot.window !== barWindow || slot.region !== "centerBegin" || slot.moduleName !== "omarchy.indicators") continue
++            var widget = slot.activeItem
++            if (!widget || !widget.setIndicatorAreaHovered) continue
++            var zone = widget.children.find(function(item) { return item.objectName === "hiddenBlockZone" })
++            if (!zone) continue
++            var local = zone.mapFromItem(parent, point.position)
++            var inside = hovered && zone.contains(local)
++            if (inside !== widget.indicatorAreaHovered) widget.setIndicatorAreaHovered(inside)
++          }
++        }
 +      }
 +    }
 +
@@ -102,7 +119,7 @@
  
      Region {
        id: noInputRegion
-@@ -2177,7 +2216,12 @@
+@@ -2177,7 +2233,12 @@
      // The bar itself, along its screen edge.
      Item {
        id: barStrip
@@ -116,7 +133,7 @@
  
        x: root.position === "right" ? parent.width - barWindow.thickness : 0
        y: root.position === "bottom" ? parent.height - barWindow.thickness : 0
-@@ -2186,7 +2230,8 @@
+@@ -2186,7 +2247,8 @@
  
        Rectangle {
          anchors.fill: parent
@@ -126,7 +143,7 @@
        }
  
        // Fills a clear or glassy bar with the theme background while the Quake
-@@ -2208,7 +2253,7 @@
+@@ -2208,7 +2270,7 @@
      PopupWindow {
        id: tooltipWindow
  
