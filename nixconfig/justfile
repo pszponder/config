@@ -160,3 +160,16 @@ gc-preview age=gc_age:
 [confirm("Prune profile generations older than " + age + " and collect garbage? [y/N]")]
 gc age=gc_age:
     sudo nix-collect-garbage --delete-older-than "$1"
+
+# List configured hosts and incomplete templates
+hosts:
+    @bash scripts/hosts.sh
+
+# Show active and booted systems, the profile and failed services
+status:
+    @bash scripts/status.sh
+
+# Activate the previous local system profile generation
+[confirm("Switch to the previous local NixOS generation and make it the boot default? [y/N]")]
+rollback:
+    sudo nixos-rebuild switch --rollback

@@ -15,6 +15,19 @@ bash setup.sh dots
 
 Follow the prompts for configuration backups and SSH keys, then open a new shell. If interrupted, repeat only the dotfiles step.
 
+## Verify the installation
+
+In the new shell, return to the saved checkout and run these read-only checks.
+
+```sh
+cd ~/repos/github/pszponder/config
+just info
+just doctor
+just nix status
+```
+
+Confirm the hostname and profile match the machine. Review any failed services and check whether the active system matches the booted system. If the only missing items are Git hooks, follow the [hook setup guide](../../docs/git-hooks.md) and rerun `just doctor`. For other failures, see [diagnostics](../../docs/testing.md#investigating-failures).
+
 ## Changing passwords or disabling automatic login
 
 LUKS and the account store independent credentials. A fresh install starts them with the same value. Running `passwd` changes only the account password. Changing the LUKS passphrase is a separate operation. A rebuild never synchronizes them or changes existing passwords.

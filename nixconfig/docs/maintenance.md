@@ -68,6 +68,10 @@ systemctl --failed --no-pager
 
 Reboot to verify kernel, early unlock or login changes. Commit the reviewed configuration and any intentional lock updates.
 
+### Inspect the system
+
+From `nixconfig/`, use `just hosts` to list templates, directly imported profiles and hardware readiness. Use `just status` to compare the active system, the system booted at startup and the system profile. A temporary activation may have no generation. Reboot to undo a temporary test. Rollback moves the persistent profile back one generation.
+
 ### Keep rollback options available
 
 Inspect retained generations and preview the default 30-day cleanup.
@@ -125,7 +129,7 @@ Neither rollback nor a reboot restores application data. Back up stateful servic
 | A temporary test goes wrong | Reboot into the existing default generation. Check any persistent data the service changed. |
 | The new default fails to boot | Select a known working generation in the systemd-boot menu. The configured timeout is only one second. |
 
-After a bad switch, if the previous generation is the one you want, run `sudo nixos-rebuild switch --rollback` from a working system. Check `just history`, correct the source files or restore the known working Git revision, and validate before switching again. A generation rollback leaves the checkout, home files, application databases and disk layout in place.
+After a bad switch, if the previous generation is the one you want, review `just status` and `just history`, then run `just rollback` from a working system. Check `just history`, correct the source files or restore the known working Git revision, and validate before switching again. A generation rollback leaves the checkout, home files, application databases and disk layout in place.
 
 ## Rootless containers
 

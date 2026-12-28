@@ -2,6 +2,11 @@
 
 The installer lists host templates. The flake exposes a buildable system once Git sees the template and both generated files. This example uses `sora` as the new hostname.
 
+Run `just nix hosts` from the repository root (`just hosts` inside `nixconfig/`). The profile column reports a direct server or workstation import. An indirect import may appear as `unknown`.
+
+- `template` means the host has `default.nix` and still needs one or both generated files.
+- `configured` means both `hardware-configuration.nix` and `disk.nix` exist locally. Stage new files before validating the flake. The listing checks file presence only.
+
 ## 1. Create a template
 
 From the repository root, run `devenv shell` and then `cd nixconfig`. Choose an unused name and copy only the template.
