@@ -48,3 +48,14 @@ fi
 if [[ $(omarchy font current) != "$font" ]]; then
 	omarchy font set "$font"
 fi
+
+omalt_tab_id='io.github.codesmith28.omalt-tab'
+plugins=$(omarchy plugin list --json)
+if ! jq -e --arg id "$omalt_tab_id" 'any(.[]; .id == $id and .enabled)' <<<"$plugins" >/dev/null; then
+	if jq -e --arg id "$omalt_tab_id" 'any(.[]; .id == $id)' <<<"$plugins" >/dev/null; then
+		omarchy plugin enable "$omalt_tab_id"
+	else
+		omarchy plugin add https://github.com/Codesmith28/omalt-tab.git --enable --yes
+	fi
+	hyprctl reload
+fi

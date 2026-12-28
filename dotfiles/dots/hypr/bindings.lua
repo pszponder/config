@@ -1,12 +1,26 @@
 -- Omarchy loads this after its defaults, which provide Super+W and workspace keys.
 hl.config({
   general = { layout = "scrolling" },
-  scrolling = { column_width = 0.5, fullscreen_on_one_column = false },
+  binds = { movefocus_cycles_fullscreen = true },
+  scrolling = { column_width = 0.5, fullscreen_on_one_column = false, explicit_column_widths = "0.5, 1.0" },
 })
 
 o.bind("SUPER + backslash", "Cycle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
 
-o.rebind("SUPER + M", "Toggle maximize", hl.dsp.window.fullscreen({ mode = "maximized" }))
+o.rebind("SUPER + M", "Toggle scrolling column width", function()
+  local window = hl.get_active_window()
+  local workspace = hl.get_active_workspace()
+  if not window or window.floating or not workspace or workspace.tiled_layout ~= "scrolling" then
+    return
+  end
+
+  if window.fullscreen ~= 0 then
+    hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 0 }))
+    hl.dispatch(hl.dsp.layout("colresize 0.5"))
+  else
+    hl.dispatch(hl.dsp.layout("colresize +conf"))
+  end
+end)
 o.rebind("SUPER + SHIFT + M", "Toggle fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 
 o.rebind("SUPER + H", "Focus window left", hl.dsp.focus({ direction = "l" }))
@@ -29,3 +43,11 @@ o.bind("SUPER + B", "Browser", { omarchy = "browser" })
 o.bind("SUPER + E", "Default file manager", 'xdg-open "$HOME"')
 o.bind("SUPER + N", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })
 o.rebind("SUPER + SHIFT + " .. keyboard.key("SLASH"), "Keybindings", { menu = "learn.keybindings" })
+
+-- Use omalt-tab when installed, and keep Omarchy's window cycling otherwise.
+local omalt_tab = os.getenv("HOME") .. "/.config/omarchy/plugins/io.github.codesmith28.omalt-tab/hypr/bindings.lua"
+local omalt_tab_file = io.open(omalt_tab, "r")
+if omalt_tab_file then
+  omalt_tab_file:close()
+  dofile(omalt_tab)
+end
