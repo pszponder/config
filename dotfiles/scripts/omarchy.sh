@@ -6,6 +6,8 @@ if ! command -v omarchy >/dev/null; then
 	exit 1
 fi
 
+omarchy pkg add visual-studio-code-bin zed firefox zen-browser-bin
+
 clock_format='ddd d MMM h:mm AP'
 if [[ $(omarchy bar get omarchy.clock format) != "$clock_format" ]]; then
 	omarchy bar set omarchy.clock format "$clock_format"
