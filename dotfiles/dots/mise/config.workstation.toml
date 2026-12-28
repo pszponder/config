@@ -4,6 +4,10 @@
 "ghostty/config.ghostty" = { mode = "template", variants = [
   { default = true, target = "{{ xdg_config_home }}/ghostty/config.ghostty" },
 ] }
+"~/.config/zed/settings.json/shared" = { merge = true, format = "jsonc" }
+"zed/keymap.json" = { mode = "copy", variants = [
+  { default = true, target = "{{ xdg_config_home }}/zed/keymap.json" },
+] }
 "environment.d" = { mode = "symlink-each", variants = [
   { profile = "default-apps", target = "{{ xdg_config_home }}/environment.d" },
 ] }
