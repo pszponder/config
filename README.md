@@ -37,6 +37,8 @@ bash setup.sh dots --role workstation --desktop omarchy --dry-run
 
 Drop `--dry-run` to apply. Add `--only dotfiles` to limit bootstrap to managed files and skip package and tool installation.
 
+On Linux outside NixOS, full bootstrap installs Nix and devenv if missing and configures the repository's development shell and Git hooks.
+
 Workstation setup installs Just. Open a new shell to list the available commands.
 
 ```sh

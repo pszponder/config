@@ -23,11 +23,14 @@ test_server() {
 	fi
 	run_profile ./bootstrap.sh --role workstation --desktop noctalia --dry-run --only dotfiles,final-hook
 	grep -q bootstrap-fonts.sh "$tmp/log"
+	grep -q bootstrap-devenv.sh "$tmp/log"
 	if grep -Eq 'bootstrap-omarchy\.sh|bootstrap-kanata\.sh|bootstrap-ssh\.sh|setup-git-hooks\.sh|remote-ssh\.sh' "$tmp/log"; then
 		exit 1
 	fi
 	[[ ! -e $config/dotfiles && ! -e $config/noctalia ]]
+	[[ ! -e $home/bootstrap-devenv-ran ]]
 	run_profile ./bootstrap.sh --only dotfiles,final-hook
+	[[ -e $home/bootstrap-devenv-ran ]]
 	[[ -L $config/git/config && ! -e $config/ghostty && ! -e $config/Code ]]
 	[[ ! -e $config/noctalia && ! -e $config/umbriel && ! -e $home/Pictures ]]
 	[[ ! -e $home/.local/bin/browser && ! -e $home/.local/bin/files && ! -e $home/.local/bin/terminal ]]
@@ -39,7 +42,9 @@ test_server() {
 	grep -qx 'model_reasoning_effort = "xhigh"' "$home/.codex/deep-review.config.toml"
 	grep -qx 'model_reasoning_effort = "low"' "$home/.codex/fast.config.toml"
 	echo '# local profile override' >>"$home/.codex/fast.config.toml"
+	rm "$home/bootstrap-devenv-ran"
 	run_profile ./bootstrap.sh --only dotfiles </dev/null
+	[[ ! -e $home/bootstrap-devenv-ran ]]
 	grep -qx '# local profile override' "$home/.codex/fast.config.toml"
 	run_profile mise config ls
 	grep -q config.linux.toml "$tmp/log"
@@ -117,15 +122,16 @@ test_omarchy() {
 	rm "$tmp/os-release"
 	run_profile ./bootstrap.sh --role workstation --desktop omarchy --dry-run --only dotfiles,final-hook
 	grep -q bootstrap-omarchy.sh "$tmp/log"
-	for script in bootstrap-kanata bootstrap-ssh setup-git-hooks remote-ssh; do
+	for script in bootstrap-devenv bootstrap-kanata bootstrap-ssh remote-ssh; do
 		grep -Fq "$script.sh" "$tmp/log"
 	done
-	grep -Fq 'devenv shell -- true' "$tmp/log"
 	[[ ! -e $config/dotfiles && ! -e $config/omarchy/themes ]]
 	grep -Fq "CLI config requires backup before apply: $config/btop/btop.conf" "$tmp/log"
 	grep -Fq "CLI config requires backup before apply: $config/opencode/cli.json" "$tmp/log"
 	grep -qx 'font-size = 15' "$config/ghostty/config"
 	for file in git/config herdr/config.toml tmux/tmux.conf; do
+		# Mise prints a literal tilde in the preview.
+		# shellcheck disable=SC2088
 		grep -Fq "~/.config/$file would be moved" "$tmp/log"
 		grep -qx stock "$config/$file"
 	done
@@ -220,6 +226,7 @@ test_nixos() {
 	ln -s "$PWD/dots/wallpapers/catppuccin-mocha.png" "$home/Pictures/wallpapers/catppuccin-mocha.png"
 	ln -s "$PWD/dots/noctalia/sync-wallpaper.sh" "$config/noctalia/sync-wallpaper.sh"
 	run_profile ./bootstrap.sh --only dotfiles,final-hook
+	[[ ! -e $home/bootstrap-devenv-ran ]]
 	[[ -L $config/noctalia/config.toml && -L $config/umbriel/config.toml && -L $home/.local/bin/files ]]
 	grep -Fq 'spawn ~/.local/bin/theme toggle' "$config/umbriel/config.toml"
 	[[ $(readlink "$home/.local/state/theme/current/background") == */current/theme/backgrounds/catppuccin-mocha.png ]]
@@ -274,6 +281,10 @@ main() {
 	done
 	cp -R "$root" "$tmp/dotfiles"
 	cd "$tmp/dotfiles"
+	# Record the final hook without contacting Nix or modifying Git hooks.
+	cat >scripts/bootstrap-devenv.sh <<'EOF'
+touch "$HOME/bootstrap-devenv-ran"
+EOF
 	# Simulate both operating systems, even when run on a configured workstation.
 	sed -i "s|/etc/NIXOS|$tmp/NIXOS|g; s|/etc/dotfiles|$tmp/etc/dotfiles|g; s|/etc/os-release|$tmp/os-release|g" dots/mise/miserc.toml scripts/profile.sh
 
