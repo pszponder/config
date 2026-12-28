@@ -1,0 +1,137 @@
+--- Bar.qml
++++ Bar.qml
+@@ -41,7 +41,9 @@
+   // Mirrors the on-disk `bar-off` flag so the user can hide the bar without
+   // killing the entire shell. Hidden panels stay mapped but park off-screen
+   // without an exclusion zone; updated by the FileView watcher further down.
+-  property bool barHidden: false
++  property bool barOff: false
++  readonly property bool autoHide: barOff && position === "top"
++  readonly property bool barHidden: barOff && !autoHide
+   readonly property bool sessionLocked: !!(root.shell && root.shell.sessionLocked)
+   property string home: Quickshell.env("HOME")
+   property string stateHome: home + "/.local/state"
+@@ -119,7 +121,7 @@
+   readonly property bool consoleFading: consoleBlendAnimation.running || consoleBlend !== (consoleShown ? 1 : 0)
+ 
+   // Alpha is mixed too, so translucent theme text stays translucent.
+-  property color barForeground: useTransparentForeground ? Util.mix(transparentForeground, themeForeground, consoleBlend) : themeForeground
++  property color barForeground: !autoHide && useTransparentForeground ? Util.mix(transparentForeground, themeForeground, consoleBlend) : themeForeground
+   property bool foregroundAnimationWanted: true
+   readonly property bool foregroundAnimationEnabled: foregroundAnimationWanted && !consoleFading
+   property color background: Commons.Color.bar.background
+@@ -1806,7 +1808,7 @@
+     id: barHiddenProbe
+     running: true
+     command: ["bash", "-c", "[[ -f $HOME/.local/state/omarchy/toggles/bar-off ]] && echo yes || echo no"]
+-    stdout: SplitParser { onRead: function(line) { root.barHidden = String(line).trim() === "yes" } }
++    stdout: SplitParser { onRead: function(line) { root.barOff = String(line).trim() === "yes" } }
+   }
+   FileView {
+     path: root.home + "/.local/state/omarchy/toggles"
+@@ -1917,7 +1919,7 @@
+   // on the bar's one color fade. It is tinted with the bar's fill color. A
+   // background switch's cover sits above the mist windows and draws the mist
+   // itself from these (BackgroundIntro).
+-  property real mistLevel: barMist && !barHidden ? 1 : 0
++  property real mistLevel: barMist && !barOff ? 1 : 0
+   Behavior on mistLevel { NumberAnimation { duration: root.colorFadeDuration; easing.type: root.colorFadeEasing } }
+   function mistDepthFor(screen) {
+     return Math.round(thicknessFor(screen) * 1.5)
+@@ -1928,7 +1930,7 @@
+ 
+     readonly property int depth: root.mistDepthFor(screen)
+ 
+-    visible: root.requestedTransparent && !root.barHidden
++    visible: root.requestedTransparent && !root.barOff
+     color: "transparent"
+     surfaceFormat.opaque: false
+     exclusionMode: ExclusionMode.Ignore
+@@ -1975,7 +1977,7 @@
+     visible: cutoutWaitOver || !cutoutPending
+     // An explicit zone instead of Auto, so it moves with the surface's
+     // thickness in the same commit (settle below).
+-    exclusionMode: root.barHidden ? ExclusionMode.Ignore : ExclusionMode.Normal
++    exclusionMode: root.barHidden || root.autoHide ? ExclusionMode.Ignore : ExclusionMode.Normal
+     exclusiveZone: surfaceThickness
+ 
+     // sameWindow, not identity: the drag records the QsWindow interface of
+@@ -2168,7 +2170,44 @@
+     // above whenever a window on any other workspace leaves fullscreen, or
+     // the layer remaps. The invisible strip would then take the clicks meant
+     // for the top of the fullscreen window.
+-    mask: underFullscreen && !dragActive ? noInputRegion : null
++    property bool revealed: false
++    readonly property bool autoHide: root.autoHide && surfaceEdge === "top"
++    readonly property bool tucked: autoHide && !revealed
++    property real revealProgress: tucked ? 0 : 1
++
++    Behavior on revealProgress {
++      enabled: barWindow.autoHide
++      NumberAnimation {
++        duration: Style.duration(barWindow.tucked ? 140 : 200)
++        easing.type: Easing.Bezier
++        easing.bezierCurve: Style.easeOut
++      }
++    }
++    onAutoHideChanged: revealed = false
++    onUnderFullscreenChanged: if (underFullscreen) revealed = false
++
++    mask: underFullscreen && !dragActive ? noInputRegion : tucked ? edgeInputRegion : null
++
++    Region { id: edgeInputRegion; width: barWindow.width; height: 6 }
++
++    Item {
++      anchors.fill: parent
++      z: 100
++
++      HoverHandler {
++        id: barHover
++        blocking: false
++        enabled: barWindow.autoHide && !barWindow.underFullscreen
++        onHoveredChanged: if (hovered) barWindow.revealed = true
++      }
++    }
++
++    Timer {
++      interval: 250
++      running: barWindow.autoHide && barWindow.revealed && !barHover.hovered
++        && !barWindow.dragActive && !root.activePopout
++      onTriggered: barWindow.revealed = false
++    }
+ 
+     Region {
+       id: noInputRegion
+@@ -2177,7 +2216,12 @@
+     // The bar itself, along its screen edge.
+     Item {
+       id: barStrip
+-      opacity: barWindow.settle === "" && !barWindow.resizeDue ? 1 : 0
++      opacity: barWindow.settle === "" && !barWindow.resizeDue
++        ? (barWindow.autoHide ? 0.8 + 0.2 * barWindow.revealProgress : 1) : 0
++
++      transform: Translate {
++        y: barWindow.autoHide ? -(1 - barWindow.revealProgress) * barWindow.surfaceThickness : 0
++      }
+ 
+       x: root.position === "right" ? parent.width - barWindow.thickness : 0
+       y: root.position === "bottom" ? parent.height - barWindow.thickness : 0
+@@ -2186,7 +2230,8 @@
+ 
+       Rectangle {
+         anchors.fill: parent
+-        color: root.transparent ? "transparent" : (root.glassy ? root.glassBackground : root.background)
++        color: barWindow.autoHide ? Qt.rgba(root.background.r, root.background.g, root.background.b, 1)
++          : root.transparent ? "transparent" : (root.glassy ? root.glassBackground : root.background)
+       }
+ 
+       // Fills a clear or glassy bar with the theme background while the Quake
+@@ -2208,7 +2253,7 @@
+     PopupWindow {
+       id: tooltipWindow
+ 
+-      visible: root.tooltipShown && root.tooltipTarget !== null && root.tooltipText !== "" && root.targetBelongsToWindow(root.tooltipTarget, barWindow)
++      visible: !barWindow.tucked && root.tooltipShown && root.tooltipTarget !== null && root.tooltipText !== "" && root.targetBelongsToWindow(root.tooltipTarget, barWindow)
+       color: "transparent"
+       implicitWidth: Math.ceil(tooltipBubble.implicitWidth)
+       implicitHeight: Math.ceil(tooltipBubble.implicitHeight)

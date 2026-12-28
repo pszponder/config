@@ -47,6 +47,8 @@ The Omarchy bootstrap applies the Catppuccin theme and its Totoro wallpaper. Fro
 
 The Omarchy profile sets VS Code to use GNOME Keyring and package updates. The full bootstrap installs Pywalfox for the current user and applies [Firefox and Zen policies](docs/theming.md#browsers) system-wide. Restart the apps after the first setup.
 
+On Omarchy, press **Super+Shift+Space** to switch the top bar between always visible and auto-hide. In auto-hide mode, move the pointer to the top edge to reveal the bar. It hides shortly after the pointer leaves.
+
 ## Everyday maintenance
 
 From the repository root, check which profile setup would use and review pending changes.

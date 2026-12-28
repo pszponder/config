@@ -16,6 +16,9 @@ main() {
 	git pull --ff-only
 	mise dot apply --yes
 	mise up
+	if [[ -d ${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/pszponder.autohide-bar ]]; then
+		bash scripts/omarchy-bar-autohide.sh
+	fi
 }
 
 main "$@"

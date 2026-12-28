@@ -109,3 +109,5 @@ if ! jq -e --arg id "$omalt_tab_id" 'any(.[]; .id == $id and .enabled)' <<<"$plu
 	fi
 	hyprctl reload
 fi
+
+bash "$scripts/omarchy-bar-autohide.sh" --activate
