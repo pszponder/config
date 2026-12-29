@@ -27,7 +27,38 @@ require("lazy").setup({
           virtual_text = false,
           virtual_lines = false,
         },
+        setup = {
+          tsrs = function(_, server)
+            local root_dir = vim.lsp.config.tsrs.root_dir
+            server.root_dir = function(bufnr, on_dir)
+              local filename = vim.api.nvim_buf_get_name(bufnr)
+              local filetype = vim.bo[bufnr].filetype
+              local project = vim.fs.root(bufnr, {
+                "tsconfig.json", "jsconfig.json", "package.json", ".git",
+                "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb",
+                "deno.json", "deno.jsonc", "deno.lock",
+              })
+              if not project then
+                if filename ~= "" and vim.bo[bufnr].buftype == ""
+                  and (filetype == "typescript" or filetype == "typescriptreact")
+                  and vim.fn.executable("tsrs") == 1 then
+                  on_dir(vim.fs.dirname(filename))
+                end
+                return
+              end
+
+              -- Projects opt in through their own dev dependencies.
+              root_dir(bufnr, function(root)
+                local bin = vim.fs.joinpath(root, "node_modules", ".bin", "tsrs")
+                if vim.fs.relpath(root, filename) and vim.fn.executable(bin) == 1 then
+                  on_dir(root)
+                end
+              end)
+            end
+          end,
+        },
         servers = vim.tbl_extend("force", {
+          tsrs = { mason = false },
           oxlint = {
             root_dir = function(bufnr, on_dir)
               local markers = { ".oxlintrc.json", ".oxlintrc.jsonc", "oxlint.config.ts", "oxlint.config.mts" }

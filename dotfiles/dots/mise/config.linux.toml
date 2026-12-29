@@ -57,6 +57,7 @@ starship = "latest"
 tmux = "latest"
 topgrade = "latest"
 tree-sitter = "latest"
+"npm:tsrs" = "latest"
 zoxide = "latest"
 
 [bootstrap.hooks.post-tools]
