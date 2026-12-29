@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Dispatch the NixOS USB installer or dotfiles setup on an installed system.
-# Run install as root and dots as the regular account.
+# Run install as root and dots or lab as the regular account.
 set -euo pipefail
 
 usage() {
@@ -8,6 +7,7 @@ usage() {
 Usage:
   sudo bash setup.sh install [options]   Install NixOS from the minimal USB
   bash setup.sh dots [options]           Set up user dotfiles on an installed system
+  bash setup.sh lab [--dry-run]          Set up hacking-lab and workstation dotfiles on Ubuntu
 
 Preview setup on an existing Omarchy desktop:
   bash setup.sh dots --role workstation --desktop omarchy --dry-run
@@ -33,6 +33,31 @@ start_from_github() {
 	exec bash "$checkout/setup.sh" dots "$@"
 }
 
+setup_lab() {
+	if (($# > 1)) || [[ $# == 1 && $1 != --dry-run ]]; then
+		usage >&2
+		return 2
+	fi
+	local ID=""
+	# shellcheck source=/dev/null
+	if [[ ! -r /etc/os-release ]] || ! source /etc/os-release || [[ $ID != ubuntu ]]; then
+		echo "Lab setup requires Ubuntu (ID=ubuntu in /etc/os-release)." >&2
+		return 1
+	fi
+
+	local repository=https://github.com/haccer/hacking-lab.git
+	local dots=(dots --role workstation --desktop none --only dotfiles)
+	if [[ ${1:-} == --dry-run ]]; then
+		printf 'sudo apt update\nsudo apt install -y git\ngit clone %s\n(cd hacking-lab && bash setup.sh)\nbash setup.sh %s\n' "$repository" "${dots[*]}"
+		return
+	fi
+	sudo apt update
+	sudo apt install -y git
+	git clone "$repository"
+	(cd hacking-lab && bash setup.sh) || return
+	exec bash setup.sh "${dots[@]}"
+}
+
 main() {
 	local script=${BASH_SOURCE[1]:-}
 	if [[ -n $script ]]; then
@@ -47,10 +72,19 @@ main() {
 		fi
 		exec bash nixconfig/scripts/install.sh "$@"
 		;;
-	dots)
+	dots | lab)
 		if ((EUID == 0)) || mountpoint -q /iso; then
-			echo "Run setup.sh dots as your regular user after booting the installed system." >&2
+			echo "Run setup.sh $1 as your regular user after booting the installed system." >&2
 			exit 1
+		fi
+		if [[ $1 == lab ]]; then
+			if [[ -z $script ]]; then
+				echo "Run setup.sh lab from a Git checkout." >&2
+				return 1
+			fi
+			shift
+			setup_lab "$@"
+			return
 		fi
 		shift
 		if [[ -z $script ]]; then

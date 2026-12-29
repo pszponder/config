@@ -9,6 +9,8 @@
 
 ## Backlog
 
+- [ ] Verify `bash setup.sh lab` on a clean Ubuntu VM.
+- [ ] Evaluate moving lab tools into separate opt-in mise profiles for defensive and offensive security. Reuse shared Linux tools and keep the Ubuntu check in the root launcher.
 - [ ] Provide a portable container test image with mise and jq for hosts without Nix-installed tools.
 - [ ] Use trusted binary caches for as much of each NixOS build as possible.
   - [ ] Measure both hosts from a fresh store after lockfile updates and compare closure sizes.

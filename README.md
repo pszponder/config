@@ -52,6 +52,18 @@ cd ~/repos/github/pszponder/config
 just
 ```
 
+## Ubuntu lab
+
+Run from the checkout as your regular user on Ubuntu. Setup checks for `ID=ubuntu` in `/etc/os-release` before using sudo. The preview prints the planned commands without running them.
+
+```sh
+bash setup.sh lab --dry-run
+bash setup.sh lab
+```
+
+Setup updates the APT package index, installs Git, clones `haccer/hacking-lab` into `hacking-lab` under the checkout, and runs its `setup.sh`.
+Once that succeeds, setup applies the workstation dotfiles with `--desktop none --only dotfiles`.
+
 ## Inspect and maintain a machine
 
 Run these commands from the checkout root.

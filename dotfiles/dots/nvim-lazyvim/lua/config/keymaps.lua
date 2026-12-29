@@ -2,6 +2,10 @@
 -- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 -- Add any additional keymaps here
 
+vim.keymap.set("n", "<leader>bR", "<cmd>checktime %<cr>", {
+  desc = "Check current file for changes on disk",
+})
+
 local terminal_modes = { "n", "t" }
 vim.keymap.set(terminal_modes, "<C-,>", function()
   Snacks.terminal.focus(nil, { cwd = LazyVim.root(), count = 1 })
