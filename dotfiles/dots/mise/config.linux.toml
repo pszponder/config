@@ -8,6 +8,7 @@ fish = "latest"
 "apt:fontconfig" = "latest"
 "apt:gawk" = "latest"
 "apt:gcc" = "latest"
+"apt:luarocks" = "latest"
 "apt:vim" = "latest"
 "apt:xz-utils" = "latest"
 
@@ -16,8 +17,12 @@ fish = "latest"
 "dnf:fontconfig" = "latest"
 "dnf:gawk" = "latest"
 "dnf:gcc" = "latest"
+"dnf:luarocks" = "latest"
 "dnf:vim-enhanced" = "latest"
 "dnf:xz" = "latest"
+
+# Arch Linux
+"pacman:luarocks" = "latest"
 
 [tools]
 atuin = "latest"
@@ -36,6 +41,7 @@ herdr = "latest"
 jj = "latest"
 jq = "latest"
 just = "latest"
+lazygit = "latest"
 neovim = "latest"
 opencode = "latest"
 pi = "latest"
