@@ -20,23 +20,23 @@ The file labels along the top are usually buffers. A Neovim tab page can hold on
 
 ## Splits and tab pages
 
-| Action | Keys or command |
-| --- | --- |
-| Split the window below or to the right | `Space -` or `Space \|` |
-| Focus a split | `Ctrl+h`, `Ctrl+j`, `Ctrl+k`, or `Ctrl+l` |
-| Close the current split | `Space w d`, `Ctrl+w` then `c`, or `:close` |
-| Open a file in a new tab page | `:tabedit path/to/file` |
-| Switch to the next or previous tab page | `gt` or `gT` |
-| Close the current tab page | `:tabclose` |
+| Action                                  | Keys or command                             |
+| --------------------------------------- | ------------------------------------------- |
+| Split the window below or to the right  | `Space -` or `Space \|`                     |
+| Focus a split                           | `Ctrl+h`, `Ctrl+j`, `Ctrl+k`, or `Ctrl+l`   |
+| Close the current split                 | `Space w d`, `Ctrl+w` then `c`, or `:close` |
+| Open a file in a new tab page           | `:tabedit path/to/file`                     |
+| Switch to the next or previous tab page | `gt` or `gT`                                |
+| Close the current tab page              | `:tabclose`                                 |
 
 ## Terminals
 
-| Action | Keys or command |
-| --- | --- |
-| Open, focus, or hide the bottom terminal | `Ctrl+,` |
-| Open, focus, or hide the floating terminal | `Ctrl+/` |
-| Leave Terminal mode | `Ctrl+\` then `Ctrl+n` |
-| End the shell session | Type `exit` at the shell prompt |
+| Action                                     | Keys or command                 |
+| ------------------------------------------ | ------------------------------- |
+| Open, focus, or hide the bottom terminal   | `Ctrl+,`                        |
+| Open, focus, or hide the floating terminal | `Ctrl+/`                        |
+| Leave Terminal mode                        | `Ctrl+\` then `Ctrl+n`          |
+| End the shell session                      | Type `exit` at the shell prompt |
 
 Both shortcuts work in Normal and Terminal mode. Press the same shortcut while its terminal is focused to hide it and keep the shell running. Each terminal has its own shell session.
 
@@ -56,28 +56,40 @@ Both shortcuts work in Normal and Terminal mode. Press the same shortcut while i
 
 Put the cursor on a symbol before using a jump or reference shortcut. These shortcuts depend on an attached language server and the features it supports.
 
-| Action | Keys |
-| --- | --- |
-| Go to the definition | `gd` |
-| Find references | `gr` |
-| Go to an implementation | `gI` |
-| Go to the type definition | `gy` |
-| Go to the declaration | `gD` |
-| Show documentation for the symbol | `K` |
-| Show the function signature | `gK` |
+| Action                                         | Keys                       |
+| ---------------------------------------------- | -------------------------- |
+| Go to the definition                           | `gd`                       |
+| Find references                                | `gr`                       |
+| Go to an implementation                        | `gI`                       |
+| Go to the type definition                      | `gy`                       |
+| Go to the declaration                          | `gD`                       |
+| Show documentation for the symbol              | `K`                        |
+| Show the function signature                    | `gK`                       |
 | Find a symbol in the current file or workspace | `Space s s` or `Space s S` |
 
 After a jump such as `gd`, press `Ctrl+o` to return to the previous location. Use `Ctrl+i` to go forward again.
 
+## Review Git changes
+
+Press `Space g s` to see changed files in the current worktree. Highlight a file to preview its diff, then press `Enter` to open it and read the surrounding code.
+
+| Action                                                      | Keys          |
+| ----------------------------------------------------------- | ------------- |
+| List changed files and preview their diffs                  | `Space g s`   |
+| Jump to the previous or next hunk in the current file       | `[h` or `]h`  |
+| Preview the hunk under the cursor inline                    | `Space g h p` |
+| Open a side-by-side diff for the current file               | `Space g h d` |
+| Browse staged and unstaged changes in Lazygit, if installed | `Space g g`   |
+
 ## Refactor and fix issues
 
-| Action | Keys |
-| --- | --- |
-| Rename a symbol and update its references | `Space c r` |
-| Show available code actions | `Space c a` |
-| Format the current buffer or Visual selection | `Space c f` |
-| Show diagnostics for the current line | `Space c d` |
-| Jump to the previous or next diagnostic | `[d` or `]d` |
+| Action                                                       | Keys                       |
+| ------------------------------------------------------------ | -------------------------- |
+| Rename a symbol and update its references                    | `Space c r`                |
+| Show available code actions                                  | `Space c a`                |
+| Format the current buffer or Visual selection                | `Space c f`                |
+| Show diagnostics for the current line                        | `Space c d`                |
+| Jump to the previous or next diagnostic                      | `[d` or `]d`               |
 | List diagnostics across the project or in the current buffer | `Space s d` or `Space s D` |
 
 ## Edit, save, and quit
