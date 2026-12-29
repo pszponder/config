@@ -122,6 +122,12 @@ just dots apply
 just dots status
 ```
 
+### Lazydocker
+
+On Omarchy, bootstrap installs Lazydocker through pacman so the Docker shortcut can find it in `/usr/bin`. From the repository root, run `bash setup.sh dots --only packages` to link the current mise profiles and apply the package declarations. To install just the system package, run `sudo pacman -S lazydocker`. Other systems using the Linux profile can run `mise install lazydocker`. Run `just dots apply` from the repository root to link the Podman launcher.
+
+Run `lazydocker` (or `ld`) for your usual Docker connection. Run `lazydocker-podman` for rootless Podman on Linux. The launcher starts the systemd user socket on demand and sets `DOCKER_HOST` for that invocation. Some Lazydocker actions still invoke Docker or Docker Compose commands and may need additional configuration with Podman. [Podman API service](https://docs.podman.io/en/stable/markdown/podman-system-service.1.html) · [Lazydocker Podman compatibility issue](https://github.com/jesseduffield/lazydocker/issues/556)
+
 ### Retire managed files
 
 Save any local copy before deleting its source. Remove the profile mapping if you retire an entire app or explicitly mapped file. Preview cleanup on each machine.

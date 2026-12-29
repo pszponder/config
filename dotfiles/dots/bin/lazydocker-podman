@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+
+if ! command -v lazydocker >/dev/null; then
+	printf 'Install Lazydocker with sudo pacman -S lazydocker on Omarchy or mise install lazydocker on other Linux profiles.\n' >&2
+	exit 1
+fi
+
+if [[ -z ${XDG_RUNTIME_DIR:-} ]]; then
+	printf 'Run this command from a Linux user session with XDG_RUNTIME_DIR set.\n' >&2
+	exit 1
+fi
+
+socket="$XDG_RUNTIME_DIR/podman/podman.sock"
+if [[ ! -S $socket ]]; then
+	systemctl --user start podman.socket || exit
+fi
+
+DOCKER_HOST="unix://$socket" exec lazydocker "$@"

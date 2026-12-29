@@ -1,5 +1,12 @@
 # Omarchy desktop layer. Sync dotfiles and mise tools after system updates,
 # and apply Omarchy's theme switches to the dotfiles' apps.
+# Omarchy's privileged Docker launcher resolves Lazydocker from /usr/bin.
+[bootstrap.packages]
+"pacman:lazydocker" = "latest"
+
+[settings]
+disable_tools = ["lazydocker"]
+
 [dotfiles]
 # Omarchy's font and text-size commands edit foot.ini in place.
 "foot/foot.ini" = { mode = "copy", variants = [

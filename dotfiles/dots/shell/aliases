@@ -78,6 +78,10 @@ alias vim='nvim'
 alias se='sudoedit'
 alias j='just'
 
+# Docker
+alias ld='lazydocker'
+alias ldp='lazydocker-podman'
+
 # Dotfiles
 alias mds='mise dot status'
 alias mdd='mise dot diff'
