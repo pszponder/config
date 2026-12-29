@@ -25,6 +25,7 @@ fish = "latest"
 
 # Arch Linux
 "pacman:luarocks" = "latest"
+"pacman:podman" = "latest"
 
 [tools]
 atuin = "latest"
