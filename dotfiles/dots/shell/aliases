@@ -80,7 +80,7 @@ alias j='just'
 
 # Docker
 alias ld='lazydocker'
-alias ldp='lazydocker-podman'
+alias lp='lazydocker-podman'
 
 # Dotfiles
 alias mds='mise dot status'
