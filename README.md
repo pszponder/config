@@ -6,6 +6,7 @@ This repository manages Piotr’s Linux dotfiles with mise and NixOS systems wit
 
 | Goal | Guide |
 | --- | --- |
+| Set up a new Omarchy workstation | [Omarchy quickstart](dotfiles/README.md#omarchy-quickstart) |
 | Set up a shell or desktop on an existing system | [Install dotfiles](dotfiles/README.md#install-from-github) |
 | Install NixOS from USB | Follow the [USB guide](nixconfig/docs/install.md) through `bash setup.sh install` as root |
 | Install a remote host | Follow the [remote guide](nixconfig/docs/install-remote.md) |

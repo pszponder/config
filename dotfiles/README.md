@@ -2,6 +2,29 @@
 
 Set up shell tools and optional desktop settings on Linux. Run as your regular user with Bash, Git and curl. On non-NixOS systems, install desktop applications separately.
 
+## Omarchy quickstart
+
+1. Install Omarchy using the guide for your hardware. Back up any data you want to keep before using the full-disk option, which erases the selected drive. [Omarchy installation guide](https://omarchy.org/manual/getting-started/)
+2. Log in to the installed desktop and open a terminal as your regular user. Clone the repository and run the Omarchy workstation bootstrap.
+
+   ```sh
+   git clone https://github.com/pszponder/config.git ~/repos/github/pszponder/config
+   cd ~/repos/github/pszponder/config
+   bash setup.sh dots --role workstation --desktop omarchy
+   ```
+
+   Review the setup and backup prompts, including the option to enable Sudoless Docker. The prompt to enable Kanata keyboard remapping defaults to No. For managed files only, add `--only dotfiles` to the setup command.
+
+3. After full setup, open a new terminal, check that the selected profile is `workstation` with `omarchy`, and review the managed files.
+
+   ```sh
+   cd ~/repos/github/pszponder/config
+   just dots profile
+   just dots status
+   ```
+
+   Full setup switches the checkout's GitHub remote to SSH. If setup generated a new GitHub key, add `~/.ssh/github/pszponder/personal.pub` to your GitHub account before fetching or pushing. [Git and SSH setup](docs/machine-configuration.md#git-and-ssh)
+
 ## Install from GitHub
 
 Review the [installer](../setup.sh), then run it from an interactive terminal as your regular user. It clones the repository into `~/repos/github/pszponder/config` if needed and starts dotfiles setup.
