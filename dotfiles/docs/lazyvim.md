@@ -1,4 +1,4 @@
-# Neovim cheat sheet
+# LazyVim cheat sheet
 
 These shortcuts are for this repo’s LazyVim setup. Press `Esc` to return to Normal mode, then type the keys in sequence. `Space` is the leader key. For commands that start with `:`, press `Enter` to run them.
 
@@ -52,6 +52,34 @@ Both shortcuts work in Normal and Terminal mode. Press the same shortcut while i
 | Search by filename | `Space f f` |
 | Replace across the current file with confirmation | `:%s/old/new/gc` |
 
+## Navigate code
+
+Put the cursor on a symbol before using a jump or reference shortcut. These shortcuts depend on an attached language server and the features it supports.
+
+| Action | Keys |
+| --- | --- |
+| Go to the definition | `gd` |
+| Find references | `gr` |
+| Go to an implementation | `gI` |
+| Go to the type definition | `gy` |
+| Go to the declaration | `gD` |
+| Show documentation for the symbol | `K` |
+| Show the function signature | `gK` |
+| Find a symbol in the current file or workspace | `Space s s` or `Space s S` |
+
+After a jump such as `gd`, press `Ctrl+o` to return to the previous location. Use `Ctrl+i` to go forward again.
+
+## Refactor and fix issues
+
+| Action | Keys |
+| --- | --- |
+| Rename a symbol and update its references | `Space c r` |
+| Show available code actions | `Space c a` |
+| Format the current buffer or Visual selection | `Space c f` |
+| Show diagnostics for the current line | `Space c d` |
+| Jump to the previous or next diagnostic | `[d` or `]d` |
+| List diagnostics across the project or in the current buffer | `Space s d` or `Space s D` |
+
 ## Edit, save, and quit
 
 | Action | Keys or command |
@@ -61,6 +89,10 @@ Both shortcuts work in Normal and Terminal mode. Press the same shortcut while i
 | Jump to the first or last line | `gg` or `G` |
 | Scroll the cursor line to the top, center, or bottom | `zt`, `zz`, or `zb` |
 | Copy, cut, or paste a line | `yy`, `dd`, or `p` |
+| Select text or whole lines in Visual mode | `v` or `V` |
+| Change the word under the cursor | `ciw`, then type the replacement |
+| Toggle a comment | `gcc` for the current line or `gc` on a Visual selection |
+| Repeat the last change | `.` |
 | Undo or redo | `u` or `Ctrl+r` |
 | Save the current file or all files | `:w` or `:wa` |
 | Close the current window | `:q` |
