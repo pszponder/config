@@ -67,6 +67,7 @@ prune_profile_links() {
 			"$config/hypr/bindings.lua" hypr/bindings.lua
 			"$config/hypr/hyprsunset.conf" hypr/hyprsunset.conf
 			"$config/hypr/idle-suspend.qml" hypr/idle-suspend.qml
+			"$config/hypr/input.lua" hypr/input.lua
 			"$config/hypr/looknfeel.lua" hypr/looknfeel.lua
 			"$config/omarchy/hooks/theme-set.d/50-dotfiles" omarchy/hooks/theme-set.d/50-dotfiles
 			"$config/omarchy/hooks/post-update.d/50-dotfiles" omarchy/hooks/post-update.d/50-dotfiles
