@@ -7,6 +7,10 @@ if ! command -v omarchy >/dev/null; then
 fi
 
 omarchy pkg add visual-studio-code-bin zed omazed firefox zen-browser-bin ghostty uv
+# Let Omarchy confirm Docker group access and defer its reboot until after setup.
+if command -v omarchy-setup-security-sudoless-docker >/dev/null; then
+	OMARCHY_DEFER_REBOOT=1 omarchy-setup-security-sudoless-docker
+fi
 if [[ $(omarchy default terminal) != ghostty ]]; then
 	omarchy default terminal ghostty
 fi

@@ -128,6 +128,8 @@ On Omarchy, bootstrap installs Lazydocker through pacman so the Docker shortcut 
 
 Run `lazydocker` (or `ld`) for your usual Docker connection. Run `lazydocker-podman` for rootless Podman on Linux. The launcher starts the systemd user socket on demand and sets `DOCKER_HOST` for that invocation. Some Lazydocker actions still invoke Docker or Docker Compose commands and may need additional configuration with Podman. [Podman API service](https://docs.podman.io/en/stable/markdown/podman-system-service.1.html) · [Lazydocker Podman compatibility issue](https://github.com/jesseduffield/lazydocker/issues/556)
 
+The Omarchy bootstrap runs Omarchy’s Sudoless Docker setup when the command is available. Confirm its prompt to grant your account root-equivalent access through the `docker` group. Reboot after bootstrap finishes to use **Super + Shift + D** without a password prompt. On an existing machine, run `omarchy-setup-security-sudoless-docker` to apply just this setting.
+
 ### Retire managed files
 
 Save any local copy before deleting its source. Remove the profile mapping if you retire an entire app or explicitly mapped file. Preview cleanup on each machine.
