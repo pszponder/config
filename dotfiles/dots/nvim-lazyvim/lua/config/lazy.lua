@@ -27,6 +27,25 @@ require("lazy").setup({
           virtual_text = false,
           virtual_lines = false,
         },
+        servers = vim.tbl_extend("force", {
+          oxlint = {
+            root_dir = function(bufnr, on_dir)
+              local markers = { ".oxlintrc.json", ".oxlintrc.jsonc", "oxlint.config.ts", "oxlint.config.mts" }
+              local git_root = vim.fs.root(bufnr, ".git")
+              local root = (git_root and vim.fs.root(git_root, markers)) or vim.fs.root(bufnr, markers)
+              local filetype = vim.bo[bufnr].filetype
+              if not root and (filetype == "typescript" or filetype == "typescriptreact") then
+                root = vim.fs.root(bufnr, { "tsconfig.json", "package.json" })
+              end
+              if root then
+                on_dir(root)
+              end
+            end,
+          },
+        }, vim.fn.executable("nixd") == 1 and {
+          nil_ls = { enabled = false },
+          nixd = { mason = false },
+        } or {}),
       },
     },
     -- import/override with your plugins

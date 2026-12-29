@@ -8,6 +8,9 @@ set -gx EDITOR nvim
 set -gx VISUAL nvim
 set -gx SUDO_EDITOR nvim
 set -gx PAGER less
+set -l cargo_home "$HOME/.cargo"
+test -n "$CARGO_HOME"; and set cargo_home "$CARGO_HOME"
+test -r "$cargo_home/env.fish"; and source "$cargo_home/env.fish"
 # fzf takes its colours from the current theme once `theme set` has written them.
 if test -f "$config_home/dotfiles/omarchy"
     set -gx FZF_DEFAULT_OPTS_FILE "$HOME/.local/state/omarchy/current/theme/fzf.opts"
