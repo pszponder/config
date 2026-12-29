@@ -39,6 +39,18 @@ o.bind("SUPER + bracketright", "Move window into its own column", hl.dsp.layout(
 -- Omarchy already binds Super+Enter and Super+Shift+Enter to the default terminal and browser.
 local keyboard = require("default.hypr.keyboard")
 
+if o.dictation_installed and o.dictation_installed() then
+  hl.unbind("ALT + Alt_R")
+  if keyboard.altgr() then
+    hl.unbind("ISO_Level3_Shift")
+  end
+  hl.unbind("ALT + SPACE")
+
+  o.bind_hold("SUPER + R", "Start dictation (push-to-talk)", "omarchy-dictation start",
+    "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+  o.bind("SUPER + SHIFT + R", "Toggle dictation", "omarchy-dictation toggle")
+end
+
 o.bind("SUPER + B", "Browser", { omarchy = "browser" })
 o.bind("SUPER + E", "Default file manager", 'xdg-open "$HOME"')
 o.bind("SUPER + N", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })
