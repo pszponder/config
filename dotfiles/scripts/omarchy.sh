@@ -6,7 +6,10 @@ if ! command -v omarchy >/dev/null; then
 	exit 1
 fi
 
-omarchy pkg add visual-studio-code-bin zed omazed firefox zen-browser-bin uv
+omarchy pkg add visual-studio-code-bin zed omazed firefox zen-browser-bin ghostty uv
+if [[ $(omarchy default terminal) != ghostty ]]; then
+	omarchy default terminal ghostty
+fi
 omazed setup
 
 # Earlier dotfiles created this entire set. Migrate only the full set of

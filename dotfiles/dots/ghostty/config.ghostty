@@ -56,7 +56,11 @@ mouse-scroll-multiplier = 0.95
 # Fix general slowness on Hyprland (https://github.com/ghostty-org/ghostty/discussions/3224)
 async-backend = epoll
 
-# Quick terminal, toggled globally with Super+Comma.
+# Quick terminal. Omarchy reserves Super+Comma for notifications.
 quick-terminal-position = top
 quick-terminal-size = 40%
+{% if profile == "omarchy" -%}
+keybind = global:super+shift+period=toggle_quick_terminal
+{% else -%}
 keybind = global:super+comma=toggle_quick_terminal
+{% endif -%}
