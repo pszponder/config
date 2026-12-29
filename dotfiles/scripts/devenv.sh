@@ -20,9 +20,9 @@ ensure_nix() {
 # Install devenv in the user's Nix profile if devenv is unavailable on PATH.
 ensure_devenv() {
 	if ! command -v devenv >/dev/null; then
-		# Pin the package source so registry updates cannot change the build.
+		# Follow stable Nixpkgs because devenv's libgit2 build fails on unstable.
 		nix --extra-experimental-features 'nix-command flakes' profile add \
-			github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#devenv
+			nixpkgs/nixos-26.11#devenv
 	fi
 }
 
