@@ -5,3 +5,8 @@ hl.config({
     border_size = 2,
   },
 })
+
+hl.window_rule({
+  match = { float = false, focus = false },
+  border_size = 0,
+})
