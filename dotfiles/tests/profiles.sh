@@ -218,6 +218,10 @@ JSON
 	mv "$tmp/standalone-renderer" dots/theme
 	standalone=1
 	rm "$tmp/stub-bin"/omarchy-theme-{set,refresh}
+	# Omarchy may regenerate its config with the theme already included.
+	echo 'config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"' >>"$config/ghostty/config"
+	run_profile bash ../setup.sh dots --only dotfiles </dev/null
+	if grep -q 'ghostty.conf' "$config/ghostty/config.ghostty"; then exit 1; fi
 	# Seed a writable config on machines where previous bootstrap removed it.
 	rm "$config/ghostty/config"
 	run_profile bash ../setup.sh dots --only dotfiles </dev/null

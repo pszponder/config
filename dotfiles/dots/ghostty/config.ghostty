@@ -9,7 +9,10 @@ command = shell:if command -v fish >/dev/null 2>&1; then exec fish; else exec ba
 {% endif -%}
 {% endif -%}
 {% if profile == "omarchy" -%}
+{# Ghostty reads both files and treats repeated includes as cycles. #}
+{% if exec(command='grep -Eq "^[[:space:]]*config-file[[:space:]]*=.*/omarchy/current/theme/ghostty[.]conf" "${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/config" 2>/dev/null && echo yes || echo no') | trim == "no" -%}
 config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"
+{% endif -%}
 {% else -%}
 config-file = ?"~/.local/state/theme/current/theme/ghostty.conf"
 
