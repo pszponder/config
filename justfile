@@ -81,6 +81,7 @@ test-theme:
 test-scripts:
     bash dotfiles/tests/scripts.sh
     bash dotfiles/tests/browser-policies.sh
+    bash dotfiles/tests/helium.sh
 
 # Repeat the profile suite inside a disposable offline Ubuntu container
 [group("Testing")]

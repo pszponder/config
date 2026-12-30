@@ -1,0 +1,10 @@
+{
+  "helium": {
+    "browser": {
+      "zen_mode": true,
+      "mru_tab_cycling": true
+    }
+  },
+  "toolbar": { "pinned_actions": ["kActionDevTools", "kActionTabSearch"] },
+  "session": { "restore_on_startup": 1 }
+}

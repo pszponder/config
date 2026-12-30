@@ -42,6 +42,7 @@ if ! command -v pywalfox >/dev/null; then uv tool install pywalfox; fi
 pywalfox install --executable "$(command -v pywalfox)"
 scripts=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
 bash "$scripts/browser-policies.sh"
+bash "$scripts/helium.sh"
 omarchy-theme-refresh
 
 clock_format='ddd d MMM h:mm AP'

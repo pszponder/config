@@ -63,3 +63,8 @@ update:
 [group("Managed files")]
 backups:
     @bash scripts/backups.sh
+
+# Install Helium and apply its browser configuration
+[group("Tools and desktop")]
+helium:
+    bash scripts/helium.sh
