@@ -10,6 +10,8 @@ These shortcuts are for this repo’s LazyVim setup. Press `Esc` to return to No
 | Open a file by path | `:e path/to/file` |
 | Open multiple files | Run `nvim file1 file2 file3` from the shell, or `:args file1 file2 file3` inside Neovim |
 | Toggle the project file explorer | `Space e` |
+| Toggle hidden files such as `.gitignore` | `Shift+h` while the explorer is focused |
+| Toggle files ignored by Git | `Shift+i` while the explorer is focused |
 | Open a file from the explorer | Highlight it, then press `Enter` |
 | Pick an open buffer | `Space f b` |
 | Switch to the previous or next buffer | `Shift+h` or `Shift+l` |
