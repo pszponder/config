@@ -37,7 +37,11 @@ bash "$script" </dev/null
 [[ ! -e $prefs && -e $XDG_CONFIG_HOME/default-set ]]
 unlink "$profile/SingletonLock"
 bash "$script" </dev/null
-jq -e ' .session.restore_on_startup == 1 and (.helium.browser | .zen_mode and .mru_tab_cycling)' "$prefs" >/dev/null
+jq -e ' .session.restore_on_startup == 1 and (.helium.browser | .layout == 2 and .zen_mode and .mru_tab_cycling)' "$prefs" >/dev/null
+jq 'del(.helium.browser.layout)' "$prefs" >"$tmp/without-layout"
+mv "$tmp/without-layout" "$prefs"
+bash "$script" </dev/null
+jq -e '.helium.browser.layout == 2' "$prefs" >/dev/null
 shared=nixconfig/modules/browsers
 jq -e --slurpfile ids "$shared/chromium-extensions.json" '
 	.toolbar.pinned_actions == ["kActionDevTools", "kActionTabSearch"] and
@@ -50,13 +54,13 @@ jq -e --slurpfile engines "$shared/search-engines.json" --slurpfile ids "$shared
 		.update_url == "https://services.helium.imput.net/ext/") and
 	(has("BrowserThemeColor") | not)
 ' "$policy" >/dev/null
-echo '{"toolbar":{"pinned_actions":["other","kActionDevTools"]},"extensions":{"pinned_extensions":["other"]},"helium":{"browser":{"layout":2,"zen_mode":false}},"user":true}' >"$prefs"
+echo '{"toolbar":{"pinned_actions":["other","kActionDevTools"]},"extensions":{"pinned_extensions":["other"]},"helium":{"browser":{"layout":1,"zen_mode":false}},"user":true}' >"$prefs"
 bash "$script" </dev/null
 jq -e --slurpfile ids "$shared/chromium-extensions.json" '
 	.extensions.pinned_extensions == ["other", $ids[0]["Dark Reader"], $ids[0].Bitwarden] and
 	.toolbar.pinned_actions == ["other", "kActionDevTools", "kActionTabSearch"] and
 	.user and .session.restore_on_startup == 1 and
-	(.helium.browser | .layout == 2 and .zen_mode and .mru_tab_cycling)' "$prefs" >/dev/null
+	(.helium.browser | .layout == 1 and .zen_mode and .mru_tab_cycling)' "$prefs" >/dev/null
 [[ ! -e $policy~ ]]
 cp "$prefs" "$tmp/expected"
 bash "$script" </dev/null

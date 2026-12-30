@@ -52,13 +52,22 @@ umask 077
 mkdir -p "$profile/Default"
 if [[ ! -e $prefs ]]; then
 	install -m 0600 "$settings" "$prefs"
-elif ! jq -e --slurpfile settings "$settings" 'contains($settings[0])' "$prefs" >/dev/null; then
+else
+	# Seed Vertical only when there is no saved layout.
+	effective_settings=$(jq -ce --slurpfile settings "$settings" '
+		(.helium.browser // {} | has("layout")) as $has_layout
+		| $settings[0]
+		| if $has_layout then del(.helium.browser.layout) else . end
+	' "$prefs")
+	if jq -e --argjson settings "$effective_settings" 'contains($settings)' "$prefs" >/dev/null; then
+		exit 0
+	fi
 	staged=$(mktemp "$prefs.XXXXXX")
 	trap 'rm -f -- "$tmp" "$staged"' EXIT
-	jq -ces --slurpfile settings "$settings" '
+	jq -ces --argjson settings "$effective_settings" '
 		def keep_pins($existing): ($existing // []) as $pins | $pins + (. - $pins);
 		if length == 1 and (.[0] | type == "object")
-		then .[0] as $old | $old * $settings[0]
+		then .[0] as $old | $old * $settings
 			| .extensions.pinned_extensions |= keep_pins($old.extensions.pinned_extensions)
 			| .toolbar.pinned_actions |= keep_pins($old.toolbar.pinned_actions)
 		else error("Invalid Helium preferences") end

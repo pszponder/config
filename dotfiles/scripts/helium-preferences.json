@@ -1,6 +1,7 @@
 {
   "helium": {
     "browser": {
+      "layout": 2,
       "zen_mode": true,
       "mru_tab_cycling": true
     }
