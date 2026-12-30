@@ -6,7 +6,7 @@ if ! command -v omarchy >/dev/null; then
 	exit 1
 fi
 
-omarchy pkg add visual-studio-code-bin zed omazed firefox zen-browser-bin ghostty uv
+omarchy pkg add visual-studio-code-bin zed omazed firefox zen-browser-bin ghostty
 # Let Omarchy confirm Docker group access and defer its reboot until after setup.
 if command -v omarchy-setup-security-sudoless-docker >/dev/null; then
 	OMARCHY_DEFER_REBOOT=1 omarchy-setup-security-sudoless-docker
@@ -46,7 +46,10 @@ migrate_editor_toggles
 
 # Firefox and Zen share Mozilla’s user native-messaging directory.
 export PATH="$HOME/.local/bin:$PATH"
-if ! command -v pywalfox >/dev/null; then uv tool install pywalfox; fi
+mise install uv
+if ! command -v pywalfox >/dev/null; then
+	mise exec uv -- uv tool install pywalfox
+fi
 pywalfox install --executable "$(command -v pywalfox)"
 scripts=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
 install -Dm644 "$scripts/../dots/omarchy/icons/papercraft/gmail.svg.tpl" \
