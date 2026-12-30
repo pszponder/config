@@ -33,7 +33,9 @@ o.bind("SUPER + SHIFT + J", "Swap window down", hl.dsp.window.swap({ direction =
 o.bind("SUPER + SHIFT + K", "Swap window up", hl.dsp.window.swap({ direction = "u" }))
 o.bind("SUPER + SHIFT + L", "Swap window right", hl.dsp.window.swap({ direction = "r" }))
 
-o.bind("SUPER + bracketleft", "Move window into previous column", hl.dsp.layout("consume"))
+o.rebind("SUPER + T", "Stack with right column or unstack", hl.dsp.layout("consume_or_expel next"))
+o.bind("SUPER + ALT + T", "Toggle window floating/tiling", hl.dsp.window.float({ action = "toggle" }))
+o.bind("SUPER + bracketleft", "Pull window from right column", hl.dsp.layout("consume"))
 o.bind("SUPER + bracketright", "Move window into its own column", hl.dsp.layout("promote"))
 
 -- Omarchy already binds Super+Enter and Super+Shift+Enter to the default terminal and browser.
