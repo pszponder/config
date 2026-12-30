@@ -5,7 +5,14 @@ Set up shell tools and optional desktop settings on Linux. Run as your regular u
 ## Omarchy quickstart
 
 1. Install Omarchy using the guide for your hardware. Back up any data you want to keep before using the full-disk option, which erases the selected drive. [Omarchy installation guide](https://omarchy.org/manual/getting-started/)
-2. Log in to the installed desktop and open a terminal as your regular user. Clone the repository and run the Omarchy workstation bootstrap.
+2. Log in to the installed desktop and open a terminal as your regular user. Run `omarchy update` and let it finish before setting up dotfiles. A fresh install may ship a version of mise that lacks `--prune-dotfiles`, which setup requires when selecting a profile. Check for the flag before continuing.
+
+   ```sh
+   omarchy update
+   mise bootstrap --help | grep -F -- --prune-dotfiles
+   ```
+
+3. Once the check prints the flag, clone the repository and run the Omarchy workstation bootstrap.
 
    ```sh
    git clone https://github.com/pszponder/config.git ~/repos/github/pszponder/config
@@ -15,7 +22,7 @@ Set up shell tools and optional desktop settings on Linux. Run as your regular u
 
    Review the setup and backup prompts, including the option to enable Sudoless Docker. The prompt to enable Kanata keyboard remapping defaults to No. For managed files only, add `--only dotfiles` to the setup command.
 
-3. After full setup, open a new terminal, check that the selected profile is `workstation` with `omarchy`, and review the managed files.
+4. After full setup, open a new terminal, check that the selected profile is `workstation` with `omarchy`, and review the managed files.
 
    ```sh
    cd ~/repos/github/pszponder/config
@@ -33,7 +40,7 @@ Review the [installer](../setup.sh), then run it from an interactive terminal as
 curl -fsSL https://raw.githubusercontent.com/pszponder/config/main/setup.sh | bash -s -- dots
 ```
 
-With no flags, setup uses your saved profile or system defaults. With neither, it applies the CLI-only profile. On a fresh Omarchy desktop, select the Omarchy profile explicitly:
+With no flags, setup uses your saved profile or system defaults. With neither, it applies the CLI-only profile. On a fresh Omarchy desktop, run `omarchy update` and check mise as described in the [quickstart](#omarchy-quickstart) before selecting the Omarchy profile explicitly.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/pszponder/config/main/setup.sh |

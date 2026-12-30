@@ -34,6 +34,8 @@ Omarchy workstation setup configures SSH and hooks for this checkout. To run tho
 
 ## Set up dotfiles
 
+On a fresh Omarchy installation, run `omarchy update` before previewing or applying dotfiles. The Omarchy profile requires a version of mise that supports `mise bootstrap --prune-dotfiles`. See the [Omarchy quickstart](dotfiles/README.md#omarchy-quickstart).
+
 Use `bash setup.sh dots` as your regular user to set up dotfiles on an installed system, including Omarchy. From the checkout root, preview a [dotfile profile](dotfiles/README.md#choose-a-profile) with mise installed. Review [mise.toml](dotfiles/mise.toml) before granting trust.
 
 ```sh
