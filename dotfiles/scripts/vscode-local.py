@@ -47,6 +47,18 @@ def merge(text, defaults, ignore=()):
             if old != value:
                 changes.append((start, end, json.dumps(value)))
     key = "settingsSync.ignoredSettings"
+    # Omarchy mistakes the sync exclusion for an existing theme property.
+    if "workbench.colorTheme" in ignore and "workbench.colorTheme" not in fields:
+        state = Path.home() / ".local/state/omarchy"
+        theme = state / "current/theme"
+        descriptor = theme / "vscode.json"
+        if not (state / "toggles/skip-vscode-theme-changes").exists():
+            if descriptor.is_file():
+                name = json.loads(descriptor.read_text()).get("name")
+                if isinstance(name, str) and name:
+                    additions["workbench.colorTheme"] = name
+            elif (theme / "vscode-theme.json").is_file():
+                additions["workbench.colorTheme"] = "Omarchy"
     if ignore and key not in fields:
         additions[key] = ignore
     elif ignore:

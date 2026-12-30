@@ -155,6 +155,8 @@ test_omarchy() {
 	[[ ! -e $config/dotfiles/omarchy ]]
 	grep -qx stock "$config/btop/btop.conf"
 	# Migrate an existing VS Code installation without losing JSONC or synced data.
+	mkdir -p "$home/.local/state/omarchy/current/theme"
+	echo '{"name":"Catppuccin Mocha"}' >"$home/.local/state/omarchy/current/theme/vscode.json"
 	mkdir -p "$config/Code/User" "$home/.vscode"
 	ln -s "$PWD/dots/Code/User/keybindings.json" "$config/Code/User/keybindings.json"
 	cat >"$config/Code/User/settings.json" <<'JSON'
@@ -174,6 +176,7 @@ JSON
 	grep -Fq '// "update.mode": "comment"' "$config/Code/User/settings.json"
 	grep -Fq '"update.mode": "nested"' "$config/Code/User/settings.json"
 	grep -Fq '"workbench.colorTheme", /* custom */ "editor.fontSize"' "$config/Code/User/settings.json"
+	grep -Fq '"workbench.colorTheme": "Catppuccin Mocha"' "$config/Code/User/settings.json"
 	[[ ! -L $config/Code/User/keybindings.json ]]
 	cmp "$config/Code/User/keybindings.json" dots/Code/User/keybindings.json
 	echo '[{"key":"ctrl+k","command":"sync.test"}]' >"$config/Code/User/keybindings.json"

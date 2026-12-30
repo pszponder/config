@@ -164,6 +164,6 @@ For more options, see the [mise CLI reference](https://mise.jdx.dev/cli/).
 
 Settings Sync owns personal settings, keybindings and extensions. The files under `dots/Code/User/` are reference copies. Bootstrap converts the old checkout keybindings link to a regular file once. It leaves existing local shortcuts alone.
 
-On Omarchy the [pre-dotfiles hook](../scripts/vscode-local.sh) uses Python 3 to update only the package update mode, the GNOME Keyring backend and the Settings Sync exclusions for `update.mode` and `workbench.colorTheme`. It preserves comments, custom exclusions and VS Code’s generated crash reporter ID. Explicit negative exclusions are respected. Omarchy selects the active theme.
+On Omarchy the [pre-dotfiles hook](../scripts/vscode-local.sh) uses Python 3 to update only the package update mode, the GNOME Keyring backend and the Settings Sync exclusions for `update.mode` and `workbench.colorTheme`. It preserves comments, custom exclusions and VS Code’s generated crash reporter ID. Explicit negative exclusions are respected. The hook seeds a missing color theme from Omarchy unless editor theming is disabled. Omarchy handles later theme changes.
 
 Run `bash dotfiles/scripts/vscode-local.sh` to reapply these local settings without refreshing the desktop. Restart VS Code after changing runtime arguments.

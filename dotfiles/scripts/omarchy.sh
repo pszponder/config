@@ -16,6 +16,14 @@ if [[ $(omarchy default terminal) != ghostty ]]; then
 fi
 omazed setup
 
+webapp_icons='https://raw.githubusercontent.com/homarr-labs/dashboard-icons/d4b500dc40a8e1043b1581cabb7208892cf35472/png'
+if [[ ! -f "$HOME/.local/share/applications/Gmail.desktop" ]]; then
+	omarchy webapp install Gmail https://mail.google.com "$webapp_icons/gmail.png"
+fi
+if [[ ! -f "$HOME/.local/share/applications/YouTube Music.desktop" ]]; then
+	omarchy webapp install "YouTube Music" https://music.youtube.com "$webapp_icons/youtube-music.png"
+fi
+
 # Earlier dotfiles created this entire set. Migrate only the full set of
 # empty flags, once, so later user opt-outs survive future theme switches.
 migrate_editor_toggles() {
@@ -41,6 +49,9 @@ export PATH="$HOME/.local/bin:$PATH"
 if ! command -v pywalfox >/dev/null; then uv tool install pywalfox; fi
 pywalfox install --executable "$(command -v pywalfox)"
 scripts=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+install -Dm644 "$scripts/../dots/omarchy/icons/papercraft/gmail.svg.tpl" \
+	"$HOME/.config/omarchy/icons/papercraft/gmail.svg.tpl"
+omarchy-theme-set-icons
 bash "$scripts/browser-policies.sh"
 bash "$scripts/helium.sh"
 omarchy-theme-refresh
@@ -74,7 +85,7 @@ omarchy bar move omarchy.active-window --after omarchy.workspaces
 omarchy bar put omarchy.media --section right --index 0
 omarchy bar move omarchy.media --section right --index 0
 
-dock_pins=(folio omarchy-browser omarchy-terminal obsidian omawrite)
+dock_pins=(Gmail folio omarchy-browser omarchy-terminal com.microsoft.VSCode obsidian omawrite Discord)
 if [[ $(omarchy dock pinned) != "$(printf '%s\n' "${dock_pins[@]}")" ]]; then
 	omarchy dock pinned "${dock_pins[@]}"
 fi
