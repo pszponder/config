@@ -90,6 +90,10 @@ if [[ $(omarchy theme current) != Catppuccin ]]; then
 	OMARCHY_THEME_SKIP_BACKGROUND=1 omarchy theme set catppuccin
 fi
 
+if [[ $(omarchy hyprland corners) != rounded ]]; then
+	omarchy hyprland corners rounded
+fi
+
 if [[ ! -f $wallpaper ]]; then
 	printf 'Catppuccin wallpaper is missing: %s\n' "$wallpaper" >&2
 	exit 1
