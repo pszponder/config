@@ -2,7 +2,21 @@
 
 These shortcuts are for this repo’s LazyVim setup. Press `Esc` to return to Normal mode, then type the keys in sequence. `Space` is the leader key. For commands that start with `:`, press `Enter` to run them.
 
-## Open files and switch buffers
+## Navigation
+
+The file tabs across the top in LazyVim represent buffers. Each split (pane) is a window that displays a buffer, and a Neovim tab page can contain one or more windows.
+
+| Action | Keys |
+| --- | --- |
+| Switch to the previous buffer | `Shift+h` |
+| Switch to the next buffer | `Shift+l` |
+| Switch back to the last buffer | `Ctrl+^` |
+| Focus the pane to the left | `Ctrl+h` |
+| Focus the pane below | `Ctrl+j` |
+| Focus the pane above | `Ctrl+k` |
+| Focus the pane to the right | `Ctrl+l` |
+
+## Open files and manage buffers
 
 | Action | Keys or command |
 | --- | --- |
@@ -14,18 +28,13 @@ These shortcuts are for this repo’s LazyVim setup. Press `Esc` to return to No
 | Toggle files ignored by Git | `Shift+i` while the explorer is focused |
 | Open a file from the explorer | Highlight it, then press `Enter` |
 | Pick an open buffer | `Space f b` |
-| Switch to the previous or next buffer | `Shift+h` or `Shift+l` |
-| Switch back to the last buffer | `Ctrl+^` |
 | Close the current buffer | `Space b d` |
-
-The file labels along the top are usually buffers. A Neovim tab page can hold one window or several splits.
 
 ## Splits and tab pages
 
 | Action                                  | Keys or command                             |
 | --------------------------------------- | ------------------------------------------- |
 | Split the window below or to the right  | `Space -` or `Space \|`                     |
-| Focus a split                           | `Ctrl+h`, `Ctrl+j`, `Ctrl+k`, or `Ctrl+l`   |
 | Close the current split                 | `Space w d`, `Ctrl+w` then `c`, or `:close` |
 | Open a file in a new tab page           | `:tabedit path/to/file`                     |
 | Switch to the next or previous tab page | `gt` or `gT`                                |
