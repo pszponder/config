@@ -27,6 +27,10 @@ fish = "latest"
 "pacman:luarocks" = "latest"
 "pacman:podman" = "latest"
 
+# Optional DiffBandit renderer for Lazygit.
+# [dotfiles]
+# "~/.config/lazygit/config.yml/diffbandit" = { merge = true, format = "yaml", source = "lazygit.yml" }
+
 [tools]
 atuin = "latest"
 bat = "latest"
@@ -35,6 +39,8 @@ bun = "latest"
 claude = "latest"
 codex = "latest"
 delta = "latest"
+# The v0.3.0 release only supports theme overrides in the pager.
+"cargo:https://github.com/CoreyKaylor/diffbandit" = { version = "rev:f2539eeb49083a1b60d0df84feb745fa71532036", crate = "diffbandit", locked = false }
 direnv = "latest"
 eza = "latest"
 fd = "latest"
@@ -43,6 +49,7 @@ gh = "latest"
 glow = "latest"
 go = "latest"
 herdr = "latest"
+hunk = "latest"
 jj = "latest"
 jq = "latest"
 just = "latest"

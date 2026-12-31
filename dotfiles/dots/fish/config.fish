@@ -62,6 +62,9 @@ for alias_file in $alias_files
     end <"$alias_file"
 end
 
+if type -q diffbandit
+    abbr --add -- gd diffbandit
+end
 if type -q opencode2
     abbr --add -- oc opencode2
 end

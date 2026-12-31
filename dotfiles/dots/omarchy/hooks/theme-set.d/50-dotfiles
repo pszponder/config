@@ -15,6 +15,13 @@ link_theme() {
 link_theme atuin.toml "$config/atuin/themes/dotfiles.toml"
 link_theme btop.theme "$config/btop/themes/current.theme"
 link_theme delta.gitconfig "$HOME/.local/state/dotfiles/delta.gitconfig"
+if [[ ! -e $config/diffbandit/config.toml && ! -L $config/diffbandit/config.toml ]]; then
+	link_theme diffbandit.toml "$config/diffbandit/config.toml"
+fi
+# Lazygit can request either mode. Both should follow the active palette.
+for mode in dark light; do
+	link_theme diffbandit.json "${XDG_CACHE_HOME:-$HOME/.cache}/omarchy/diffbandit/pager-theme-$mode.json"
+done
 if [[ -d ${CODEX_HOME:-$HOME/.codex} ]]; then
 	link_theme bat.tmTheme "${CODEX_HOME:-$HOME/.codex}/themes/dotfiles.tmTheme"
 fi

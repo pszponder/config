@@ -7,7 +7,12 @@
 [settings]
 disable_tools = ["lazydocker"]
 
+[env]
+# Keep the Lazygit pager palette separate from Neovim's cache.
+DIFFBANDIT_NVIM_APPNAME = "omarchy"
+
 [dotfiles]
+"~/.config/hunk/config.toml/theme" = { merge = true, source = "hunk.toml" }
 # Omarchy's font and text-size commands edit foot.ini in place.
 "foot/foot.ini" = { mode = "copy", variants = [
   { default = true, target = "{{ xdg_config_home }}/foot/foot.ini" },
