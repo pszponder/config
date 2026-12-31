@@ -17,7 +17,7 @@ local fallback = {
   { "LazyVim/LazyVim", opts = { colorscheme = "catppuccin-mocha" } },
 }
 
-local function theme_specs()
+local function load_theme_specs()
   if vim.uv.fs_stat(theme_file) then
     local ok, specs = pcall(dofile, theme_file)
     if ok and type(specs) == "table" then
@@ -25,6 +25,36 @@ local function theme_specs()
     end
   end
   return fallback
+end
+
+local function theme_specs()
+  local specs = load_theme_specs()
+  for _, spec in ipairs(specs) do
+    if spec[1] == "catppuccin/nvim" and type(spec.opts) == "table" then
+      -- Match the Catppuccin ANSI colors in embedded terminals.
+      spec.opts.term_colors = true
+    end
+  end
+  return specs
+end
+
+if backend == "omarchy" then
+  vim.api.nvim_create_autocmd("TermOpen", {
+    group = vim.api.nvim_create_augroup("OmarchyTerminalPalette", { clear = true }),
+    callback = function(event)
+      local palette = io.open(state .. "/theme/ghostty.conf", "r")
+      if not palette then
+        return
+      end
+      for line in palette:lines() do
+        local index, color = line:match("^%s*palette%s*=%s*(%d+)%s*=%s*(#%x%x%x%x%x%x)%s*$")
+        if index and tonumber(index) < 16 then
+          vim.b[event.buf]["terminal_color_" .. index] = color
+        end
+      end
+      palette:close()
+    end,
+  })
 end
 
 -- Configure each plugin the theme names, then load its colour scheme.
