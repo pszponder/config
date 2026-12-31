@@ -1,3 +1,4 @@
 [tui]
 # The theme command links each theme's palette to $CODEX_HOME/themes/dotfiles.tmTheme.
 theme = "dotfiles"
+mouse_scroll_speed = 5.0
