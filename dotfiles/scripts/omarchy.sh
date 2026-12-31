@@ -20,6 +20,9 @@ webapp_icons='https://raw.githubusercontent.com/homarr-labs/dashboard-icons/d4b5
 if [[ ! -f "$HOME/.local/share/applications/Gmail.desktop" ]]; then
 	omarchy webapp install Gmail https://mail.google.com "$webapp_icons/gmail.png"
 fi
+if [[ ! -f "$HOME/.local/share/applications/Gemini.desktop" ]]; then
+	omarchy webapp install Gemini https://gemini.google.com/ ""
+fi
 if [[ ! -f "$HOME/.local/share/applications/YouTube Music.desktop" ]]; then
 	omarchy webapp install "YouTube Music" https://music.youtube.com "$webapp_icons/youtube-music.png"
 fi
