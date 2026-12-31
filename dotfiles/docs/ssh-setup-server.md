@@ -1,5 +1,7 @@
 # SSH server setup
 
+For fresh Ubuntu, Debian, Fedora and Arch servers, see [automated SSH and firewall setup](../../docs/server-hardening.md).
+
 Configure the machine receiving connections. Keep private keys on the [client](ssh-setup.md). For Git hosting, follow the [Git guide](git-ssh-setup.md).
 
 Replace the example user `deploy` and port `2222` with your actual settings. The default SSH port is `22`.

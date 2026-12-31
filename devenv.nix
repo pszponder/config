@@ -25,6 +25,7 @@ in
     oxfmt
     perl
     python3
+    qemu_kvm
     shellcheck
     shfmt
     statix

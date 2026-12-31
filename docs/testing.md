@@ -82,3 +82,20 @@ Symlinked files can take effect as soon as you edit them. Keep an existing termi
 For a bad link or template, restore the affected source from the known-good revision after saving newer edits. Review the dotfile diff, then reapply only the affected targets or restore the original files from bootstrap's printed backup directories. Open a fresh shell to verify recovery.
 
 For a failed temporary NixOS activation, reboot into the previous boot default. If a switch changed the default, select a known-good generation in the boot menu and follow the [maintenance guide](../nixconfig/docs/maintenance.md). System generations do not restore user dotfiles.
+
+## Server hardening
+
+The development shell includes QEMU. On an x86 Linux host with access to `/dev/kvm`, verify acceleration with a paused, diskless VM. Expect `kvm support: enabled`.
+
+```bash
+devenv shell
+printf "info kvm\nquit\n" | qemu-system-x86_64 -accel kvm -S -nodefaults -display none -monitor stdio -nic none
+```
+
+Run `bash scripts/test-harden.sh` for offline checks. For each fresh Ubuntu, Debian, Fedora and Arch systemd VM with console recovery, take a snapshot, then run the interactive integration test from the workstation.
+
+```bash
+bash scripts/test-harden-vm.sh admin@disposable-vm ~/.ssh/servers/test 22
+```
+
+Verify the reported firewall policy. Repeat after reboot. From a second machine, check that a temporary HTTP listener reachable before setup is blocked over IPv4 and IPv6. Restore the VM snapshot between scenarios. Repeat with a custom SSH port, generated key, restricted client subnet and optional server dotfiles. Verify a client outside the subnet cannot connect. For rollback, apply from an SSH session inside the VM and withhold confirmation. After five minutes compare SSH access and firewall rules with the original state. See [recovery instructions](server-hardening.md).

@@ -32,6 +32,10 @@ Omarchy workstation setup configures SSH and hooks for this checkout. To run tho
 - If you have a GitHub SSH key configured, run `just remote-ssh` to switch this checkout’s `origin` from HTTPS to SSH.
 - Run `devenv shell` to install the Git hooks. If devenv is unavailable, run `just setup-git-hooks`. See [Git hooks](docs/git-hooks.md) for details.
 
+## Secure a Linux server
+
+Before applying the server profile, optionally run `bash setup.sh harden piotr@server --dry-run` from your workstation. Read the [provisioning and recovery guide](docs/server-hardening.md) before applying changes.
+
 ## Set up dotfiles
 
 On a fresh Omarchy installation, run `omarchy update` before previewing or applying dotfiles. The Omarchy profile requires a version of mise that supports `mise bootstrap --prune-dotfiles`. See the [Omarchy quickstart](dotfiles/README.md#omarchy-quickstart).
@@ -63,8 +67,7 @@ bash setup.sh lab --dry-run
 bash setup.sh lab
 ```
 
-Setup updates the APT package index, installs Git, clones `haccer/hacking-lab` into `hacking-lab` under the checkout, and runs its `setup.sh`.
-Once that succeeds, setup applies the workstation dotfiles with `--desktop none --only dotfiles`.
+Setup updates the APT package index, installs Git, clones `haccer/hacking-lab` into `hacking-lab` under the checkout, and runs its `setup.sh`. Once that succeeds, setup applies the workstation dotfiles with `--desktop none --only dotfiles`.
 
 ## Inspect and maintain a machine
 

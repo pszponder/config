@@ -5,6 +5,7 @@ set -euo pipefail
 usage() {
 	cat <<'EOF'
 Usage:
+  bash setup.sh harden [user@host] [options]  Secure SSH and firewall (see --help)
   sudo bash setup.sh install [options]   Install NixOS from the minimal USB
   bash setup.sh dots [options]           Set up user dotfiles on an installed system
   bash setup.sh lab [--dry-run]          Set up hacking-lab and workstation dotfiles on Ubuntu
@@ -64,6 +65,15 @@ main() {
 		cd -- "$(dirname -- "$script")"
 	fi
 	case "${1:-}" in
+	harden)
+		[[ -n $script ]] || {
+			echo "Run harden from a reviewed checkout." >&2
+			exit 1
+		}
+		shift
+		if [[ -n ${1:-} && $1 != -* ]]; then exec bash scripts/provision.sh "$@"; fi
+		exec bash scripts/harden.sh "$@"
+		;;
 	install)
 		shift
 		if [[ -z $script ]]; then
