@@ -51,6 +51,21 @@ The file tabs across the top in LazyVim represent buffers. Each split (pane) is 
 
 Both shortcuts work in Normal and Terminal mode. Press the same shortcut while its terminal is focused to hide it and keep the shell running. Each terminal has its own shell session.
 
+## AI coding with Sidekick
+
+Press `Space a s` and select Codex to open it inside Neovim. The picker lists supported CLI tools available on Neovim's `PATH`. Each CLI uses its own sign-in.
+
+| Action | Keys |
+| --- | --- |
+| Select an installed AI CLI | `Space a s` |
+| Open or reopen the AI terminal from the editor | `Space a a` |
+| Hide the AI terminal while it has focus | `Ctrl+.` |
+| Send the current file as context | `Space a f` |
+| Send the highlighted code as context | `Space a v` in Visual mode |
+| Pick a prompt template | `Space a p` |
+
+If `Ctrl+.` doesn’t register, press `Ctrl+q` to enter Normal mode, then `q` to hide the window. Hiding the terminal keeps the CLI running while Neovim is open. Copilot Next Edit Suggestions are disabled in this setup.
+
 ## Search
 
 | Action | Keys or command |
