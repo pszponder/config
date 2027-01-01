@@ -16,6 +16,23 @@ The file tabs across the top in LazyVim represent buffers. Each split (pane) is 
 | Focus the pane above | `Ctrl+k` |
 | Focus the pane to the right | `Ctrl+l` |
 
+## Quickly navigate multiple buffers
+
+| When you want to… | Keys |
+| --- | --- |
+| Move to a nearby buffer in the top bar | `Shift+h` or `Shift+l` |
+| Toggle between two buffers | `Ctrl+^` |
+| Find a buffer you already have open | `Space ,`, then type part of its name |
+| Find a project file by name | `Space Space` |
+| Jump to a function or other symbol in the current buffer | `Space s s` |
+| Close a buffer you’re done with | `Space b d` |
+
+In Normal mode, `Ctrl+o` goes back to an older cursor location in the current window’s jump list. `Ctrl+i` goes forward to a newer location after you’ve gone back. An entry can point to another line in the same buffer or to a different file. Each split has its own jump list, and `:jumps` shows the list for the focused split.
+
+For example, press `gd` on a function call to open its definition. Press `Ctrl+o` to return to the call site, then `Ctrl+i` to revisit the definition. Repeat either shortcut to step through more entries.
+
+[LazyVim buffer navigation tips](https://www.lazyvim.org/configuration/tips#navigating-around-multiple-buffers) · [Neovim jump-list reference](https://neovim.io/doc/user/motion/#jumplist)
+
 ## Open files and manage buffers
 
 | Action | Keys or command |
@@ -93,7 +110,7 @@ Put the cursor on a symbol before using a jump or reference shortcut. These shor
 | Show the function signature                    | `gK`                       |
 | Find a symbol in the current file or workspace | `Space s s` or `Space s S` |
 
-After a jump such as `gd`, press `Ctrl+o` to return to the previous location. Use `Ctrl+i` to go forward again.
+See [quick buffer navigation](#quickly-navigate-multiple-buffers) for how to return from a definition and revisit it.
 
 ## Review Git changes
 
