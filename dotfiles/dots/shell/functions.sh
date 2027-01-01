@@ -3,7 +3,11 @@
 # shellcheck disable=SC1091
 
 . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases"
-if command -v diffbandit >/dev/null; then alias gd='diffbandit'; fi
+if command -v hunk >/dev/null; then
+	alias gd='hunk diff'
+elif command -v diffbandit >/dev/null; then
+	alias gd='diffbandit'
+fi
 if command -v opencode2 >/dev/null; then alias oc='opencode2'; fi
 if command -v eza >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-eza"; fi
 if command -v bat >/dev/null; then . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/aliases-bat"; fi

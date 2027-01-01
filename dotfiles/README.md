@@ -102,5 +102,6 @@ If setup stopped midway, run `just dots backups` to locate saved files and follo
 - [Manage profiles, sync files or recover from conflicts](docs/mise-configuration.md)
 - [Set up GitHub SSH](docs/machine-configuration.md#git-and-ssh) · [Shell tools and fonts](docs/machine-configuration.md) · [Colour themes](docs/theming.md)
 - [LazyVim cheat sheet](docs/lazyvim.md)
+- [Review diffs with Hunk](docs/hunk.md)
 - [Default apps](docs/default-apps.md) · [Desktop shortcuts](docs/umbriel-keybindings.md) · [Multiplexer bindings](docs/multiplexer-bindings.md)
 - [Coding agents](docs/coding-agents.md) · [Home directories](docs/home-directory-structure.md)
