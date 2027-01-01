@@ -49,13 +49,21 @@ For example, press `gd` on a function call to open its definition. Press `Ctrl+o
 
 ## Splits and tab pages
 
-| Action                                  | Keys or command                             |
-| --------------------------------------- | ------------------------------------------- |
-| Split the window below or to the right  | `Space -` or `Space \|`                     |
-| Close the current split                 | `Space w d`, `Ctrl+w` then `c`, or `:close` |
-| Open a file in a new tab page           | `:tabedit path/to/file`                     |
-| Switch to the next or previous tab page | `gt` or `gT`                                |
-| Close the current tab page              | `:tabclose`                                 |
+To keep a reference file visible while you edit, press `Space f f`, highlight the file, and use one of the picker shortcuts below.
+
+| Action | Keys or command |
+| --- | --- |
+| Split the current file horizontally (stacked) | `Space -` or `Ctrl+w` then `s` |
+| Split the current file vertically (side by side) | `Space \|` or `Ctrl+w` then `v` |
+| Open a different file in a horizontal split | `Ctrl+s` in the picker, or `:sp path/to/file` (`:split`) |
+| Open a different file in a vertical split | `Ctrl+v` in the picker, or `:vs path/to/file` (`:vsplit`) |
+| Cycle through the panes | `Ctrl+w` then `w` |
+| Close the current split | `Space w d`, `Ctrl+w` then `c`, or `:close` |
+| Open a file in a new tab page | `:tabedit path/to/file` |
+| Switch to the next or previous tab page | `gt` or `gT` |
+| Close the current tab page | `:tabclose` |
+
+Press `Tab` to complete a path in a split command. On a US keyboard, type `|` with `Shift+\`.
 
 ## Terminals
 
