@@ -4,6 +4,11 @@ set positional-arguments
 default:
     @just --list
 
+# Run dotfiles-only setup with the saved profile
+[group("Managed files")]
+sync:
+    bash ../setup.sh dots --only dotfiles
+
 # Preview changes to managed files
 [group("Managed files")]
 diff *args:
