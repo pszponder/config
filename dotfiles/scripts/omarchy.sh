@@ -20,6 +20,9 @@ webapp_icons='https://raw.githubusercontent.com/homarr-labs/dashboard-icons/d4b5
 if [[ ! -f "$HOME/.local/share/applications/Gmail.desktop" ]]; then
 	omarchy webapp install Gmail https://mail.google.com "$webapp_icons/gmail.png"
 fi
+if [[ ! -f "$HOME/.local/share/applications/Google Drive.desktop" ]]; then
+	omarchy webapp install "Google Drive" https://drive.google.com/drive/ "$webapp_icons/google-drive.png"
+fi
 if [[ ! -f "$HOME/.local/share/applications/Gemini.desktop" ]]; then
 	omarchy webapp install Gemini https://gemini.google.com/ ""
 fi
@@ -61,8 +64,8 @@ if ! command -v pywalfox >/dev/null; then
 fi
 pywalfox install --executable "$(command -v pywalfox)"
 scripts=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
-install -Dm644 "$scripts/../dots/omarchy/icons/papercraft/gmail.svg.tpl" \
-	"$HOME/.config/omarchy/icons/papercraft/gmail.svg.tpl"
+install -Dm644 -t "$HOME/.config/omarchy/icons/papercraft" \
+	"$scripts/../dots/omarchy/icons/papercraft/"{gmail,google-drive,grok}.svg.tpl
 omarchy-theme-set-icons
 bash "$scripts/browser-policies.sh"
 bash "$scripts/helium.sh"
