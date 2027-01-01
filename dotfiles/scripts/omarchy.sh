@@ -23,6 +23,12 @@ fi
 if [[ ! -f "$HOME/.local/share/applications/Gemini.desktop" ]]; then
 	omarchy webapp install Gemini https://gemini.google.com/ ""
 fi
+if [[ ! -f "$HOME/.local/share/applications/Grok.desktop" ]]; then
+	omarchy webapp install Grok https://grok.com/ ""
+fi
+if [[ ! -f "$HOME/.local/share/applications/ChatGPT.desktop" ]]; then
+	omarchy webapp install ChatGPT https://chatgpt.com chatgpt
+fi
 if [[ ! -f "$HOME/.local/share/applications/YouTube Music.desktop" ]]; then
 	omarchy webapp install "YouTube Music" https://music.youtube.com "$webapp_icons/youtube-music.png"
 fi
