@@ -41,44 +41,6 @@ omarchy-theme-set-icons
 bash "$scripts/browser-policies.sh"
 omarchy-theme-refresh
 
-clock_format='ddd d MMM h:mm AP'
-if [[ $(omarchy bar get omarchy.clock format) != "$clock_format" ]]; then
-	omarchy bar set omarchy.clock format "$clock_format"
-fi
-
-world_clock_cities='[
-	{"name":"Seattle","zone":"America/Los_Angeles"},
-	{"name":"Denver","zone":"America/Denver"},
-	{"name":"Chicago","zone":"America/Chicago"},
-	{"name":"Toronto","zone":"America/Toronto"}
-]'
-current_cities=$(omarchy bar get omarchy.elsewhen cities)
-updated_cities=$(jq -c --argjson added "$world_clock_cities" '
-	($added + (. // [])) | reduce .[] as $city ([];
-		if any(.[]; .name == $city.name) then . else . + [$city] end)
-' <<<"${current_cities:-null}")
-if [[ $updated_cities != "$(jq -c '. // []' <<<"${current_cities:-null}")" ]]; then
-	omarchy bar set omarchy.elsewhen cities "$updated_cities" --json
-fi
-
-if [[ $(omarchy bar get omarchy.power showPercentage) != true ]]; then
-	omarchy bar set omarchy.power showPercentage true --json
-fi
-
-omarchy bar put omarchy.active-window --after omarchy.workspaces
-omarchy bar move omarchy.active-window --after omarchy.workspaces
-omarchy bar put omarchy.media --section right --index 0
-omarchy bar move omarchy.media --section right --index 0
-omarchy bar put omarchy.dropbox --after omarchy.tray
-omarchy bar move omarchy.dropbox --after omarchy.tray
-omarchy bar put omarchy.tailscale --after omarchy.network
-omarchy bar move omarchy.tailscale --after omarchy.network
-
-dock_pins=(Gmail folio omarchy-browser omarchy-terminal com.microsoft.VSCode obsidian omawrite Discord)
-if [[ $(omarchy dock pinned) != "$(printf '%s\n' "${dock_pins[@]}")" ]]; then
-	omarchy dock pinned "${dock_pins[@]}"
-fi
-
 # Omarchy activates the newly installed theme, so install before setting Catppuccin.
 if [[ ! -d "$HOME/.config/omarchy/themes/gruvbox-light-v2" ]]; then
 	omarchy theme install https://github.com/bjarneo/omarchy-gruvbox-light-v2-theme.git
