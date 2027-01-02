@@ -69,10 +69,10 @@ omarchy bar put omarchy.active-window --after omarchy.workspaces
 omarchy bar move omarchy.active-window --after omarchy.workspaces
 omarchy bar put omarchy.media --section right --index 0
 omarchy bar move omarchy.media --section right --index 0
-omarchy bar put omarchy.dropbox --section right --index 1
-omarchy bar move omarchy.dropbox --section right --index 1
-omarchy bar put omarchy.tailscale --section right --index 2
-omarchy bar move omarchy.tailscale --section right --index 2
+omarchy bar put omarchy.dropbox --after omarchy.tray
+omarchy bar move omarchy.dropbox --after omarchy.tray
+omarchy bar put omarchy.tailscale --after omarchy.network
+omarchy bar move omarchy.tailscale --after omarchy.network
 
 dock_pins=(Gmail folio omarchy-browser omarchy-terminal com.microsoft.VSCode obsidian omawrite Discord)
 if [[ $(omarchy dock pinned) != "$(printf '%s\n' "${dock_pins[@]}")" ]]; then
