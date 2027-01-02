@@ -88,6 +88,31 @@ sshkeygen -t ed25519 -n id_project -A -q
 
 Use `-d` for another directory, `-a` to load the key into an agent, or omit `-q` for clipboard support. Run `sshkeygen -h` for all options.
 
+## Find files and directories in the terminal
+
+From the repository root, run `just dots apply` to install new files such as the `frg` helper. Then run `reload` or start a new Bash, Zsh or Fish session. The pickers require fzf. Type to filter, use the arrow keys to move, press Enter to select, or press Esc to cancel.
+
+| Command | Workflow |
+| --- | --- |
+| `Ctrl+T` | Insert a file or directory path into the command line. Type `git diff -- `, then press `Ctrl+T` and select a file. Press Enter again at the prompt to run the command. |
+| `ff [query ...]` | Search filenames with a `bat` preview and print the selected path. Try `ff readme` to prefill the filter. |
+| `frg PATTERN` | Search file contents under the current directory with ripgrep, preview the match with `bat`, and open Neovim at the selected line. Quote patterns containing spaces. |
+| `fedit` | Pick a file and open it in Neovim. Press `Ctrl+X Ctrl+F` to open the picker from the prompt. |
+| `fcd` | Pick a directory under the current directory and switch to it. |
+| `fhome` | Search for a file under your home directory and print the selected path. |
+| `fopen` | Pick a file and open it in the default desktop app. |
+| `gwt` | Pick a Git worktree and switch to it. |
+
+Use `frg 'set -gx EDITOR'` to find a shell setting. Ripgrep interprets the pattern as a regular expression and skips hidden and ignored files by default. Once the results appear, type a filename or more text to narrow the list.
+
+For filename searches that include hidden files while respecting ignore rules, pipe the file list into `ff`.
+
+```sh
+rg --files --hidden -g '!.git' | ff
+```
+
+The `Ctrl+T` integration uses fzf 0.48 or newer. `frg` needs ripgrep, `bat`, Neovim, and a recent fzf with support for `become` and `--with-shell`.
+
 ## Shell startup order
 
 - Bash and Zsh read [env.sh](../dots/shell/env.sh) before checking for an interactive session. Interactive sessions load mise, then [functions.sh](../dots/shell/functions.sh) and its aliases.

@@ -46,6 +46,11 @@ ff() {
 	fzf --query="$query" --preview 'bat --style=numbers --color=always {}'
 }
 
+# Search file contents and open the selected match.
+frg() {
+	sh "${XDG_CONFIG_HOME:-$HOME/.config}/shell/frg.sh" "$@"
+}
+
 # Pick a file with fzf and open it in Neovim.
 fedit() {
 	_shell_function_help "${1-}" 'fedit' \

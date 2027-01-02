@@ -84,6 +84,13 @@ if type -q devenv; and not functions -q _devenv_hook
     devenv hook fish | source
 end
 
+# Load the file picker without overriding history or directory navigation.
+if type -q fzf
+    set -lx FZF_CTRL_R_COMMAND ""
+    set -lx FZF_ALT_C_COMMAND ""
+    fzf --fish 2>/dev/null | source
+end
+
 # Bind Ctrl-x Ctrl-f to fedit in Fish's vi mode.
 bind -M insert \cx\cf 'fedit; commandline -f repaint'
 bind -M default \cx\cf 'fedit; commandline -f repaint'

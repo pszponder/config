@@ -104,7 +104,7 @@ If setup stopped midway, run `just dots backups` to locate saved files and follo
 ## Next steps
 
 - [Manage profiles, sync files or recover from conflicts](docs/mise-configuration.md)
-- [Set up GitHub SSH](docs/machine-configuration.md#git-and-ssh) · [Shell tools and fonts](docs/machine-configuration.md) · [Colour themes](docs/theming.md)
+- [Set up GitHub SSH](docs/machine-configuration.md#git-and-ssh) · [Shell tools and fonts](docs/machine-configuration.md) · [Find files and directories](docs/machine-configuration.md#find-files-and-directories-in-the-terminal) · [Colour themes](docs/theming.md)
 - [LazyVim cheat sheet](docs/lazyvim.md)
 - [Review diffs with Hunk](docs/hunk.md)
 - [Default apps](docs/default-apps.md) · [Desktop shortcuts](docs/umbriel-keybindings.md) · [Multiplexer bindings](docs/multiplexer-bindings.md)
