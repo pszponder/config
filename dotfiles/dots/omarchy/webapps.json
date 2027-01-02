@@ -1,0 +1,26 @@
+{
+  "Gmail": {
+    "url": "https://mail.google.com",
+    "icon": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/d4b500dc40a8e1043b1581cabb7208892cf35472/png/gmail.png"
+  },
+  "Google Drive": {
+    "url": "https://drive.google.com/",
+    "icon": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/d4b500dc40a8e1043b1581cabb7208892cf35472/png/google-drive.png"
+  },
+  "Gemini": {
+    "url": "https://gemini.google.com",
+    "icon": ""
+  },
+  "Grok": {
+    "url": "https://grok.com",
+    "icon": ""
+  },
+  "ChatGPT": {
+    "url": "https://chatgpt.com",
+    "icon": "chatgpt"
+  },
+  "YouTube Music": {
+    "url": "https://music.youtube.com",
+    "icon": ""
+  }
+}

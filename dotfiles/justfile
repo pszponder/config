@@ -49,10 +49,10 @@ devenv:
 kanata:
     bash scripts/kanata.sh
 
-# Apply Omarchy desktop settings
+# Apply Omarchy settings, bootstrap, or manage shared web apps
 [group("Tools and desktop")]
-omarchy:
-    bash scripts/omarchy.sh
+omarchy *args:
+    bash scripts/omarchy.sh "$@"
 
 # Show the selected profile and its source
 [group("Managed files")]
