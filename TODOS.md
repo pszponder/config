@@ -1,5 +1,9 @@
 # TODOs
 
+## Omarchy
+
+- [ ] Investigate [clothbound](https://github.com/orcawhisperer/clothbound) EPUB and PDF reader
+
 ## Next
 
 - [ ] Verify system VM authentication after applying the libvirt group change and starting a new session.
