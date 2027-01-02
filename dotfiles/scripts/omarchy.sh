@@ -7,6 +7,11 @@ if ! command -v omarchy >/dev/null; then
 fi
 
 omarchy pkg add visual-studio-code-bin zed omazed firefox zen-browser-bin ghostty
+omarchy pkg add dropbox dropbox-cli libappindicator python-gpgme tailscale
+systemctl --user enable --now dropbox.service
+sudo systemctl enable --now tailscaled.service
+sudo tailscale set --operator="$(id -un)"
+
 # Let Omarchy confirm Docker group access and defer its reboot until after setup.
 if command -v omarchy-setup-security-sudoless-docker >/dev/null; then
 	OMARCHY_DEFER_REBOOT=1 omarchy-setup-security-sudoless-docker
@@ -99,6 +104,10 @@ omarchy bar put omarchy.active-window --after omarchy.workspaces
 omarchy bar move omarchy.active-window --after omarchy.workspaces
 omarchy bar put omarchy.media --section right --index 0
 omarchy bar move omarchy.media --section right --index 0
+omarchy bar put omarchy.dropbox --section right --index 1
+omarchy bar move omarchy.dropbox --section right --index 1
+omarchy bar put omarchy.tailscale --section right --index 2
+omarchy bar move omarchy.tailscale --section right --index 2
 
 dock_pins=(Gmail folio omarchy-browser omarchy-terminal com.microsoft.VSCode obsidian omawrite Discord)
 if [[ $(omarchy dock pinned) != "$(printf '%s\n' "${dock_pins[@]}")" ]]; then
